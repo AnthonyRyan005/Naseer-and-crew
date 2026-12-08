@@ -1414,7 +1414,7 @@ const HEROES = {
     object: 'Swing Rope', objectDesc: 'Grabs high ledges and pulls the whole crew up. He also lifts heavy things out of the way and clears stuck doorways.',
     power: 'Ultimate Help', powerDesc: 'Every 12 seconds or so, James runs off and helps by himself. He brings back friends who were sent home, clears the way, saves you from baddies, distracts grown-ups and bosses, and runs over with helping hands and power-ups. In between, he catches things thrown at you, moves clutter, mops up goo and grabs coins you missed. Play as James and he helps every 9 seconds, with hearts back and friends ready again. Press H or tap Help any time.',
     skin: 1, hair: 1, hairStyle: 'smooth', top: '#2c5cf0', top2: '#ffffff', pants: '#1e2a6b', shoes: '#ff4d4d',
-    pet: 'Kiwi bird', petDesc: 'His little kiwi follows him everywhere. It runs along behind him, pecks the ground when he stops, and hops for joy when the crew wins.',
+    pet: 'Kiwi', petDesc: 'His pet kiwi bird follows him everywhere. Kiwi runs along behind him, pecks the ground when he stops, and hops for joy when the crew wins.',
     lines: ['Need a hand?', 'I\'ve got you!', 'Help is on the way!'], color: '#2c5cf0'
   },
   ollie: {
@@ -11854,7 +11854,7 @@ const ERRAND_SAY = {
   clean: ['I\'ll clean that up!', 'Mop time!', 'Slippery! I\'ll fix it!'],
   coins: ['You missed some coins! I\'ll grab them!', 'Hang on, I\'ll get those coins!']
 };
-const JAMES_CALM = ['All clear, crew!', 'Looking good, team!', 'Ready when you are!', 'All quiet. Nice work!']; // nothing to do: no promises
+const JAMES_CALM = ['All clear, crew!', 'Looking good, team!', 'Ready when you are!', 'All quiet. Nice work!', 'Come on, Kiwi!', 'Good bird, Kiwi!']; // nothing to do: no promises
 
 /* ---------- starting and finishing an errand ---------- */
 function startErrand(j, k, o) {
@@ -12222,21 +12222,23 @@ function drawYeet(c, q) {
   c.restore();
 }
 
-/* ===================== James's kiwi bird ===================== */
-// A little kiwi follows James everywhere. It runs along behind him a moment later, so it hops where he jumped and climbs where he
+/* ===================== Kiwi, James's kiwi bird ===================== */
+// Kiwi, a little kiwi bird, follows James everywhere. A name tag shows who it is at the start of each level. It runs along behind him a moment later, so it hops where he jumped and climbs where he
 // climbed. When he stops, it pecks the ground and looks about. It cheers when the crew wins, and it's just for fun: it can't be hurt,
 // and it never gets in anyone's way. If James is sent home, his kiwi goes with him.
 
 const KIWI_LAG = 14; // how many frames behind James it runs
+const KIWI_NAME = 'Kiwi';
+function kiwiSays(K) { K.say = 'Kee-wee!'; K.sayT = 1.4; SND.sfx('kiwi'); }
 function updateKiwi(dt) {
   const j = heroById('james');
   if (!j || G.L.battle) { if (G.kiwi && j == null && !G.over) kiwiGone(G.kiwi); G.kiwi = null; return; }
   let K = G.kiwi;
   const fx = cxOf(j), fy = j.y + j.h, back = -(j.face || 1);
   if (!K) { // here it comes
-    K = G.kiwi = { x: fx + back * 34, y: fy, face: j.face || 1, walk: 0, pose: 'idle', still: 0, peckT: 0, hopT: 0, hy: 0, chirpT: rand(18, 30), trail: [] };
+    K = G.kiwi = { x: fx + back * 34, y: fy, face: j.face || 1, walk: 0, pose: 'idle', still: 0, peckT: 0, hopT: 0, hy: 0, chirpT: rand(18, 30), tagT: 3.5, say: '', sayT: 0, trail: [] };
     if (G.t > 1) puff(K.x, K.y - 10, 6, '#fff');
-    else setTimeout(() => { if (G && G.kiwi === K) SND.sfx('kiwi'); }, 900); // a "kee-wee!" as the level starts
+    else setTimeout(() => { if (G && G.kiwi === K) kiwiSays(K); }, 900); // a "kee-wee!" as the level starts
   }
   // where James's feet were a moment ago, a little behind him
   K.trail.push([fx + back * 30, fy]); if (K.trail.length > KIWI_LAG) K.trail.shift();
@@ -12263,8 +12265,8 @@ function updateKiwi(dt) {
       if (K.still > 1.2 && Math.random() < dt * 0.7) { K.peckT = 0.7; if (Math.random() < 0.35) K.face = -K.face; } // a peck at the ground, then a look about
     }
   }
-  K.chirpT -= dt;
-  if (K.chirpT <= 0) { K.chirpT = rand(22, 40); if (K.still > 2 && onScreen({ x: K.x - 12, w: 24 })) { SND.sfx('kiwi'); K.peckT = 0; K.hopT = 0.42; } }
+  K.chirpT -= dt; K.tagT = Math.max(0, (K.tagT || 0) - dt); K.sayT = (K.sayT || 0) - dt;
+  if (K.chirpT <= 0) { K.chirpT = rand(22, 40); if (K.still > 2 && onScreen({ x: K.x - 12, w: 24 })) { kiwiSays(K); K.peckT = 0; K.hopT = 0.42; } }
 }
 function kiwiGone(K) { puff(K.x, K.y - 10, 6, '#fff'); } // off home with James
 
@@ -12307,12 +12309,27 @@ function drawLevelKiwi(c, t) {
   const K = G.kiwi; if (!K) return;
   drawKiwi(c, K.x, K.y, K.face, t, K.pose, 1, K.hy, K.walk);
 }
+// what Kiwi says, and its name tag (drawn with everyone's speech bubbles, on top)
+function drawKiwiTalk(c) {
+  const K = G.kiwi; if (!K) return;
+  const y = K.y - 34 - (K.hy || 0);
+  if (K.sayT > 0) { bubble(c, K.x, y, K.say, false); return; }
+  if (K.tagT > 0) drawNameTag(c, K.x, y - 4, KIWI_NAME, Math.min(1, K.tagT / 0.5));
+}
+function drawNameTag(c, x, y, txt, a) {
+  c.save(); c.globalAlpha *= a; c.font = '16px "Lilita One", sans-serif';
+  const w = c.measureText(txt).width + 20, h = 24;
+  c.beginPath(); c.moveTo(x - 6, y - 1); c.lineTo(x, y + 7); c.lineTo(x + 6, y - 1); c.closePath(); c.fillStyle = '#ffd23d'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke();
+  rrect(c, x - w / 2, y - h, w, h, 10); blob(c, '#ffd23d', 2.5);
+  c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(txt, x, y - 6);
+  c.restore();
+}
 
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'be70dfe21c9b'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'd07a0451c665'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -13867,8 +13884,9 @@ function drawWorld(c, t, camX) {
   for (const q of G.eshots) drawEShot(c, q, t);
   // crew: followers behind, players in front
   const order = G.crew.slice().sort((a, b) => (a.ctrl >= 0) - (b.ctrl >= 0));
-  if (G.kiwi) drawLevelKiwi(c, t); // James's kiwi, just behind the crew
-  for (const e of order) drawCrewMember(c, e, t);
+  for (const e of order) if (e.ctrl < 0) drawCrewMember(c, e, t);
+  if (G.kiwi) drawLevelKiwi(c, t); // Kiwi, James's kiwi bird: in front of the friends, behind the players
+  for (const e of order) if (e.ctrl >= 0) drawCrewMember(c, e, t);
   if (L.clutter && L.clutter.length) drawClutterFront(c, t); // clutter James is lifting, over his head
   if (G.evilB) drawEvilBalloon(c, t);
   if (G.cameo) drawCameo(c, t);
@@ -13884,6 +13902,7 @@ function drawWorld(c, t, camX) {
   if (G.pulse) { c.strokeStyle = 'rgba(57, 225, 255, 0.8)'; c.lineWidth = 14; c.beginPath(); c.arc(G.pulse.x, G.pulse.y, G.pulse.r, 0, 7); c.stroke(); }
   // speech bubbles and floating text
   for (const e of G.crew) if (e.sayT > 0 && vis(e.x, e.w)) bubble(c, cxOf(e), e.y - 30, e.say, e.ctrl >= 0);
+  if (G.kiwi) drawKiwiTalk(c); // Kiwi's name tag, and its "Kee-wee!"
   for (const T of G.teachers) if (!T.gone && T.sayT > 0 && vis(T.x - 20, 40)) bubble(c, T.x, T.y - 150, T.say, true, true);
   if (G.bully) { const Bu = G.bully; if (Bu.sayT > 0) bubble(c, cxOf(Bu), Bu.y - 76, Bu.say, true, true); if (Bu.adult && Bu.adult.sayT > 0) bubble(c, Bu.adult.x, Bu.adult.y - 150, Bu.adult.say, true, true); }
   drawFloatTexts(c);
