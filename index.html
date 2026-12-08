@@ -614,6 +614,23 @@ h2.title {
 .arcdiff { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .arcdiff b { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
 .arcnote { text-align: center; font-weight: 600; color: var(--muted); }
+/* Laser Tag: who's on which team */
+#arcTeams { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tagteams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 680px; }
+.tagcol { border: 3px solid var(--ink); border-radius: 16px; padding: 7px 5px 9px; box-shadow: 0 4px 0 var(--ink); }
+.tagcol.b { background: #dcebff; } .tagcol.r { background: #ffdde2; }
+.tagcol h3 { margin: 0 0 6px; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; }
+.tagcol.b h3 { color: #1550b8; } .tagcol.r h3 { color: #b51630; }
+.tagkids { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 6px; }
+.tagkid { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 68px; padding: 5px 2px 4px; background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; cursor: pointer; touch-action: manipulation; color: var(--ink); font-family: var(--font-body); }
+.tagkid canvas { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--ink); }
+.tagkid b { font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 1.05; }
+.tagkid.me { outline: 3px solid var(--sun); outline-offset: 1px; }
+.tagkid .pwho { position: absolute; top: -9px; right: -7px; font-size: 12px; padding: 2px 4px; border-radius: 7px; border-width: 2px; }
+.tagkid:active { transform: translateY(2px); }
+.tagtools { display: flex; align-items: center; justify-content: center; gap: 6px 12px; flex-wrap: wrap; }
+@media (max-width: 400px) { .tagteams { gap: 6px; } .tagcol { padding: 6px 3px 7px; } .tagkid { width: 62px; } .tagkid canvas { width: 38px; height: 38px; } .tagkid b { font-size: 13px; } .tagcol h3 { font-size: 17px; } }
+@media (max-height: 460px) { .tagkid { width: 60px; padding: 3px 2px; } .tagkid canvas { width: 32px; height: 32px; } .tagkid b { font-size: 12.5px; } .tagcol h3 { font-size: 16px; margin-bottom: 4px; } }
 #arcEnd { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 #arcEnd .pongres { font-family: var(--font-display); font-size: clamp(34px, 8vw, 50px); color: #22c993; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill;
   text-shadow: 0 4px 0 var(--ink); line-height: 1.05; margin: 2px 0 0; }
@@ -910,6 +927,7 @@ h2.title {
         <div id="arcSetup" hidden>
           <div class="seg" id="arcSeg"><button id="arc1">1 Player</button><button id="arc2">2 Players</button></div>
           <div class="pongsides" id="arcSides"></div>
+          <div id="arcTeams" hidden></div>
           <div class="arcdiff"><b>How hard?</b><div class="seg" id="arcDiff"></div></div>
         </div>
         <div id="arcEnd" hidden><p class="pongres" id="arcEndTitle"></p><p class="pongline" id="arcEndLine"></p></div>
@@ -1149,6 +1167,10 @@ const SND = {
       case 'glitch': for (let i = 0; i < 5; i++) this.tone(300 + Math.random() * 1600, 0.04, 'square', 0.06, 0, i * 0.045); this.noise(0.22, 0.1, 5000); break;
       case 'heal': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.1, 0, i * 0.07)); break;
       case 'kiwi': this.tone(2300, 0.1, 'sine', 0.07, 700); this.tone(1700, 0.17, 'sine', 0.07, 1100, 0.13); break; // James's kiwi: kee-wee!
+      case 'pew': this.tone(1850, 0.12, 'square', 0.05, -1250); this.tone(2600, 0.08, 'sine', 0.04, -1700); break; // a laser tag shot
+      case 'pew2': this.tone(1500, 0.09, 'square', 0.022, -900); break; // someone else's laser, a bit quieter
+      case 'tagged': this.tone(520, 0.08, 'square', 0.07); this.tone(390, 0.08, 'square', 0.07, 0, 0.08); this.tone(260, 0.3, 'sawtooth', 0.08, -120, 0.16); break; // a vest powering down
+      case 'respawn': [392, 523, 784].forEach((f, i) => this.tone(f, 0.1, 'triangle', 0.09, 0, i * 0.06)); break; // ...and back on again
       case 'shout': this.tone(300, 0.6, 'sawtooth', 0.12, 240); this.tone(450, 0.55, 'square', 0.05, 330, 0.02); this.noise(0.5, 0.13, 2200); this.tone(700, 0.35, 'sawtooth', 0.05, -260, 0.32); break; // Paul yells for help
     }
   },
@@ -1501,9 +1523,12 @@ function drawHero(c, id, x, y, o) {
     case 'mop': la = 0.28; lb = -0.2; aa = 0.75 + Math.sin(t * 11) * 0.35; ab = 0.55 + Math.sin(t * 11) * 0.35; bob = Math.sin(t * 22) * 0.6; break;
     case 'wave': aa = 2.7 + Math.sin(t * 14) * 0.35; ab = -0.25; bob = -Math.abs(Math.sin(t * 7)) * 3; break;
     case 'high5': la = 0.15; lb = -0.15; aa = 2.55; ab = -0.3; break;
+    case 'tagrun': la = Math.sin(p) * 0.8; lb = -la; aa = 1.45; ab = la * 0.9; bob = -Math.abs(Math.sin(p)) * 2.2; break; // laser tag: running with the tagger held out
+    case 'tag': aa = 1.45; ab = -0.15; bob = Math.sin(t * 3) * 0.8; la = 0.05; lb = -0.05; break;
     default: bob = Math.sin(t * 3) * 0.8; la = 0.05; lb = -0.05;
   }
   if (pose === 'idle' && id === 'james') bob = -Math.abs(Math.sin(t * 6)) * 5; // never stands still
+  if (o.aim != null) aa = o.aim; // pointing the front arm (a laser tagger, say) a particular way
   if (pose === 'dash' || pose === 'charge') c.rotate(0.22);
 
   const hipY = (bike ? -30 : -legLen) + bob;
@@ -1583,16 +1608,17 @@ function drawHero(c, id, x, y, o) {
   const armBehind = (Math.abs(aa) > 1.95 && pose !== 'mark') || pose === 'climb';
   let hand = null;
   const frontArm = () => {
-    if (ryan && !o.noBall && !o.snack && ['idle', 'run', 'jump', 'fall', 'dash', 'mark'].includes(pose)) { // his footy, under his hand
+    if (ryan && !o.noBall && !o.snack && !o.tagGun && ['idle', 'run', 'jump', 'fall', 'dash', 'mark'].includes(pose)) { // his footy, under his hand
       const hx0 = 5 + Math.sin(aa) * armLen, hy0 = shY + Math.cos(aa) * armLen;
       if (pose === 'mark') drawFootyBall(c, hx0 + 5, hy0 - 4, 0.35, 1.05); else drawFootyBall(c, hx0 + 4, hy0 - 1, -0.7, 0.9);
     }
     hand = arm(5, aa, sleeve, false, armLen);
     if (ryan) { c.save(); c.translate(5 + Math.sin(aa) * 6, shY + Math.cos(aa) * 6); c.rotate(-aa); rrect(c, -5.2, -1.9, 10.4, 3.8, 1.2); blob(c, '#ffcb2f', 1.6); c.restore(); } // captain's armband
-    if (id === 'ben') { if (o.blaster) drawBlaster(c, hand, aa, t, o.flash); else drawWand(c, hand, aa, pose, t); } // Ben's Frog Blaster comes out when he uses it
+    if (id === 'ben' && !o.tagGun) { if (o.blaster) drawBlaster(c, hand, aa, t, o.flash); else drawWand(c, hand, aa, pose, t); } // Ben's Frog Blaster comes out when he uses it
     if (id === 'jaxxs' && o.launcher) drawLauncher(c, hand, aa, t, o.flash);
     if (o.snack && hand) drawHeldSnack(c, hand, o.snack); // the snack they bought
     if (o.mop && hand) drawMop(c, hand, t); // James mopping up goo
+    if (o.tagGun && hand) drawTagGun(c, hand, aa, o.tagGun, o.flash); // laser tag
   };
   if (armBehind) frontArm();
   /* --- torso --- */
@@ -1628,6 +1654,7 @@ function drawHero(c, id, x, y, o) {
     c.font = 'bold 11px ' + 'sans-serif'; c.fillText('10', -6, shY + 14);
   }
   c.restore();
+  if (o.vest) drawTagVest(c, tw, shY, hipY, o.vest); // laser tag
 
   /* --- head --- */
   ell(c, hx - 9, hy + 2, 3.6, 4.6); blob(c, skin, 2);
@@ -10570,10 +10597,11 @@ function drawVirus(c, x, y, s, look, t) {
 }
 
 /* ===================== The Arcade: every bonus game on its own ===================== */
-// From the title screen, play any of the bonus games without playing a level first: Don't Get Caught by the Kiwi, the four boss games, the Annoy-Off
-// with Crusher, the battle with Team Evil Hackers, and Poo Pong with Paul. Like Poo Pong, the game runs inside a level
-// nobody sees, so everything it needs is there.
+// From the title screen, play any of the bonus games without playing a level first: Laser Tag, Don't Get Caught by the Kiwi, the four
+// boss games, the Annoy-Off with Crusher, the battle with Team Evil Hackers, and Poo Pong with Paul. Like Poo Pong, the game runs
+// inside a level nobody sees, so everything it needs is there. For Laser Tag, you also pick who's on which team.
 const ARC_GAMES = [
+  { id: 'lasertag', name: 'Laser Tag', desc: 'Split the boys into two teams, then tag the other team with your laser!', two: true, col: '#7b2ff7' },
   { id: 'kiwi', name: 'Don\'t Get Caught by the Kiwi', desc: 'Kiwi chases everyone around the school. If it catches you, it\'s detention!', two: true, col: '#5f9e4a' },
   { id: 'evil', name: 'Team Evil Hackers', desc: 'Pick 3 boys and battle the hackers, turn by turn.', two: true, col: '#3b2370' },
   { id: 'invaders', name: 'Bully Invaders', desc: 'Throw poo at the bullies before they reach you.', two: true, col: '#6a4cff' },
@@ -10584,7 +10612,7 @@ const ARC_GAMES = [
   { id: 'paul', name: 'Poo Pong with Paul', desc: 'Can you beat Paul at Poo Pong?', two: true, col: '#ff3d8b' }
 ];
 const ARC_DIFF = [['Easy', 0.1], ['Normal', 0.4], ['Hard', 0.75]];
-const ARC = { game: null, two: false, hero: [null, null], diff: 1, view: 'list', last: null };
+const ARC = { game: null, two: false, hero: [null, null], diff: 1, view: 'list', last: null, teams: null };
 const arcGame = (id) => ARC_GAMES.find((g) => g.id === id) || ARC_GAMES[0];
 
 function openArcade(view) {
@@ -10593,6 +10621,21 @@ function openArcade(view) {
   showScreen('arcade'); buildArcade();
 }
 function arcHeroes() { for (let i = 0; i < 2; i++) if (!HEROES[ARC.hero[i]]) ARC.hero[i] = HEROES[STATE.picks[i]] && (i === 0 || STATE.picks[1] !== ARC.hero[0]) ? STATE.picks[i] : HERO_IDS.find((h) => h !== ARC.hero[0]); }
+function arcTagTeams() { // who's on which team in Laser Tag (kept for next time)
+  if (!ltValidTeams(ARC.teams)) ARC.teams = ltValidTeams(SAVE.tagTeams) ? Object.assign({}, SAVE.tagTeams) : ltDefaultTeams(ARC.hero[0], ARC.two ? ARC.hero[1] : null);
+  return ARC.teams;
+}
+function arcTagSave() { SAVE.tagTeams = Object.assign({}, ARC.teams); writeSave(); }
+function arcTagSwap(id) { // over to the other team (as long as nobody's left on their own)
+  const T = arcTagTeams();
+  if (HERO_IDS.filter((h) => T[h] === T[id]).length <= 1) { SND.sfx('nope'); return false; }
+  T[id] = T[id] === 'b' ? 'r' : 'b'; arcTagSave(); SND.sfx('help'); return true;
+}
+function arcTagMix() { // four a side, at random
+  const T = arcTagTeams(), ids = HERO_IDS.slice();
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  ids.forEach((id, i) => (T[id] = i % 2 ? 'r' : 'b')); arcTagSave(); SND.sfx('power');
+}
 function arcChoose(id) {
   if (id === 'paul') { SND.sfx('bonk'); openPong(); return; }
   ARC.game = id; ARC.view = 'setup';
@@ -10609,7 +10652,7 @@ function arcadeStart() {
     startLevel();
   } finally { Object.assign(STATE, keep); }
   G.bullyPlan = null; G.evilPlan = null;
-  G.arcade = { kind: g, two, diff: ARC_DIFF[ARC.diff][1], sides: [{ who: h0, pl: 0 }].concat(two ? [{ who: h1, pl: 1 }] : []) };
+  G.arcade = { kind: g, two, diff: ARC_DIFF[ARC.diff][1], sides: [{ who: h0, pl: 0 }].concat(two ? [{ who: h1, pl: 1 }] : []), teams: g === 'lasertag' ? Object.assign({}, arcTagTeams()) : null };
   if (g === 'duel') startDuel(0);
   else if (g === 'evil') startEvil();
   else startMini();
@@ -10658,6 +10701,16 @@ function buildArcade() {
       }));
       $('arcSides').querySelectorAll('.pkh').forEach((b) => (b.onclick = () => SND.sfx('help')));
     }
+    $('arcTeams').hidden = g.id !== 'lasertag';
+    if (g.id === 'lasertag') { // who's on which team: tap a kid to swap them over
+      const T = arcTagTeams(), who = (id) => (ARC.hero[0] === id ? 1 : two && ARC.hero[1] === id ? 2 : 0);
+      const chip = (id) => { const p = who(id); return `<button class="tagkid${p ? ' me' : ''}" data-kid="${id}" aria-label="${HEROES[id].name}: swap to the other team"><canvas width="88" height="88" data-face="${id}"></canvas><b>${HEROES[id].name}</b>${p ? `<span class="pwho p${p}">P${p}</span>` : ''}</button>`; };
+      const col = (t) => `<div class="tagcol ${t}"><h3>${LT_TEAM[t].name} Team</h3><div class="tagkids">${HERO_IDS.filter((id) => T[id] === t).map(chip).join('')}</div></div>`;
+      $('arcTeams').innerHTML = `<div class="tagteams">${col('b')}${col('r')}</div><div class="tagtools"><span class="arcnote">Tap a kid to swap their team.${two ? ' Put P1 and P2 on different teams to play against each other.' : ''}</span><button class="btn alt small" id="tagMix">Mix them up</button></div>`;
+      $('arcTeams').querySelectorAll('canvas[data-face]').forEach((cv) => cv.getContext('2d').drawImage(portraitFor(cv.dataset.face), 0, 0, 88, 88));
+      $('arcTeams').querySelectorAll('.tagkid').forEach((b) => (b.onclick = () => { if (arcTagSwap(b.dataset.kid)) { buildArcade(); if (STATE.pad) focusPad($('arcTeams').querySelector(`.tagkid[data-kid="${b.dataset.kid}"]`)); } }));
+      $('tagMix').onclick = () => { arcTagMix(); buildArcade(); if (STATE.pad) focusPad($('tagMix')); };
+    }
     $('arcDiff').innerHTML = ARC_DIFF.map(([n], i) => `<button class="${i === ARC.diff ? 'on' : ''}" data-d="${i}">${n}</button>`).join('');
     $('arcDiff').querySelectorAll('button').forEach((b) => (b.onclick = () => { ARC.diff = +b.dataset.d; SND.sfx('help'); buildArcade(); if (STATE.pad) focusPad($('arcDiff').querySelector(`[data-d="${b.dataset.d}"]`)); }));
   } else {
@@ -10666,6 +10719,17 @@ function buildArcade() {
     $('arcEndTitle').textContent = R.won ? (two && q.id !== 'evil' ? 'You both win!' : 'You win!') : 'So close!';
     $('arcEndTitle').classList.toggle('lost', !R.won);
     $('arcEndLine').textContent = R.won ? (R.diff < ARC_DIFF.length - 1 ? 'Too easy? Try it a bit harder next time.' : 'That was the hardest it gets. Legend!') : 'Have another go. You\'ve got this!';
+    if (q.id === 'lasertag' && R.blue != null) { // who won, and who got the most tags
+      const P = R.players || [], tags = (n) => `${n} tag${n === 1 ? '' : 's'}`, pn = (i) => (P.length === 2 ? `Player ${i + 1}` : 'You');
+      let title = R.draw ? 'It\'s a draw!' : R.versus ? `Player ${P.findIndex((x) => x.team === R.winner) + 1} wins!` : R.won ? 'Your team wins!' : `${LT_TEAM[R.winner].name} Team wins!`;
+      const top = P.findIndex((x) => x.id === R.mvp);
+      let line = `Blue ${R.blue}, Red ${R.red}.`;
+      if (R.mvpTags > 0) line += top >= 0 ? ` ${pn(top)} ${P.length === 2 ? 'was' : 'were'} the top tagger, with ${tags(R.mvpTags)}!` : ` Top tagger: ${HEROES[R.mvp].name}, with ${tags(R.mvpTags)}.`;
+      if (P.length === 2) line += ` Player 1 got ${tags(P[0].tags)} and Player 2 got ${tags(P[1].tags)}.`;
+      else if (P[0] && top !== 0) line += ` You got ${tags(P[0].tags)}.`;
+      $('arcEndTitle').textContent = title; $('arcEndTitle').classList.toggle('lost', !R.won && !R.draw && !R.versus);
+      $('arcEndLine').textContent = line;
+    }
     if (q.id === 'kiwi' && R.time != null) { // how long you lasted
       $('arcEndTitle').textContent = R.newBest ? 'New best time!' : 'Detention!'; $('arcEndTitle').classList.toggle('lost', !R.newBest);
       $('arcEndLine').textContent = `You lasted ${kgTime(R.time)} and reached level ${R.level}.${R.freed ? ` You freed ${R.freed} friend${R.freed > 1 ? 's' : ''} from detention.` : ''} ${R.newBest ? 'That\'s your best yet!' : `Your best is ${kgTime(R.best)}.`}`;
@@ -10681,7 +10745,18 @@ function arcThumb(cv, id, round) { // a little picture for each game
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, shade(q ? q.col : '#3d6bff', 0.18)); g.addColorStop(1, q ? q.col : '#3d6bff'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   const k = Math.min(W / 240, H / 150);
   c.translate(W / 2, H / 2); c.scale(k, k);
-  if (id === 'kiwi') { // Kiwi chasing a kid across the playground
+  if (id === 'lasertag') { // two kids with laser taggers, and their lasers flying past the neon blocks
+    c.fillStyle = '#14163a'; c.fillRect(-120, -75, 240, 150);
+    c.strokeStyle = 'rgba(130, 150, 255, 0.16)'; c.lineWidth = 1;
+    for (let x = -120; x <= 120; x += 24) { c.beginPath(); c.moveTo(x, -75); c.lineTo(x, 75); c.stroke(); }
+    for (let y = -75; y <= 75; y += 24) { c.beginPath(); c.moveTo(-120, y); c.lineTo(120, y); c.stroke(); }
+    for (const [bx, by, bw, bh] of [[-12, -62, 24, 48], [-104, -62, 40, 20], [64, -62, 40, 20]]) { c.fillStyle = '#29206a'; c.fillRect(bx, by, bw, bh); c.strokeStyle = '#ff4fd8'; c.lineWidth = 2.5; c.strokeRect(bx, by, bw, bh); }
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const [x0, y0, x1, y1, col] of [[-38, 22, 2, 18, LT_TEAM.b.col], [16, 12, 52, 8, LT_TEAM.r.col], [-14, 34, 18, 31, LT_TEAM.b.col]]) for (const [w, a, k] of [[9, 0.25, col], [4.5, 0.65, col], [2, 1, '#fff']]) { c.globalAlpha = a; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+    c.restore();
+    drawHero(c, 'naseer', -72, 66, { pose: 'tag', scale: 0.85, face: 1, t: 0.3, aim: 1.62, vest: LT_TEAM.b.col, tagGun: LT_TEAM.b.col, flash: true });
+    drawHero(c, 'ollie', 76, 66, { pose: 'tagrun', scale: 0.85, face: -1, t: 0.6, phase: 1.1, aim: 1.7, vest: LT_TEAM.r.col, tagGun: LT_TEAM.r.col });
+  } else if (id === 'kiwi') { // Kiwi chasing a kid across the playground
     c.fillStyle = '#86cf6d'; c.fillRect(-120, -75, 240, 150); c.fillStyle = '#ece6d6'; c.fillRect(-120, 34, 240, 30);
     drawHero(c, 'naseer', 58, 58, { pose: 'run', scale: 0.82, face: 1, t: 0.3, phase: 1.2 }); drawKiwi(c, -48, 60, 1, 0, 'walk', 1.9, 0, 0.8);
     c.font = '30px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText('!', -40, -22); c.fillStyle = '#ff6150'; c.fillText('!', -40, -22);
@@ -12672,11 +12747,472 @@ MINI_GAMES.kiwi = {
   }
 };
 
+/* ===================== Arcade: Laser Tag ===================== */
+// The eight boys split into two teams, Blue and Red (you pick who's on which team before it starts), and play laser tag in a
+// neon arena, seen from above. Run about, hide behind the glowing blocks, and tag the other team with your laser. Anyone who's
+// tagged is out for a few seconds, then comes back on at their team's base, where nobody can tag them.
+// The team with the most tags after 90 seconds wins, and if it's a tie, the next tag wins. You play with the computer's kids
+// on your team, and two players can be on the same team or play against each other.
+// "How hard?" changes how well the other team plays (in a game of player against player, everyone the computer plays).
+
+const LT_T = 40; // one tile of the arena
+const LT_HALF = [ // the left half: the right half is the same, the other way round, with the red base
+  '#############',
+  '#............',
+  '#..XX.....X..',
+  '#..X......X..',
+  '##.....XX....',
+  '#bbb.........',
+  '#bbb...X....X',
+  '#bbb...X...XX',
+  '#bbb...X....X',
+  '#bbb.........',
+  '##.....XX....',
+  '#..X......X..',
+  '#..XX.....X..',
+  '#............',
+  '#############'
+];
+const LT_WIDE = LT_HALF.map((row) => row + row.slice(0, -1).split('').reverse().join('').replace(/b/g, 'r'));
+const LT_TALL = LT_WIDE[0].split('').map((_, c) => LT_WIDE.map((row) => row[c]).join('')); // turned round for an upright screen: Blue at the top
+const LT_SOLID = '#X'; // walls and blocks stop people and lasers
+const LT_TEAM = {
+  b: { name: 'Blue', col: '#2f8cff', glow: '#a6dcff', deep: '#1550b8' },
+  r: { name: 'Red', col: '#ff3d55', glow: '#ffb8c1', deep: '#b51630' }
+};
+const LT_ROUND = 90; // seconds in a game
+const LT_OUT = 2.5; // seconds out after you're tagged
+const LT_SAFE = 2; // seconds nobody can tag you after you come back on
+const LT_RUN = 165; // how fast you run
+const LT_BOLT = 640; // how fast a laser flies
+const LT_HIT = 15; // how close a laser has to come to tag you
+const LT_SEE = 540; // how far the computer's kids look for someone to tag
+const LT_COOL = 0.3; // seconds between your shots
+const ltRgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const ltSkill = (d) => ({ speed: 125 + 35 * d, cool: 1.1 - 0.6 * d, react: 0.7 - 0.5 * d, err: 0.34 - 0.3 * d, lead: d }); // how well the computer's kids play
+function ltDefaultTeams(p1, p2) { // you on Blue (and player 2 on Red), and everyone else shared out, four a side
+  const T = {}, n = { b: 0, r: 0 };
+  if (p1) { T[p1] = 'b'; n.b++; }
+  if (p2 && p2 !== p1) { T[p2] = 'r'; n.r++; }
+  HERO_IDS.forEach((id) => { if (!T[id]) { const t = n.b <= n.r ? 'b' : 'r'; T[id] = t; n[t]++; } });
+  return T;
+}
+function ltValidTeams(T) { return !!T && HERO_IDS.every((id) => T[id] === 'b' || T[id] === 'r') && HERO_IDS.some((id) => T[id] === 'b') && HERO_IDS.some((id) => T[id] === 'r'); }
+MINI_INFO.lasertag = { title: 'LASER TAG!', goal: 'Tag the other team with your laser! Hide behind the glowing blocks. Most tags in 90 seconds wins.', col: '#7b2ff7', music: 'zombie' };
+
+MINI_GAMES.lasertag = {
+  buttons: [{ k: 'throw', label: 'FIRE', sub: 'Laser' }],
+  noPoo: true,
+  help: {
+    touch: 'Move with your left thumb. Hold FIRE to shoot your laser at the other team. Hide behind the glowing blocks!',
+    keys: 'Move with the arrow keys or W A S D. Hold Space to shoot your laser at the other team. Hide behind the glowing blocks!',
+    keys2: ['W A S D move, Space shoots.', 'The arrow keys move, Enter shoots.'],
+    pad: (N) => `Move with the stick. Hold ${N.jump} to shoot your laser at the other team. Hide behind the glowing blocks!`
+  },
+  size(aw, ah) { // whichever way round shows the arena bigger on this screen
+    const fit = (g) => Math.min(aw / (g[0].length * LT_T), ah / (g.length * LT_T)), g = fit(LT_TALL) > fit(LT_WIDE) * 1.05 ? LT_TALL : LT_WIDE;
+    return { w: g[0].length * LT_T, h: g.length * LT_T, vert: g === LT_TALL };
+  },
+  faces(M) { // the title card: you, and someone from the other team
+    const me = M.kids[0], foe = M.versus ? M.kids[1] : M.all.find((k) => k.team !== me.team);
+    return [me.id, foe ? foe.id : me.id];
+  },
+  kicker(M) {
+    const diff = G.arcade ? `${(ARC_DIFF.find((d) => d[1] === G.arcade.diff) || ['NORMAL'])[0].toUpperCase()}: ` : '';
+    if (M.versus) return `${diff}PLAYER 1 (${LT_TEAM[M.kids[0].team].name.toUpperCase()}) AGAINST PLAYER 2 (${LT_TEAM[M.kids[1].team].name.toUpperCase()})`;
+    return `${diff}${M.kids.length === 2 ? 'YOU\'RE BOTH' : 'YOU\'RE'} ON THE ${LT_TEAM[M.kids[0].team].name.toUpperCase()} TEAM`;
+  },
+  start(M) {
+    M.grid = (M.vert ? LT_TALL : LT_WIDE).map((row) => row.split('')); M.rows = M.grid.length; M.cols = M.grid[0].length;
+    M.base = { b: [], r: [] }; M.mid = { b: [], r: [] };
+    const len = M.vert ? M.rows : M.cols;
+    M.grid.forEach((row, r) => row.forEach((ch, c) => {
+      if (ch === 'b' || ch === 'r') M.base[ch].push({ c, r });
+      else if (!LT_SOLID.includes(ch)) { const a = (M.vert ? r : c) / len; if (a > 0.4 && a < 0.8) M.mid.b.push({ c, r }); if (a > 0.2 && a < 0.6) M.mid.r.push({ c, r }); } // where each team heads when it can't see anyone
+    }));
+    const A = G.arcade || {}, ids = M.kids.map((k) => k.id);
+    const teams = ltValidTeams(A.teams) ? A.teams : ltDefaultTeams(ids[0], ids[1]);
+    M.teams = Object.assign({}, teams);
+    M.versus = M.kids.length === 2 && teams[ids[0]] !== teams[ids[1]];
+    const mine = teams[ids[0]];
+    M.all = HERO_IDS.map((id) => {
+      const me = M.kids.find((k) => k.id === id), k = me || { id, pl: -1 }, team = teams[id];
+      Object.assign(k, { team, x: 0, y: 0, face: 1, aim: 0, walk: 0, moving: false, state: 'in', outT: 0, safeT: 0, cd: rand(0.4, 1.2), flashT: 0, tags: 0, outs: 0, vx: 0, vy: 0,
+        lock: null, target: null, seeT: 0, thinkT: rand(0, 0.3), strafe: pick([-1, 1]), strafeT: 0, gd: null, goalT: 0 });
+      k.skill = ltSkill(M.versus || team !== mine ? M.diff : 0.4); // the other team plays as hard as you picked, your own team at Normal
+      if (me) k.cd = 0; // you can fire straight away
+      return k;
+    });
+    for (const t of ['b', 'r']) { const list = M.all.filter((k) => k.team === t), spots = this.lineup(M, t); list.forEach((k, i) => this.place(M, k, spots[i % spots.length])); }
+    M.all.forEach((k) => { k.aim = this.homeAim(M, k.team); k.face = Math.cos(k.aim) < -0.2 ? -1 : 1; });
+    M.score = { b: 0, r: 0 }; M.bolts = []; M.fx = []; M.sudden = false; M.suddenT = 0; M.tickN = -1; M.said30 = false; M.pewT = 0; M.cache = null; M.result = null;
+    const names = (t) => { const n = M.all.filter((k) => k.team === t).map((k) => HEROES[k.id].name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+    M.goalText = `Blue Team: ${names('b')}. Red Team: ${names('r')}. Run out of your base and tag the other team with your laser! Most tags in 90 seconds wins.`;
+  },
+  homeAim(M, team) { return M.vert ? (team === 'b' ? Math.PI / 2 : -Math.PI / 2) : (team === 'b' ? 0 : Math.PI); }, // facing the other team's end
+  lineup(M, team) { // places in the base: the front row first, from the middle out
+    const len = M.vert ? M.rows : M.cols, front = team === 'b' ? 3 : len - 4, mid = Math.floor((M.vert ? M.cols : M.rows) / 2), back = team === 'b' ? -1 : 1;
+    return [[0, 0], [0, -2], [0, 2], [back, -1], [back, 1], [2 * back, 0], [2 * back, -2], [2 * back, 2]].map(([a, x]) => (M.vert ? { c: mid + x, r: front + a } : { c: front + a, r: mid + x }));
+  },
+  place(M, k, s) { k.x = (s.c + 0.5) * LT_T; k.y = (s.r + 0.5) * LT_T; },
+
+  /* ---------- the arena: walls, bases, finding the way, seeing ---------- */
+  walkable(M, c, r, team) { const ch = M.grid[r] && M.grid[r][c]; return ch !== undefined && !LT_SOLID.includes(ch) && !(ch === 'b' && team === 'r') && !(ch === 'r' && team === 'b'); }, // nobody can go into the other team's base
+  blocked(M, x, y, team) { return !this.walkable(M, Math.floor(x / LT_T), Math.floor(y / LT_T), team); },
+  wall(M, x, y) { const row = M.grid[Math.floor(y / LT_T)], ch = row && row[Math.floor(x / LT_T)]; return ch === undefined || LT_SOLID.includes(ch); }, // stops a laser
+  tile(e) { return { c: Math.floor(e.x / LT_T), r: Math.floor(e.y / LT_T) }; },
+  inBase(M, e) { const t = this.tile(e), row = M.grid[t.r]; return !!row && row[t.c] === e.team; },
+  safe(M, e) { return e.safeT > 0 || this.inBase(M, e); }, // nobody can tag you in your own base, or just after you come back on
+  clear(M, x0, y0, x1, y1) { // can a laser get from one place to the other?
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 8);
+    for (let i = 1; i < n; i++) { const k = i / n; if (this.wall(M, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k)) return false; }
+    return true;
+  },
+  bfs(M, from, team) { // steps from one tile to every other tile this team can walk on
+    const D = M.grid.map((row) => row.map(() => 1e9)), q = [from];
+    if (!this.walkable(M, from.c, from.r, team)) return D;
+    D[from.r][from.c] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const { c, r } = q[i], d = D[r][c];
+      for (const [dc, dr] of MAZE_DIRS) if (this.walkable(M, c + dc, r + dr, team) && D[r + dr][c + dc] > d + 1) { D[r + dr][c + dc] = d + 1; q.push({ c: c + dc, r: r + dr }); }
+    }
+    return D;
+  },
+  move(M, e, dx, dy, rad) { // moves, sliding along walls, and easing round the corner into a gap you push towards
+    const T = LT_T, team = e.team, hit = (x, y) => this.blocked(M, x - rad, y - rad, team) || this.blocked(M, x + rad, y - rad, team) || this.blocked(M, x - rad, y + rad, team) || this.blocked(M, x + rad, y + rad, team);
+    const ease = (across, d) => { // blocked: if there's a way through right beside you, slide towards the middle of it (and if not, just slide along the wall)
+      const c0 = Math.floor(e.x / T), r0 = Math.floor(e.y / T), at = across ? e.y : e.x, i0 = across ? r0 : c0, side = at > (i0 + 0.5) * T ? 1 : -1;
+      let to = null;
+      for (const i of [i0, i0 + side]) {
+        const through = across ? this.walkable(M, c0 + sign(d), i, team) && this.walkable(M, c0, i, team) : this.walkable(M, i, r0 + sign(d), team) && this.walkable(M, i, r0, team), mid = (i + 0.5) * T;
+        if (through && Math.abs(mid - at) < T * 0.75 && (to === null || Math.abs(mid - at) < Math.abs(to - at))) to = mid;
+      }
+      if (to === null) return;
+      const s = sign(to - at) * Math.min(Math.abs(d), Math.abs(to - at));
+      if (s && (across ? !hit(e.x, e.y + s) : !hit(e.x + s, e.y))) { if (across) e.y += s; else e.x += s; }
+    };
+    if (dx) { if (!hit(e.x + dx, e.y)) e.x += dx; else ease(true, dx); }
+    if (dy) { if (!hit(e.x, e.y + dy)) e.y += dy; else ease(false, dy); }
+  },
+  walkPath(M, e, gd, spd, dt, rad) { // one step along a map of distances, towards where it's 0
+    const tc = this.tile(e); let best = null, bd = gd[tc.r] ? gd[tc.r][tc.c] : 1e9;
+    for (const [dc, dr] of MAZE_DIRS) { const r = tc.r + dr, c = tc.c + dc; if (gd[r] && gd[r][c] < bd) { bd = gd[r][c]; best = { c, r }; } }
+    const to = best || tc;
+    let dx = (to.c + 0.5) * LT_T - e.x, dy = (to.r + 0.5) * LT_T - e.y;
+    if (best && best.c !== tc.c) { const off = (tc.r + 0.5) * LT_T - e.y; if (Math.abs(off) > 5) { dx = 0; dy = off; } } // onto the middle of the row first, clear of the corners
+    else if (best && best.r !== tc.r) { const off = (tc.c + 0.5) * LT_T - e.x; if (Math.abs(off) > 5) { dy = 0; dx = off; } }
+    const d = Math.hypot(dx, dy);
+    if (d < 0.5) return false;
+    const s = Math.min(d, spd * dt);
+    this.move(M, e, dx / d * s, dy / d * s, rad);
+    e.aim = Math.atan2(dy, dx);
+    return true;
+  },
+
+  /* ---------- every frame ---------- */
+  update(M, dt) {
+    for (const f of M.fx) f.t += dt;
+    M.fx = M.fx.filter((f) => f.t < f.life);
+    if (M.phase !== 'play') { if (M.result) this.moveBolts(M, dt, true); return; } // (the lasers still in the air finish their flight)
+    M.pewT = Math.max(0, M.pewT - dt);
+    const left = LT_ROUND - M.T;
+    if (!M.sudden && left <= 30 && !M.said30) { M.said30 = true; G.callouts.push({ txt: '30 SECONDS LEFT!', col: '#ffd23d', x: M.w / 2, y: M.h * 0.42, t: 0, n: 5 }); SND.sfx('alert'); }
+    if (!M.sudden && left <= 10 && left > 0) { const n = Math.ceil(left); if (n !== M.tickN) { M.tickN = n; SND.sfx('tick'); } }
+    for (const k of M.all) {
+      k.safeT = Math.max(0, k.safeT - dt); k.cd -= dt; k.flashT = Math.max(0, k.flashT - dt);
+      const px = k.x, py = k.y;
+      if (k.state === 'out') { k.outT -= dt; if (k.outT <= 0) this.comeBack(M, k); k.vx = k.vy = 0; continue; }
+      if (k.pl >= 0) this.runPlayer(M, k, dt); else this.runKid(M, k, dt);
+      k.vx = (k.x - px) / dt; k.vy = (k.y - py) / dt;
+      if (k.moving) k.walk += dt * 14;
+    }
+    this.moveBolts(M, dt);
+    if (M.phase !== 'play') return; // someone won in sudden death
+    if (!M.sudden && M.T >= LT_ROUND) { // time's up
+      if (M.score.b !== M.score.r) this.end(M, M.score.b > M.score.r ? 'b' : 'r');
+      else { // a tie: the next tag wins
+        M.sudden = true; M.suddenT = 0; SND.sfx('airhorn'); M.flash = 0.2;
+        G.callouts.push({ txt: 'SUDDEN DEATH!', col: '#ff6150', x: M.w / 2, y: M.h * 0.42, t: 0, n: 6 });
+        floatText(M.w / 2, M.h * 0.42 + 46, 'It\'s a tie! The next tag wins!', '#fff', true);
+      }
+    } else if (M.sudden) { M.suddenT += dt; if (M.suddenT > 60) this.end(M, null); } // nobody's tagged anyone for a whole minute: call it a draw
+  },
+  runPlayer(M, k, dt) {
+    const inp = miniInput(k.pl), m = Math.hypot(inp.mx, inp.my);
+    k.moving = m > 0.15;
+    if (k.moving) {
+      const s = LT_RUN * Math.min(1, m) * dt;
+      this.move(M, k, inp.mx / Math.max(m, 1) * s, inp.my / Math.max(m, 1) * s, 12);
+      k.aim = Math.atan2(inp.my, inp.mx);
+    }
+    k.lock = this.autoTarget(M, k);
+    const a = k.lock ? Math.atan2(k.lock.y - k.y, k.lock.x - k.x) : k.aim;
+    if (Math.abs(Math.cos(a)) > 0.15) k.face = sign(Math.cos(a));
+    if (inp.a && k.cd <= 0) {
+      if (this.inBase(M, k)) { if (!(k.hintT > 0)) { floatText(k.x, k.y - 44, 'Leave your base to shoot!', '#ffd23d'); k.hintT = 1.6; SND.sfx('nope'); } } // (no shooting from where nobody can tag you)
+      else this.fire(M, k, k.lock ? this.leadAngle(k, k.lock, 0.5) : k.aim);
+    }
+    k.hintT = (k.hintT || 0) - dt;
+  },
+  autoTarget(M, k) { // who your laser goes for: someone you can see, roughly the way you're facing (or anyone right beside you)
+    let best = null, bs = 1e9;
+    for (const e of M.all) {
+      if (e.team === k.team || e.state !== 'in' || this.safe(M, e)) continue;
+      const dx = e.x - k.x, dy = e.y - k.y, d = Math.hypot(dx, dy);
+      if (d > LT_SEE) continue;
+      let off = Math.abs(Math.atan2(dy, dx) - k.aim) % (Math.PI * 2); if (off > Math.PI) off = Math.PI * 2 - off;
+      if (off > 1.08 && d > 120) continue;
+      if (!this.clear(M, k.x, k.y, e.x, e.y)) continue;
+      const s = d * (1 + off * 1.5);
+      if (s < bs) { bs = s; best = e; }
+    }
+    return best;
+  },
+  leadAngle(k, T, lead) { // aim a little ahead of someone who's running
+    const v = Math.min(1, 200 / (Math.hypot(T.vx, T.vy) || 1)), tt = (Math.hypot(T.x - k.x, T.y - k.y) / LT_BOLT) * lead;
+    return Math.atan2(T.y + T.vy * v * tt - k.y, T.x + T.vx * v * tt - k.x);
+  },
+  runKid(M, k, dt) { // the kids the computer plays
+    const S = k.skill;
+    if (k.target && (k.target.state !== 'in' || this.inBase(M, k.target))) k.target = null;
+    k.thinkT -= dt; k.goalT -= dt;
+    if (k.thinkT <= 0) {
+      k.thinkT = rand(0.18, 0.3);
+      let best = null, bd = 1e9;
+      for (const e of M.all) {
+        if (e.team === k.team || e.state !== 'in' || this.inBase(M, e)) continue;
+        const d = Math.hypot(e.x - k.x, e.y - k.y);
+        if (d < LT_SEE && d < bd && this.clear(M, k.x, k.y, e.x, e.y)) { bd = d; best = e; }
+      }
+      if (best !== k.target) { k.target = best; k.seeT = 0; }
+      if (!best && (!k.gd || k.goalT <= 0)) this.hunt(M, k);
+    }
+    const T = k.target, home = this.inBase(M, k);
+    let mx = 0, my = 0;
+    if (home) { // (just back on: out of the base first, since nobody can shoot from in there)
+      if (!k.gd) this.hunt(M, k);
+      if (T) k.aim = Math.atan2(T.y - k.y, T.x - k.x);
+    } else if (T) { // someone to tag: dodge about, keep a good distance, and fire
+      const dx = T.x - k.x, dy = T.y - k.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      k.strafeT -= dt;
+      if (k.strafeT <= 0) { k.strafe = pick([-1, 1, -1, 1, 0]); k.strafeT = rand(0.5, 1.3); }
+      mx = -uy * k.strafe; my = ux * k.strafe;
+      if (d > 300) { mx += ux; my += uy; } else if (d < 140) { mx -= ux * 0.8; my -= uy * 0.8; }
+      k.aim = Math.atan2(dy, dx); k.seeT += dt;
+      if (k.seeT >= S.react && k.cd <= 0 && (!this.safe(M, T) || T.safeT < d / LT_BOLT)) this.fire(M, k, this.leadAngle(k, T, S.lead) + rand(-S.err, S.err));
+      k.gd = null;
+    }
+    if (mx || my) {
+      const m = Math.hypot(mx, my), s = S.speed * dt, x0 = k.x, y0 = k.y;
+      this.move(M, k, (mx / m) * s, (my / m) * s, 12);
+      k.moving = Math.hypot(k.x - x0, k.y - y0) > s * 0.3;
+      if (!k.moving) { k.strafe = -k.strafe || pick([-1, 1]); k.strafeT = rand(0.4, 0.8); } // bumped into something: the other way
+    } else if ((!T || home) && k.gd) { k.moving = this.walkPath(M, k, k.gd, S.speed, dt, 12); if (T) k.aim = Math.atan2(T.y - k.y, T.x - k.x); }
+    else k.moving = false;
+    if ((k.moving || T) && Math.abs(Math.cos(k.aim)) > 0.15) k.face = sign(Math.cos(k.aim));
+  },
+  hunt(M, k) { // nobody in sight: off to find someone from the other team
+    const D = this.bfs(M, this.tile(k), k.team);
+    let goal = null, gd = 1e9;
+    for (const e of M.all) {
+      if (e.team === k.team || e.state !== 'in') continue;
+      const t = this.tile(e);
+      if (!this.walkable(M, t.c, t.r, k.team)) continue; // (they're in their base)
+      const d = D[t.r][t.c] + rand(0, 4);
+      if (d < gd) { gd = d; goal = t; }
+    }
+    if (!goal) goal = pick(M.mid[k.team]); // everyone's out or at home: head into the middle
+    k.gd = this.bfs(M, goal, k.team); k.goalT = rand(1.2, 2.2);
+  },
+  fire(M, k, a) {
+    k.cd = k.pl >= 0 ? LT_COOL : k.skill.cool * rand(0.85, 1.2);
+    k.aim = a; k.flashT = 0.1;
+    if (Math.abs(Math.cos(a)) > 0.15) k.face = sign(Math.cos(a));
+    const x = k.x + Math.cos(a) * 14, y = k.y + Math.sin(a) * 14;
+    M.bolts.push({ x, y, vx: Math.cos(a) * LT_BOLT, vy: Math.sin(a) * LT_BOLT, team: k.team, by: k, life: 2.2, dist: 0 });
+    if (k.pl >= 0) SND.sfx('pew'); else if (M.pewT <= 0) { SND.sfx('pew2'); M.pewT = 0.12; } // (the others' lasers are quieter, and not all at once)
+  },
+  moveBolts(M, dt, over) {
+    for (const B of M.bolts) {
+      const n = Math.max(1, Math.ceil((LT_BOLT * dt) / 7)), sx = (B.vx * dt) / n, sy = (B.vy * dt) / n;
+      for (let i = 0; i < n && B.life > 0; i++) {
+        B.x += sx; B.y += sy; B.dist += Math.hypot(sx, sy);
+        if (this.wall(M, B.x, B.y)) { B.life = 0; M.fx.push({ kind: 'spark', x: B.x - sx, y: B.y - sy, col: LT_TEAM[B.team].col, t: 0, life: 0.3 }); break; }
+        for (const k of M.all) {
+          if (k.team === B.team || k.state !== 'in' || Math.hypot(k.x - B.x, k.y - B.y) > LT_HIT) continue;
+          B.life = 0;
+          if (over) break;
+          if (this.safe(M, k)) { M.fx.push({ kind: 'shield', x: k.x, y: k.y - 4, col: LT_TEAM[k.team].glow, t: 0, life: 0.35 }); SND.sfx('bloop'); }
+          else this.tagOut(M, k, B.by);
+          break;
+        }
+      }
+      B.life -= dt;
+    }
+    M.bolts = M.bolts.filter((B) => B.life > 0);
+  },
+  tagOut(M, k, by) { // tagged! Out for a few seconds
+    k.state = 'out'; k.outT = LT_OUT; k.outs++; k.target = null; k.lock = null; k.gd = null; k.moving = false;
+    by.tags++; M.score[by.team]++;
+    M.fx.push({ kind: 'hit', x: k.x, y: k.y - 4, col: LT_TEAM[k.team].col, t: 0, life: 0.5 });
+    floatText(k.x, k.y - 40, k.pl >= 0 ? 'You\'re tagged!' : pick(['Tagged!', 'Got me!', 'Argh!', 'Nooo!']), '#fff');
+    floatText(by.x, by.y - 40, '+1', LT_TEAM[by.team].glow, true);
+    SND.sfx(k.pl >= 0 || by.pl >= 0 ? 'tagged' : 'pop'); // (the computer's kids tagging each other: a quieter pop)
+    if (by.pl >= 0) G.callouts.push({ txt: 'TAGGED!', col: LT_TEAM[by.team].glow, x: k.x, y: k.y - 58, t: 0, n: 3 });
+    if (k.pl >= 0) G.shake = 0.15;
+    if (M.sudden) this.end(M, by.team);
+  },
+  comeBack(M, k) { // back on, at your base, safe for a moment
+    const spots = M.base[k.team].filter((s) => !M.all.some((q) => q !== k && q.state === 'in' && Math.hypot(q.x - (s.c + 0.5) * LT_T, q.y - (s.r + 0.5) * LT_T) < 34));
+    this.place(M, k, pick(spots.length ? spots : M.base[k.team]));
+    k.state = 'in'; k.safeT = LT_SAFE; k.aim = this.homeAim(M, k.team); k.cd = 0.4; k.target = null; k.gd = null; k.vx = k.vy = 0;
+    M.fx.push({ kind: 'shield', x: k.x, y: k.y - 4, col: LT_TEAM[k.team].glow, t: 0, life: 0.5 });
+    if (k.pl >= 0) SND.sfx('respawn');
+  },
+  end(M, winner) { // the game's over: the team with more tags wins
+    if (M.phase !== 'play') return;
+    const mine = M.kids[0].team, ranked = M.all.slice().sort((a, b) => b.tags - a.tags || a.outs - b.outs), mvp = ranked[0];
+    M.result = { blue: M.score.b, red: M.score.r, winner, draw: !winner, versus: M.versus, mvp: mvp.id, mvpTags: mvp.tags, players: M.kids.map((k) => ({ id: k.id, team: k.team, tags: k.tags, outs: k.outs })) };
+    const won = !winner || M.versus || winner === mine;
+    M.phase = won ? 'won' : 'lost'; M.t = 0; M.flash = 0.25;
+    banner(winner ? `${LT_TEAM[winner].name.toUpperCase()} TEAM WINS!` : 'IT\'S A DRAW!', `Blue ${M.score.b}, Red ${M.score.r}`, { huge: true, dur: 2.6 });
+    SND.sfx(won ? 'win' : 'sad');
+    if (winner) M.all.filter((k) => k.team === winner).forEach((k) => confetti(k.x, k.y - 20, 8));
+  },
+
+  /* ---------- drawing ---------- */
+  draw(c, t, M, Ly) {
+    const x0 = Ly.vx0 - 10, y0 = Ly.vy0 - 10;
+    c.fillStyle = '#0b0c22'; c.fillRect(x0, y0, Ly.vx1 - x0 + 10, Ly.vy1 - y0 + 10);
+    const k = Ly.s * VIEW.dpr;
+    if (!M.cache || M.cache.k !== k) { const cv2 = document.createElement('canvas'); cv2.width = Math.ceil(M.w * k); cv2.height = Math.ceil(M.h * k); const g = cv2.getContext('2d'); g.scale(k, k); this.drawArena(g, M); M.cache = { k, cv: cv2 }; }
+    c.drawImage(M.cache.cv, 0, 0, M.w, M.h);
+    for (const t2 of ['b', 'r']) { // the bases glow
+      c.fillStyle = ltRgba(LT_TEAM[t2].col, 0.07 + Math.sin(t * 3) * 0.04);
+      for (const s of M.base[t2]) c.fillRect(s.c * LT_T, s.r * LT_T, LT_T, LT_T);
+    }
+    const list = M.all.slice().sort((a, b) => a.y - b.y);
+    for (const e of list) this.drawKid(c, t, M, e);
+    this.drawBolts(c, M);
+    for (const f of M.fx) { // sparks off the walls, flashes when someone's tagged, and shields
+      const p = f.t / f.life, T = f.col;
+      c.save(); c.globalAlpha = 1 - p;
+      if (f.kind === 'shield') { c.strokeStyle = T; c.lineWidth = 3; c.beginPath(); c.arc(f.x, f.y, 16 + p * 14, 0, 7); c.stroke(); }
+      else if (f.kind === 'hit') { c.globalCompositeOperation = 'lighter'; c.fillStyle = T; c.beginPath(); c.arc(f.x, f.y, 10 + p * 30, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(f.x, f.y, 6 + p * 40, 0, 7); c.stroke(); }
+      else { c.globalCompositeOperation = 'lighter'; c.strokeStyle = T; c.lineWidth = 2.5; for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x * 0.1, r0 = 3 + p * 6, r1 = 6 + p * 16; c.beginPath(); c.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0); c.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); c.stroke(); } }
+      c.restore();
+    }
+    for (const e of M.kids) { // you (and player 2): an arrow over your head, and a ring round whoever your laser's locked on to
+      const pc = e.pl === 1 ? '#ff8a1f' : '#ffd23d'; // (player 2 in orange)
+      if (e.state === 'in' && e.lock && !M.result) {
+        const L = e.lock, r = 19 + Math.sin(t * 8) * 1.5;
+        c.strokeStyle = pc; c.lineWidth = 2.5; c.beginPath(); c.arc(L.x, L.y - 4, r, 0, 7); c.stroke();
+        c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 1.5; c.moveTo(L.x + Math.cos(a) * (r - 5), L.y - 4 + Math.sin(a) * (r - 5)); c.lineTo(L.x + Math.cos(a) * (r + 5), L.y - 4 + Math.sin(a) * (r + 5)); } c.stroke();
+      }
+      const my = e.y - 42 + Math.sin(t * 5) * 2;
+      c.fillStyle = pc; c.beginPath(); c.moveTo(e.x - 7, my - 8); c.lineTo(e.x + 7, my - 8); c.lineTo(e.x, my); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+      if (M.T < 4 || M.kids.length === 2) { c.font = '13px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.strokeStyle = INK; const lab = M.kids.length === 2 ? `P${e.pl + 1}` : 'YOU'; c.strokeText(lab, e.x, my - 12); c.fillStyle = '#fff'; c.fillText(lab, e.x, my - 12); }
+      if (e.state === 'out') { c.font = '20px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = INK; const n = String(Math.ceil(e.outT)); c.strokeText(n, e.x + 18, e.y - 18); c.fillStyle = '#ffd23d'; c.fillText(n, e.x + 18, e.y - 18); }
+    }
+  },
+  drawKid(c, t, M, e) {
+    const T = LT_TEAM[e.team], out = e.state === 'out', safe = !out && this.safe(M, e), done = !!M.result;
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(e.x, e.y + 14, 13, 4.5, 0, 0, 7); c.fill(); // a shadow
+    c.save(); c.globalAlpha = out ? 0.35 : 0.95; c.strokeStyle = T.col; c.lineWidth = 3; c.beginPath(); c.ellipse(e.x, e.y + 13, 16, 6.5, 0, 0, 7); c.stroke(); c.restore(); // a ring on the floor in your team's colour
+    const a = e.lock && !out ? Math.atan2(e.lock.y - e.y, e.lock.x - e.x) : e.aim, arm = clamp(Math.atan2(Math.abs(Math.cos(a)), Math.sin(a)), 0.55, 1.9);
+    const pose = done ? (M.result.winner === e.team ? 'cheer' : 'idle') : out ? 'idle' : e.moving ? 'tagrun' : 'tag';
+    const blink = e.safeT > 0 && Math.floor(t * 10) % 2 ? 0.55 : 1;
+    drawHero(c, e.id, e.x, e.y + 14, { t: t + e.x * 0.01, pose, face: e.face, phase: e.walk, scale: 0.5, alpha: out ? 0.45 : blink, aim: pose === 'cheer' ? null : arm, vest: out ? '#6b6f86' : T.col, tagGun: T.col, flash: e.flashT > 0, drone: e.id === 'spencer' });
+    if (safe) { c.save(); c.globalAlpha = (e.safeT > 0 ? 0.55 : 0.3) + Math.sin(t * 6) * 0.1; c.strokeStyle = T.glow; c.lineWidth = 2.5; c.beginPath(); c.arc(e.x, e.y - 4, 21, 0, 7); c.stroke(); c.restore(); } // a shield bubble
+    if (out) { c.save(); c.globalAlpha = 0.6 + Math.sin(t * 14) * 0.3; c.fillStyle = '#ff6150'; c.font = '12px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = INK; c.strokeText('OUT', e.x, e.y - 36); c.fillText('OUT', e.x, e.y - 36); c.restore(); }
+  },
+  drawBolts(c, M) { // lasers: a bright core in a glow
+    if (!M.bolts.length) return;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const B of M.bolts) {
+      const L = Math.min(26, B.dist), sp = Math.hypot(B.vx, B.vy) || 1, x0 = B.x - (B.vx / sp) * L, y0 = B.y - (B.vy / sp) * L, col = LT_TEAM[B.team].col;
+      for (const [w, al, k] of [[10, 0.22, col], [5, 0.6, col], [2, 1, '#fff']]) { c.globalAlpha = al; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(B.x, B.y); c.stroke(); }
+    }
+    c.restore();
+  },
+  drawArena(g, M) { // drawn once, then reused every frame
+    const T = LT_T, W = M.cols * T, H = M.rows * T, ch = (c2, r) => (M.grid[r] && M.grid[r][c2]) || '#';
+    g.fillStyle = '#14163a'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(130, 150, 255, 0.10)'; g.lineWidth = 1;
+    for (let c2 = 1; c2 < M.cols; c2++) { g.beginPath(); g.moveTo(c2 * T + 0.5, 0); g.lineTo(c2 * T + 0.5, H); g.stroke(); }
+    for (let r = 1; r < M.rows; r++) { g.beginPath(); g.moveTo(0, r * T + 0.5); g.lineTo(W, r * T + 0.5); g.stroke(); }
+    // the halfway line and the centre circle
+    g.strokeStyle = 'rgba(255, 255, 255, 0.13)'; g.lineWidth = 3; g.setLineDash([12, 10]); g.beginPath();
+    if (M.vert) { g.moveTo(0, H / 2); g.lineTo(W, H / 2); } else { g.moveTo(W / 2, 0); g.lineTo(W / 2, H); }
+    g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(W / 2, H / 2, T * 2.6, 0, 7); g.stroke();
+    // the bases
+    for (const t of ['b', 'r']) {
+      const L = LT_TEAM[t], tiles = M.base[t], bx0 = Math.min(...tiles.map((s) => s.c)) * T, bx1 = (Math.max(...tiles.map((s) => s.c)) + 1) * T, by0 = Math.min(...tiles.map((s) => s.r)) * T, by1 = (Math.max(...tiles.map((s) => s.r)) + 1) * T;
+      g.fillStyle = ltRgba(L.col, 0.2); g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+      for (const [w, al] of [[7, 0.25], [2.5, 1]]) { g.strokeStyle = ltRgba(L.col, al); g.lineWidth = w; g.strokeRect(bx0 + 4, by0 + 4, bx1 - bx0 - 8, by1 - by0 - 8); }
+      g.save(); g.translate((bx0 + bx1) / 2, (by0 + by1) / 2); if (!M.vert) g.rotate(t === 'b' ? -Math.PI / 2 : Math.PI / 2);
+      g.font = '22px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ltRgba(L.glow, 0.5); g.fillText(`${L.name.toUpperCase()} BASE`, 0, 0); g.restore();
+    }
+    // walls and blocks: solid, with a neon edge wherever they meet the floor
+    const solid = (c2, r) => LT_SOLID.includes(ch(c2, r));
+    for (let r = 0; r < M.rows; r++) for (let c2 = 0; c2 < M.cols; c2++) {
+      const k = ch(c2, r); if (!LT_SOLID.includes(k)) continue;
+      g.fillStyle = k === '#' ? '#0a0b1f' : '#29206a'; g.fillRect(c2 * T, r * T, T, T);
+      if (k === 'X') { g.fillStyle = 'rgba(255, 255, 255, 0.05)'; g.fillRect(c2 * T + 6, r * T + 6, T - 12, T - 12); }
+    }
+    for (const [w, al] of [[8, 0.22], [2.5, 1]]) {
+      g.lineWidth = w; g.lineCap = 'round';
+      for (let r = 0; r < M.rows; r++) for (let c2 = 0; c2 < M.cols; c2++) {
+        const k = ch(c2, r); if (!LT_SOLID.includes(k)) continue;
+        g.strokeStyle = k === '#' ? `rgba(63, 224, 255, ${al})` : `rgba(255, 79, 216, ${al})`;
+        const x = c2 * T, y = r * T, i = k === '#' ? 1.5 : 2;
+        g.beginPath();
+        if (r + 1 < M.rows && !solid(c2, r + 1)) { g.moveTo(x, y + T - i); g.lineTo(x + T, y + T - i); }
+        if (r > 0 && !solid(c2, r - 1)) { g.moveTo(x, y + i); g.lineTo(x + T, y + i); }
+        if (c2 + 1 < M.cols && !solid(c2 + 1, r)) { g.moveTo(x + T - i, y); g.lineTo(x + T - i, y + T); }
+        if (c2 > 0 && !solid(c2 - 1, r)) { g.moveTo(x + i, y); g.lineTo(x + i, y + T); }
+        g.stroke();
+      }
+    }
+  },
+  hud(c, t, M) {
+    const B = miniHudBoxes(c), y = B.top, h = B.h;
+    for (const [box, team] of [[B.L, 'b'], [B.R, 'r']]) { // each team's tags
+      const T = LT_TEAM[team];
+      miniBox(c, box.x, y, box.w, h);
+      miniLabel(c, `${T.name.toUpperCase()} TEAM`, box.x + box.w / 2, y + 20, 13, T.deep, 'center', box.w - 12);
+      miniLabel(c, String(M.score[team]), box.x + box.w / 2, y + 43, 22, INK, 'center', box.w - 12);
+    }
+    miniBox(c, B.M.x, y, B.M.w, h);
+    const left = Math.max(0, LT_ROUND - M.T), mid = B.M.x + B.M.w / 2;
+    const top = M.sudden ? 'SUDDEN DEATH!' : M.kids.length === 2 ? `TAGS: P1 ${M.kids[0].tags}, P2 ${M.kids[1].tags}` : `YOUR TAGS: ${M.kids[0].tags}`;
+    miniLabel(c, top, mid, y + 20, 14, M.sudden ? '#e8432f' : '#7b2ff7', 'center', B.M.w - 12);
+    miniLabel(c, M.sudden ? 'NEXT TAG WINS' : kgTime(Math.ceil(left)), mid, y + 41, 19, !M.sudden && left <= 10 && M.phase === 'play' ? '#e8432f' : INK, 'center', B.M.w - 12);
+  }
+};
+
+/* ---------- the laser tag gear, for drawHero ---------- */
+function drawTagVest(c, tw, shY, hipY, col) { // a vest in your team's colour, with a light on the front
+  rrect(c, -tw / 2 + 1, shY - 2, tw - 2, hipY - shY + 1, 6); blob(c, col, 2);
+  c.fillStyle = 'rgba(0, 0, 0, 0.18)'; c.fillRect(-tw / 2 + 2, hipY - 6, tw - 4, 4);
+  c.beginPath(); c.arc(3, shY + 8, 4.2, 0, 7); blob(c, '#fff', 1.8);
+  c.fillStyle = col; c.beginPath(); c.arc(3, shY + 8, 2.2, 0, 7); c.fill();
+}
+function drawTagGun(c, hand, aa, col, flash) { // a laser tagger, held out in front
+  c.save(); c.translate(hand[0], hand[1]); c.rotate(Math.PI / 2 - aa);
+  rrect(c, -3, -1, 6, 9, 2); blob(c, '#2b2e52', 2);
+  rrect(c, -7, -10, 26, 11, 4.5); blob(c, '#3d4380', 2.2);
+  c.fillStyle = col; c.fillRect(-2, -7, 15, 3.5);
+  rrect(c, 17, -8, 7, 7, 2); blob(c, col, 1.8);
+  if (flash) { c.translate(28, -4.5); starPath(c, 0, 0, 10, 4); c.fillStyle = '#fff'; c.fill(); }
+  c.restore();
+}
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = '8454c531308c'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'ac73d173e3f8'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
