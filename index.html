@@ -1007,8 +1007,9 @@ const SND = {
       this.master.gain.value = SAVE.sound ? 0.5 : 0;
       this.master.connect(this.ctx.destination);
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.32;
+      this.musicGain.gain.value = MUSIC_VOL;
       this.musicGain.connect(this.master);
+      this.musicBus();
     } catch (e) { this.ctx = null; }
   },
   wake() {
@@ -1034,15 +1035,18 @@ const SND = {
     o.connect(g); g.connect(dest || this.master);
     o.start(t); o.stop(t + d + 0.02);
   },
+  noiseBuffer() { // two seconds of noise, reused for every hiss, splash, clap and cymbal
+    if (!this.noiseBuf || this.noiseBuf.ctx !== this.ctx) {
+      const n = this.ctx.sampleRate * 2, b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), data = b.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuf = { ctx: this.ctx, b };
+    }
+    return this.noiseBuf.b;
+  },
   noise(d, vol = 0.2, freq = 1200, delay = 0, dest, at, high) {
     if (!this.ctx || !SAVE.sound) return;
     const t = at != null ? at : this.ctx.currentTime + delay;
-    if (!this.noiseBuf) { // two seconds of noise, reused for every hiss and splash
-      const n = this.ctx.sampleRate * 2, b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), data = b.getChannelData(0);
-      for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
-      this.noiseBuf = b;
-    }
-    const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
+    const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuffer();
     const fl = this.ctx.createBiquadFilter(); fl.type = high ? 'highpass' : 'lowpass'; fl.frequency.value = freq;
     const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
     s.connect(fl); fl.connect(g); g.connect(dest || this.master); s.start(t, Math.random() * 0.3); s.stop(t + d + 0.02);
@@ -1144,10 +1148,15 @@ const SND = {
       case 'virus': this.tone(180, 0.32, 'square', 0.07, 520); this.tone(900, 0.18, 'sawtooth', 0.04, -600, 0.12); this.noise(0.12, 0.08, 4200, 0.1); break; // a virus flies at you
       case 'glitch': for (let i = 0; i < 5; i++) this.tone(300 + Math.random() * 1600, 0.04, 'square', 0.06, 0, i * 0.045); this.noise(0.22, 0.1, 5000); break;
       case 'heal': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.1, 0, i * 0.07)); break;
+      case 'kiwi': this.tone(2300, 0.1, 'sine', 0.07, 700); this.tone(1700, 0.17, 'sine', 0.07, 1100, 0.13); break; // James's kiwi: kee-wee!
       case 'shout': this.tone(300, 0.6, 'sawtooth', 0.12, 240); this.tone(450, 0.55, 'square', 0.05, 330, 0.02); this.noise(0.5, 0.13, 2200); this.tone(700, 0.35, 'sawtooth', 0.05, -260, 0.32); break; // Paul yells for help
     }
   },
-  /* Looping tunes: bass, melody and sometimes drums. Each adventure and the bosses have their own. */
+  /* ---------- Music: techno and dance tunes, played live ----------
+     Every tune has a beat (kick drum, claps and hi-hats), a bass line, big chords that pump in time with the kick, an arpeggio and
+     a catchy tune on top. It plays in parts: GROOVE (just the beat and the bass, at the start), then round and round: LIFT (the
+     chords and claps come in, and the sound opens up), DROP (everything, with the tune on top) and BREAK (the beat stops, the chords
+     swell and a riser builds up... then the drop hits again). All the tunes are our own. */
   track: 'menu',
   setTrack(name) {
     if (!TRACKS[name]) name = 'menu';
@@ -1157,83 +1166,214 @@ const SND = {
   startMusic() {
     if (!this.ctx || this.musicTimer) return;
     this.next = this.ctx.currentTime + 0.1; this.step = 0;
-    this.musicTimer = setInterval(() => this.tick(), 60);
+    this.musicTimer = setInterval(() => this.tick(), 50);
   },
   stopMusic() { clearInterval(this.musicTimer); this.musicTimer = null; },
   tick() {
     if (!this.ctx) return;
-    const T = TRACKS[this.track] || TRACKS.menu, beat = T.beat;
-    while (this.next < this.ctx.currentTime + 0.25) {
-      if (SAVE.sound) {
-        const s = this.step, b = T.bass[s % T.bass.length], m = T.mel[s % T.mel.length];
-        if (b) this.note(b, beat * 1.6, 'triangle', 0.22, this.next);
-        if (m) { this.note(m, beat * 0.9, T.lead, T.vol, this.next); if (T.echo) this.note(m, beat * 0.9, T.lead, T.vol * 0.35, this.next + beat * 1.5); }
-        const D = T.drums, k = s % 16;
-        if (D) {
-          if (D.k.includes(k)) this.kick(this.next);
-          if (D.s.includes(k)) this.noise(0.1, 0.16, 2400, 0, this.musicGain, this.next);
-          if (D.h.includes(k)) this.noise(0.03, 0.07, 7000, 0, this.musicGain, this.next, true);
-        }
-      }
-      this.next += beat; this.step++;
+    if (this.next < this.ctx.currentTime - 0.2) this.next = this.ctx.currentTime + 0.05; // it fell behind (the page was hidden): carry on from now
+    this.schedule(this.ctx.currentTime + 0.3);
+  },
+  schedule(until) { // plays every sixteenth note up to this time
+    const T = TRACKS[this.track] || TRACKS.menu, st = 15 / T.bpm;
+    if (this.echoSt !== st && this.echo) { this.echo.delayTime.setValueAtTime(st * 3, Math.max(0, this.next)); this.echoSt = st; } // the echo keeps time: a dotted eighth
+    while (this.next < until) {
+      if (SAVE.sound) this.playStep(T, this.step, this.next, st);
+      this.next += st; this.step++;
     }
   },
-  kick(t) {
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-    o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + 0.18);
+  musicBus() { // the music's mixer: a compressor glues it together, the chords and bass pump with the kick, and an echo adds space
+    const c = this.ctx;
+    this.mix = c.createGain(); this.mix.gain.value = 0.35; // (gently into the compressor, so the kick keeps its punch)
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.18;
+    this.mix.connect(comp); comp.connect(this.musicGain);
+    this.pumpG = c.createGain(); this.pumpG.connect(this.mix);
+    this.echo = c.createDelay(1.5); this.echoSt = 0;
+    const fb = c.createGain(), lp = c.createBiquadFilter();
+    fb.gain.value = 0.34; lp.type = 'lowpass'; lp.frequency.value = 2400;
+    this.echoIn = c.createGain(); this.echoIn.gain.value = 0.3;
+    this.echoIn.connect(this.echo); this.echo.connect(lp); lp.connect(fb); fb.connect(this.echo); lp.connect(this.mix);
   },
-  note(midi, d, type, vol, t) {
-    const f = 440 * Math.pow(2, (midi - 69) / 12);
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.type = type; o.frequency.value = f;
+  musicPart(T, bar) { // which part of the tune a bar is in
+    if (bar < 4) return { part: 'groove', cyc: -1, len: 0 };
+    const brk = T.brk || 4, len = 12 + brk, cyc = (bar - 4) % len;
+    return { part: cyc < 4 ? 'lift' : cyc < 12 ? 'drop' : 'break', cyc, len };
+  },
+  playStep(T, s, t, st) {
+    const bar = Math.floor(s / 16) + (T.start || 0), k = s % 16, P = this.musicPart(T, bar), part = P.part, cyc = P.cyc;
+    const C = T.prog[bar % T.prog.length], D = BEATS[T.beat], brk = part === 'break', groove = part === 'groove';
+    const open = part === 'lift' ? (cyc + k / 16) / 4 : groove ? 0 : 1; // the sound opens up through the lift
+    // the beat
+    if (!brk && D.k[k]) { this.kick(t, T.punch || 1); this.pump(t, st); }
+    if (!groove && !brk && D.c[k]) this.clap(t, 0.85);
+    if (brk && cyc === P.len - 1 && k % (k < 8 ? 4 : k < 12 ? 2 : 1) === 0) this.clap(t, 0.25 + 0.6 * k / 16); // a clap roll into the drop
+    if (!brk || cyc === P.len - 1) {
+      if (D.h[k]) this.hat(t, D.h[k], false);
+      if (!groove && D.o[k]) this.hat(t, 1, true);
+    }
+    // the bass
+    if (!brk) { const b = BASSES[T.bass][k]; if (b) this.bass(C.bass + b - 1, t, st, T, k % 4 === 2); }
+    // big chords, once a bar
+    if (k === 0 && !groove) this.pad(C.pad, t, st * 16, T, brk ? 1 : 0.35 + 0.65 * open, brk);
+    // the arpeggio
+    if (T.arp && (!groove || T.arpAll) && (!brk || T.arpBreak)) {
+      const a = ARPS[T.arp][k];
+      if (a >= 0) this.pluck(C.arp[a % 3] + 12 * Math.floor(a / 3), t, st, T, groove ? 0.15 : brk ? 0.5 : open);
+    }
+    // the tune
+    if ((part === 'drop' || brk) && k % 2 === 0) { const ev = T.leadEv[(bar % 4) * 8 + k / 2]; if (ev) this.lead(ev.n, t, ev.len * st * 2, T, brk ? 0.65 : 1); }
+    // the big moments
+    if (part === 'drop' && cyc === 4 && k === 0) this.crash(t); // the drop!
+    if (brk && k === 0 && cyc === P.len - 2) this.riser(t, st * 32);
+  },
+  kick(t, v = 1) { // a deep thump with a click at the front
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(54, t + 0.07); o.frequency.exponentialRampToValueAtTime(42, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    o.connect(g); g.connect(this.mix); o.start(t); o.stop(t + 0.36);
+    this.noise(0.012, 0.2 * v, 3500, 0, this.mix, t, true);
+  },
+  pump(t, st) { // everything else ducks a little on each kick, then swells back: the dance-music "breathing"
+    const g = this.pumpG.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0.3, t + 0.012); g.linearRampToValueAtTime(1, t + st * 3.4);
+  },
+  burst(t, d, vol, f, type, q, dest) { // a burst of filtered noise
+    const c = this.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuffer(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + d + 0.02);
+    s.connect(fl); fl.connect(g); g.connect(dest || this.mix); s.start(t, Math.random() * 1.5); s.stop(t + d + 0.02);
+  },
+  clap(t, v) { [0, 0.011, 0.023].forEach((d, i) => this.burst(t + d, i < 2 ? 0.016 : 0.17, 2 * v, 1300, 'bandpass', 0.8)); },
+  hat(t, v, open) { this.burst(t, open ? 0.17 : 0.04, (open ? 0.36 : 0.32) * v, open ? 6000 : 7800, 'highpass', 0.7); },
+  bass(n, t, st, T, accent) {
+    const c = this.ctx, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(), acid = T.bassTone === 'acid';
+    const len = st * (T.bassLen || 0.92), vol = 0.24 * (accent ? 1.12 : 1) * (T.bassVol || 1), hold = t + len * 0.6;
+    o.type = T.bassTone === 'square' ? 'square' : 'sawtooth'; o.frequency.value = mtof(n);
+    fl.type = 'lowpass'; fl.Q.value = acid ? 12 : 3.5;
+    fl.frequency.setValueAtTime(acid ? (accent ? 2400 : 1400) : 1100, t); fl.frequency.exponentialRampToValueAtTime(acid ? 280 : 300, t + len * 0.85);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.setValueAtTime(vol, hold); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(fl); fl.connect(g); g.connect(this.pumpG); o.start(t); o.stop(t + len + 0.02);
+    if (!acid) { // a soft sub underneath, for headphones and big speakers
+      const sub = c.createOscillator(), sg = c.createGain();
+      sub.type = 'sine'; sub.frequency.value = mtof(n);
+      sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.15 * (T.bassVol || 1), t + 0.008); sg.gain.setValueAtTime(0.15 * (T.bassVol || 1), hold); sg.gain.exponentialRampToValueAtTime(0.001, t + len);
+      sub.connect(sg); sg.connect(this.pumpG); sub.start(t); sub.stop(t + len + 0.02);
+    }
+  },
+  pad(notes, t, d, T, v, swell) { // big wide chords: two slightly out-of-tune saws on each note
+    const c = this.ctx, fl = c.createBiquadFilter(), g = c.createGain(), vol = 0.078 * (T.padVol || 1) * (swell ? 1.15 : 1);
+    fl.type = 'lowpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(450 + 2900 * v * (T.padBright || 1), t);
+    if (swell) fl.frequency.linearRampToValueAtTime(700 + 3200 * (T.padBright || 1), t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (swell ? d * 0.45 : 0.05)); g.gain.setValueAtTime(vol, t + d * 0.86); g.gain.exponentialRampToValueAtTime(0.001, t + d * 1.06);
+    for (const n of notes) for (const det of [-10, 10]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det;
+      o.connect(fl); o.start(t); o.stop(t + d * 1.08);
+    }
+    fl.connect(g); g.connect(this.pumpG);
+  },
+  pluck(n, t, st, T, open) { // the arpeggio: short plucky notes that echo
+    const c = this.ctx, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(), d = st * (T.arpLen || 1.7), vol = 0.23 * (T.arpVol || 1);
+    o.type = T.arpWave || 'sawtooth'; o.frequency.value = mtof(n);
+    fl.type = 'lowpass'; fl.Q.value = 2.5; fl.frequency.setValueAtTime(600 + 4600 * open, t); fl.frequency.exponentialRampToValueAtTime(380 + 1000 * open, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(fl); fl.connect(g); g.connect(this.pumpG); g.connect(this.echoIn); o.start(t); o.stop(t + d + 0.02);
+  },
+  lead(n, t, d, T, v) { // the tune: two oscillators, a little apart, for a big friendly sound
+    const c = this.ctx, fl = c.createBiquadFilter(), g = c.createGain(), vol = 0.105 * v * (T.leadVol || 1);
+    const dec = Math.min(0.25, d * 0.5), hold = Math.max(dec + 0.01, d * 0.9);
+    fl.type = 'lowpass'; fl.Q.value = 1.2; fl.frequency.value = T.leadBright || 3400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(vol * 0.65, t + dec);
+    g.gain.setValueAtTime(vol * 0.65, t + hold); g.gain.exponentialRampToValueAtTime(0.001, t + hold + 0.09);
+    (T.leadWaves || ['sawtooth', 'square']).forEach((w, i) => {
+      const o = c.createOscillator(); o.type = w; o.frequency.value = mtof(n); o.detune.value = i ? 8 : -8;
+      o.connect(fl); o.start(t); o.stop(t + hold + 0.12);
+    });
+    fl.connect(g); g.connect(this.mix); g.connect(this.echoIn);
+  },
+  crash(t) { // the drop hits: a cymbal and a deep boom
+    this.burst(t, 1.7, 0.13, 5000, 'highpass', 0.5);
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.9);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 1);
+    o.connect(g); g.connect(this.mix); o.start(t); o.stop(t + 1.05);
+  },
+  riser(t, d) { // whoosh... building up to the drop
+    const c = this.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuffer(); s.loop = true;
+    fl.type = 'bandpass'; fl.Q.value = 1.6; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(7500, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + d); g.gain.linearRampToValueAtTime(0, t + d + 0.03);
+    s.connect(fl); fl.connect(g); g.connect(this.mix); s.start(t); s.stop(t + d + 0.05);
   }
 };
 
-const DRUMS = {
-  light: { k: [0, 8], s: [4, 12], h: [2, 6, 10, 14] },
-  shuffle: { k: [0, 6, 8], s: [4, 12], h: [1, 3, 5, 7, 9, 11, 13, 15] },
-  rock: { k: [0, 3, 8, 11], s: [4, 12], h: [0, 2, 4, 6, 8, 10, 12, 14] }
+const MUSIC_VOL = 0.29; // (a little under the sound effects, so jumps and coins stay clear)
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const on16 = (...ks) => { const a = new Array(16).fill(0); ks.forEach((k) => { a[k] = 1; }); return a; };
+const BEATS = { // 16 steps a bar. k: kick drum, c: clap, h: closed hi-hat (and how loud), o: open hi-hat
+  house: { k: on16(0, 4, 8, 12), c: on16(4, 12), h: [0.6, 0.3, 0, 0.35, 0.6, 0.3, 0, 0.35, 0.6, 0.3, 0, 0.35, 0.6, 0.3, 0, 0.35], o: on16(2, 6, 10, 14) },
+  techno: { k: on16(0, 4, 8, 12), c: on16(4, 12), h: [0.55, 0.4, 0.8, 0.4, 0.55, 0.4, 0.8, 0.4, 0.55, 0.4, 0.8, 0.4, 0.55, 0.4, 0.8, 0.5], o: on16(2, 6, 10, 14) },
+  hard: { k: on16(0, 4, 8, 12, 15), c: on16(4, 12), h: [0.7, 0.5, 0.9, 0.5, 0.7, 0.5, 0.9, 0.5, 0.7, 0.5, 0.9, 0.5, 0.7, 0.5, 0.9, 0.6], o: on16(2, 6, 10, 14) },
+  disco: { k: on16(0, 4, 8, 12), c: on16(4, 12), h: [0.5, 0.35, 0, 0.35, 0.5, 0.35, 0, 0.35, 0.5, 0.35, 0, 0.35, 0.5, 0.35, 0, 0.6], o: on16(2, 6, 10, 14) },
+  electro: { k: on16(0, 6, 10), c: on16(4, 12), h: [0.6, 0, 0.6, 0.3, 0.6, 0, 0.6, 0.3, 0.6, 0, 0.6, 0.3, 0.6, 0.3, 0.6, 0.3], o: on16(14) }
 };
+const BASSES = { // 16 steps: 0 rest, otherwise semitones above the chord's root, plus one (so 1 is the root and 13 an octave up)
+  offbeat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+  gallop: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 13],
+  roll: [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 13, 1],
+  drive: [1, 1, 13, 1, 1, 1, 13, 1, 1, 1, 13, 1, 1, 13, 1, 13],
+  octave: [1, 0, 13, 0, 1, 0, 13, 0, 1, 0, 13, 0, 1, 13, 1, 13],
+  acid: [1, 1, 13, 1, 0, 1, 8, 1, 1, 0, 13, 1, 4, 1, 1, 13],
+  bounce: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0, 1, 0],
+  bleep: [1, 0, 1, 13, 0, 1, 0, 13, 1, 0, 1, 13, 0, 1, 8, 13]
+};
+const ARPS = { // 16 steps: which note of the chord (0 to 2, and 3 to 5 an octave up), or -1 for a rest
+  trance: [0, 2, 1, 2, 3, 2, 1, 2, 0, 2, 1, 2, 4, 2, 1, 2],
+  rise: [0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 4],
+  skip: [0, -1, 2, -1, 1, -1, 2, 3, -1, 2, -1, 1, 2, -1, 0, -1],
+  box: [5, 4, 3, 2, 5, 4, 3, 2, 4, 3, 2, 1, 4, 3, 2, 1],
+  funky: [0, -1, 3, -1, 1, -1, 4, -1, 2, -1, 5, -1, 1, -1, 4, -1],
+  bleep: [5, -1, 2, -1, 4, -1, -1, 1, 5, -1, 3, -1, -1, 2, -1, 4]
+};
+function chordFor(name) { // "Am" or "F#" or "Bb": the notes for the chords, the arpeggio and the bass
+  const m = /^([A-G])([#b]?)(m?)$/.exec(name), r = ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? 11 : 0)) % 12;
+  const pcs = [0, m[3] ? 3 : 4, 7].map((x) => (r + x) % 12);
+  const at = (lo) => pcs.map((pc) => lo + (((pc - lo) % 12) + 12) % 12).sort((a, b) => a - b);
+  return { pad: at(55), arp: at(69), bass: 33 + (((r - 33) % 12) + 12) % 12 };
+}
+function makeTune(T) {
+  T.prog = T.chords.split(' ').map(chordFor);
+  T.leadEv = T.lead.map((n, i) => { // each note lasts until the next one (or a rest), for up to six eighth notes
+    if (!(n > 0)) return null;
+    let len = 1; while (len < 6 && T.lead[(i + len) % T.lead.length] === 0) len++;
+    return { n, len };
+  });
+  return T;
+}
+// The tunes. Each lead is four bars of eighth notes: a note, 0 to hold it, or -1 for a rest.
 const TRACKS = {
-  menu: { beat: 0.16, lead: 'square', vol: 0.05,
-    bass: [48, 0, 48, 0, 55, 0, 55, 0, 53, 0, 53, 0, 55, 0, 55, 0],
-    mel: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 74, 76, 79, 0, 81, 0, 79, 0, 76, 74, 0, 72, 74, 0, 76, 0, 74, 72, 67, 0, 0, 0] },
-  school: { beat: 0.15, lead: 'square', vol: 0.05, drums: DRUMS.light, // bouncy, like the school bell has just rung
-    bass: [43, 0, 55, 0, 43, 0, 55, 0, 40, 0, 52, 0, 40, 0, 52, 0, 36, 0, 48, 0, 36, 0, 48, 0, 38, 0, 50, 0, 38, 0, 50, 0],
-    mel: [67, 0, 71, 74, 0, 71, 74, 0, 76, 0, 74, 71, 0, 67, 69, 0, 72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 78, 81, 79, 78, 76, 74,
-      67, 0, 71, 74, 0, 79, 0, 76, 76, 0, 74, 71, 0, 69, 67, 0, 72, 0, 76, 0, 79, 0, 84, 0, 81, 79, 78, 76, 74, 0, 67, 0] },
-  park: { beat: 0.14, lead: 'square', vol: 0.05, drums: DRUMS.light, // sunny and skippy
-    bass: [41, 0, 48, 0, 41, 0, 48, 0, 46, 0, 53, 0, 46, 0, 53, 0, 48, 0, 55, 0, 48, 0, 55, 0, 41, 0, 48, 0, 41, 48, 45, 43],
-    mel: [77, 0, 72, 0, 77, 0, 79, 81, 0, 82, 0, 81, 77, 0, 74, 0, 72, 0, 76, 79, 0, 76, 0, 72, 74, 0, 72, 69, 72, 0, 0, 0,
-      77, 0, 72, 0, 77, 79, 81, 0, 82, 0, 86, 0, 84, 82, 81, 0, 79, 0, 76, 0, 72, 0, 76, 79, 77, 0, 72, 0, 77, 0, 0, 0] },
-  zombie: { beat: 0.17, lead: 'triangle', vol: 0.09, drums: DRUMS.shuffle, // creepy but silly
-    bass: [38, 0, 38, 50, 0, 38, 0, 50, 38, 0, 38, 50, 0, 38, 41, 0, 34, 0, 34, 46, 0, 34, 0, 46, 33, 0, 33, 45, 0, 33, 37, 40],
-    mel: [62, 0, 65, 0, 69, 0, 68, 0, 67, 0, 65, 0, 62, 0, 0, 0, 62, 0, 65, 0, 69, 0, 70, 0, 69, 0, 68, 67, 66, 0, 0, 0,
-      74, 0, 72, 0, 70, 0, 69, 0, 70, 0, 69, 67, 65, 0, 62, 0, 61, 0, 62, 0, 64, 0, 65, 0, 69, 68, 67, 66, 62, 0, 0, 0] },
-  treat: { beat: 0.19, lead: 'triangle', vol: 0.085, echo: true, // spooky music box
-    bass: [40, 0, 0, 52, 0, 0, 40, 0, 36, 0, 0, 48, 0, 0, 36, 0, 33, 0, 0, 45, 0, 0, 33, 0, 35, 0, 0, 47, 0, 0, 35, 39],
-    mel: [76, 0, 79, 0, 83, 0, 82, 0, 79, 0, 76, 0, 72, 0, 0, 0, 76, 0, 79, 0, 81, 0, 79, 0, 78, 0, 75, 0, 71, 0, 0, 0,
-      76, 0, 79, 83, 0, 88, 0, 86, 84, 0, 83, 81, 79, 0, 0, 0, 81, 0, 79, 78, 76, 0, 75, 0, 76, 0, 0, 0, 0, 0, 0, 0] },
-  boss: { beat: 0.12, lead: 'square', vol: 0.055, drums: DRUMS.rock, // fast and serious
-    bass: [45, 57, 45, 57, 45, 57, 45, 57, 41, 53, 41, 53, 41, 53, 41, 53, 43, 55, 43, 55, 43, 55, 43, 55, 40, 52, 40, 52, 40, 52, 44, 56],
-    mel: [81, 0, 0, 76, 0, 72, 76, 81, 77, 0, 0, 72, 0, 69, 72, 77, 79, 0, 0, 74, 0, 71, 74, 79, 80, 0, 76, 0, 71, 0, 68, 0] }
+  menu: makeTune({ bpm: 122, chords: 'Am F C G', beat: 'house', bass: 'offbeat', arp: 'trance', arpAll: true, // big and hopeful
+    lead: [76, 0, 81, 0, 79, 76, 0, 74, 72, 0, 0, 69, 72, 0, 77, 0, 76, 0, 79, 0, 84, 0, 83, 79, 83, 0, 0, 81, 79, 0, 74, 0] }),
+  school: makeTune({ bpm: 126, chords: 'C G Am F', beat: 'techno', bass: 'gallop', arp: 'rise', // bright and bouncy, like the bell has just rung
+    lead: [79, -1, 76, 79, -1, 84, 0, 79, 83, -1, 79, 83, -1, 86, 0, 83, 84, -1, 81, 84, -1, 88, 0, 86, 84, 0, 81, 0, 77, 0, 79, 0] }),
+  park: makeTune({ bpm: 118, chords: 'F C Dm Bb', beat: 'house', bass: 'bounce', arp: 'skip', arpWave: 'triangle', arpVol: 1.7, arpLen: 2.4, leadWaves: ['triangle', 'square'], leadVol: 1.1, // sunny, with plucky marimba-like notes
+    lead: [81, -1, 84, 81, -1, 77, 0, 79, 79, -1, 76, 0, 72, 0, 76, 79, 81, -1, 77, 81, -1, 86, 0, 84, 86, 0, 0, 84, 82, 0, 77, 0] }),
+  zombie: makeTune({ bpm: 128, chords: 'Dm Bb Gm A', beat: 'techno', bass: 'acid', bassTone: 'acid', bassVol: 0.8, arp: null, leadWaves: ['square', 'square'], leadVol: 0.9, padBright: 0.7, // dark techno with a squelchy bass
+    lead: [74, 0, 0, 77, 0, 81, 0, 0, 82, 0, 81, 0, 77, 0, 0, 0, 79, 0, 0, 82, 0, 86, 0, 84, 85, 0, 0, 81, 0, 76, 0, 0] }),
+  treat: makeTune({ bpm: 124, chords: 'Em C Am B', beat: 'techno', bass: 'roll', arp: 'box', arpWave: 'sine', arpVol: 1.8, arpAll: true, arpBreak: true, padBright: 0.8, // spooky, with a music box
+    lead: [83, 0, 79, 0, 76, 0, 79, 83, 84, 0, 0, 83, 0, 79, 0, 76, 81, 0, 84, 0, 88, 0, 86, 84, 87, 0, 0, 83, 0, 78, 0, 0] }),
+  boss: makeTune({ bpm: 138, chords: 'Am Am F E', beat: 'hard', bass: 'drive', arp: null, start: 8, brk: 2, punch: 1.12, padVol: 0.9, // hard and fast: straight into the drop
+    lead: [81, -1, 81, -1, 84, 0, 81, 76, 81, -1, 81, -1, 88, 0, 86, 84, 77, -1, 81, -1, 84, 0, 81, 77, 80, -1, 83, -1, 88, 0, 86, 83] }),
+  disco: makeTune({ bpm: 124, chords: 'Am Dm G C', beat: 'disco', bass: 'octave', arp: 'funky', arpWave: 'square', arpVol: 0.8, start: 4, // disco lights!
+    lead: [76, -1, 79, 81, -1, 84, 0, 81, 77, -1, 81, 0, 86, 0, 84, 81, 83, 0, 86, 0, 79, 0, 83, 86, 88, 0, 0, 86, 84, 0, 79, 0] }),
+  pong: makeTune({ bpm: 122, chords: 'C Am F G', beat: 'electro', bass: 'bounce', arp: 'skip', arpWave: 'square', arpVol: 0.8, start: 4, leadWaves: ['square', 'triangle'], // ping... pong...
+    lead: [84, -1, 79, -1, 84, -1, 79, -1, 81, -1, 76, -1, 81, -1, 84, -1, 77, -1, 81, -1, 84, -1, 89, -1, 79, -1, 83, -1, 86, -1, 91, -1] }),
+  evil: makeTune({ bpm: 128, chords: 'Dm C Bb A', beat: 'electro', bass: 'bleep', bassTone: 'square', bassVol: 0.75, arp: 'bleep', arpWave: 'square', arpVol: 0.9, start: 4, leadWaves: ['square', 'sawtooth'], // Team Evil Hackers: sneaky and bleepy
+    lead: [86, -1, 89, 86, -1, 81, 0, 0, 84, -1, 88, 84, -1, 79, 0, 0, 82, -1, 86, 82, -1, 77, 0, 0, 81, -1, 85, 88, -1, 93, 0, 0] })
 };
-TRACKS.food = Object.assign({}, TRACKS.school, { beat: 0.125, drums: DRUMS.rock });
-TRACKS.disco = { beat: 0.13, lead: 'square', vol: 0.05, drums: { k: [0, 4, 8, 12], s: [4, 12], h: [2, 6, 10, 14] }, // four-on-the-floor
-  bass: [45, 0, 57, 0, 45, 57, 0, 45, 43, 0, 55, 0, 43, 55, 0, 43, 41, 0, 53, 0, 41, 53, 0, 41, 40, 0, 52, 0, 44, 0, 47, 0],
-  mel: [81, 0, 79, 81, 0, 76, 0, 0, 79, 0, 76, 79, 0, 74, 0, 0, 77, 0, 76, 77, 0, 72, 0, 0, 76, 0, 74, 72, 0, 71, 0, 68] };
-TRACKS.chase = Object.assign({}, TRACKS.park, { beat: 0.115, drums: DRUMS.rock });
-TRACKS.pong = { beat: 0.13, lead: 'square', vol: 0.05, drums: DRUMS.light, // ping... pong... ping... pong
-  bass: [48, 0, 55, 0, 48, 0, 55, 0, 53, 0, 60, 0, 53, 0, 60, 0, 55, 0, 62, 0, 55, 0, 62, 0, 48, 0, 55, 0, 52, 0, 55, 0],
-  mel: [84, 0, 72, 0, 84, 0, 72, 0, 81, 0, 77, 0, 84, 0, 0, 0, 83, 0, 79, 0, 86, 0, 79, 0, 84, 83, 81, 79, 76, 0, 72, 0] };
-TRACKS.survive = Object.assign({}, TRACKS.zombie, { beat: 0.14, drums: DRUMS.rock });
-TRACKS.evil = { beat: 0.115, lead: 'square', vol: 0.05, drums: { k: [0, 4, 8, 12], s: [4, 12], h: [2, 6, 10, 14] }, // Team Evil Hackers: bleepy and sneaky
-  bass: [38, 50, 38, 50, 38, 50, 38, 50, 46, 58, 46, 58, 46, 58, 46, 58, 41, 53, 41, 53, 41, 53, 41, 53, 45, 57, 45, 57, 45, 57, 44, 56],
-  mel: [74, 0, 77, 81, 0, 77, 74, 0, 82, 0, 81, 77, 0, 74, 77, 0, 77, 0, 81, 84, 0, 81, 77, 0, 81, 0, 79, 76, 0, 73, 76, 0] };
+TRACKS.food = makeTune(Object.assign({}, TRACKS.school, { bpm: 130, beat: 'hard', start: 4 })); // the food fight
+TRACKS.chase = makeTune(Object.assign({}, TRACKS.park, { bpm: 128, beat: 'techno', bass: 'roll', start: 4 }));
+TRACKS.survive = makeTune(Object.assign({}, TRACKS.zombie, { bpm: 132, beat: 'hard', start: 4 }));
 
 /* ===================== The crew ===================== */
 const SKINS = ['#ffe1c9', '#f3c9a3', '#dba57b', '#b97c50', '#8c5a3a', '#5e3b25'];
@@ -1272,8 +1412,9 @@ const HEROES = {
     name: 'James', role: 'The Ultimate Help', speed: 305, jump: 880, hp: 3, w: 32, h: 62, size: 1,
     move: 'Charge', moveDesc: 'Charges straight through bots, and bashes open stuck doors. Hold toward the gym wall to climb it.',
     object: 'Swing Rope', objectDesc: 'Grabs high ledges and pulls the whole crew up. He also lifts heavy things out of the way and clears stuck doorways.',
-    power: 'Ultimate Help', powerDesc: 'Every 12 seconds or so, James helps all by himself. He brings back friends who were sent home, clears the way, saves you from baddies, distracts bosses, and hands out helping hands and power-ups. Play as James and he helps even more: every 9 seconds, with hearts back and friends ready to help again. Press H or tap Help to help any time.',
+    power: 'Ultimate Help', powerDesc: 'Every 12 seconds or so, James runs off and helps by himself. He brings back friends who were sent home, clears the way, saves you from baddies, distracts grown-ups and bosses, and runs over with helping hands and power-ups. In between, he catches things thrown at you, moves clutter, mops up goo and grabs coins you missed. Play as James and he helps every 9 seconds, with hearts back and friends ready again. Press H or tap Help any time.',
     skin: 1, hair: 1, hairStyle: 'smooth', top: '#2c5cf0', top2: '#ffffff', pants: '#1e2a6b', shoes: '#ff4d4d',
+    pet: 'Kiwi bird', petDesc: 'His little kiwi follows him everywhere. It runs along behind him, pecks the ground when he stops, and hops for joy when the crew wins.',
     lines: ['Need a hand?', 'I\'ve got you!', 'Help is on the way!'], color: '#2c5cf0'
   },
   ollie: {
@@ -1355,6 +1496,11 @@ function drawHero(c, id, x, y, o) {
     case 'punch': aa = 1.55; ab = -0.6; la = 0.35; lb = -0.35; break;
     case 'flail': aa = 2.6 + Math.sin(t * 20) * 0.5; ab = -2.6 + Math.sin(t * 20 + 1) * 0.5; break;
     case 'mark': la = 1.25; lb = -0.15; aa = 2.25; ab = 2.0; break; // Ryan's speccy: knee up, both hands reaching for the footy
+    case 'lift': la = 0.32; lb = -0.32; aa = 2.95; ab = -2.95; bob = Math.sin(t * 22) * 0.8; break; // James holding something up over his head
+    case 'set': la = 0.2; lb = -0.2; aa = 1.35; ab = 1.15; bob = 1.5; break; // ...and setting it down
+    case 'mop': la = 0.28; lb = -0.2; aa = 0.75 + Math.sin(t * 11) * 0.35; ab = 0.55 + Math.sin(t * 11) * 0.35; bob = Math.sin(t * 22) * 0.6; break;
+    case 'wave': aa = 2.7 + Math.sin(t * 14) * 0.35; ab = -0.25; bob = -Math.abs(Math.sin(t * 7)) * 3; break;
+    case 'high5': la = 0.15; lb = -0.15; aa = 2.55; ab = -0.3; break;
     default: bob = Math.sin(t * 3) * 0.8; la = 0.05; lb = -0.05;
   }
   if (pose === 'idle' && id === 'james') bob = -Math.abs(Math.sin(t * 6)) * 5; // never stands still
@@ -1446,6 +1592,7 @@ function drawHero(c, id, x, y, o) {
     if (id === 'ben') { if (o.blaster) drawBlaster(c, hand, aa, t, o.flash); else drawWand(c, hand, aa, pose, t); } // Ben's Frog Blaster comes out when he uses it
     if (id === 'jaxxs' && o.launcher) drawLauncher(c, hand, aa, t, o.flash);
     if (o.snack && hand) drawHeldSnack(c, hand, o.snack); // the snack they bought
+    if (o.mop && hand) drawMop(c, hand, t); // James mopping up goo
   };
   if (armBehind) frontArm();
   /* --- torso --- */
@@ -2307,7 +2454,7 @@ function buildLevel() {
   L.anchor = { x: 3900, y: 190, landX: 3935, used: false, needs: 'james' };
   L.mainframe = { x: 6130, y: 296, w: 104, h: 164, cx: 6182 };
   L.arena = { x0: 5620, x1: 6690, trigger: 5770, active: false, done: false, progress: 0, spawnT: 1.5, side: 0, finished: 0 };
-  L.barriers = [L.barrier]; L.anchors = [L.anchor]; L.gates = []; L.blocks = []; L.shops = [];
+  L.barriers = [L.barrier]; L.anchors = [L.anchor]; L.gates = []; L.blocks = []; L.shops = []; L.clutter = [];
   Object.assign(L.arena, { type: 'hack', obj: Object.assign({ kind: 'mainframe' }, L.mainframe), vents: true, dur: 22, started: false });
   Object.assign(L, { theme: 'school', hideKind: 'locker', barrierKind: 'crates', blockerKind: 'shutter', exit: null });
   L.needs = [
@@ -2427,7 +2574,7 @@ function genLevel(adv, def, idx, id) {
   const L = {
     id, adv: adv.id, theme: adv.theme, levelIdx: idx, intro: def.text, goal: def.goal, tutorial: false,
     zones: [], solids: [], oneways: [], hides: [], coins: [], powerups: [], springs: [], checkpoints: [], bots: [], teachers: [], hints: [],
-    barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], needs: [], arena: null, exit: null, goldStar: null,
+    barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], clutter: [], needs: [], arena: null, exit: null, goldStar: null,
     hideKind: th.hide, barrierKind: th.barrier, blockerKind: th.blocker, star3: def.segs.includes('boss') || def.special === 'food' || def.special === 'survive' ? 'nohit' : 'caught'
   };
   // a snack machine part-way along, after the first baddies (in school levels with James's vending machine, that machine sells the snacks)
@@ -2475,6 +2622,7 @@ const SEG = {
   enemies(ctx) {
     const { L, th, x } = ctx, w = 780;
     zoneAdd(ctx, x, x + w, th.zone);
+    addClutter(L, x + 96); // a little clutter in the way: James moves it (zn_errands.js)
     addEnemy(L, x + 250, GROUND, x + 140, x + 420);
     addEnemy(L, x + 620, GROUND, x + 470, x + 750);
     if (ctx.idx >= 2) addEnemy(L, x + 530, 320, x + 472, x + 588);
@@ -2712,6 +2860,7 @@ function solidsFor(e, follower) {
   const L = G.L, out = L.solids.slice();
   for (const B of L.barriers) if (!B.broken) out.push(B);
   for (const O of L.blocks || []) if (blockSolid(O)) out.push(O); // James's jobs: heavy things and stuck doorways
+  for (const C of L.clutter || []) if (C.state === 'here') out.push(C); // clutter: anyone can jump over it, and James moves it (zn_errands.js)
   for (const g of L.gates) { const gh = g.h * (1 - g.open); if (gh > 2) out.push({ x: g.x, y: g.y, w: g.w, h: gh }); }
   if (!follower) for (const s of L.shutters) out.push(shutterRect(s));
   const A = L.arena;
@@ -2863,6 +3012,7 @@ function updatePlayer(p, dt) {
   if (p.pound) p.vy = 1100;
   movePhys(p, dt, solids, p.climbing);
   if (p.id === 'james' && p.chargeT > 0 && p.hitWall && p.wallS && p.wallS.kind && p.wallS.state === 'block') { clearBlock(p.wallS, p); p.chargeT = 0; p.vx = 0; } // James charges into a heavy thing or a stuck doorway
+  if (p.id === 'james' && p.chargeT > 0 && p.hitWall && p.wallS && p.wallS.look && p.wallS.state === 'here' && G.L.clutter && G.L.clutter.includes(p.wallS)) stowClutter(p.wallS, p); // ...or into clutter: out of the way it goes
   if (G.wind && !p.hidden) { const dx = G.wind * (p.onGround ? 0.85 : 1.1) * dt; p.x += dx; if (solids.some((s) => !s.shutter && overlap(p, s))) p.x -= dx; }
   if (G.belts) beltPush(p, dt);
   if (p.pound && p.onGround) { p.pound = false; poundImpact(p); }
@@ -3033,6 +3183,7 @@ function setPose(e, dt) {
   else if (e.punchT > 0) pose = 'punch';
   else if (e.kickT > 0) pose = 'kick';
   else if (e.hacking) pose = 'hack';
+  else if (e.errPose) pose = e.errPose; // James on an errand: lifting, mopping, waving, a high five, a catch
   else if (e.cheer > 0 || (G.winT > 0 && ((G.L.arena && G.L.arena.done) || (G.L.exit && G.L.exit.reached)))) pose = 'cheer';
   else if (!e.onGround) pose = e.vy < 0 ? 'jump' : 'fall';
   else if (Math.abs(e.vx) > 30) pose = 'run';
@@ -3046,7 +3197,8 @@ let chatterCd = 4;
 function idleChatter(e, dt) {
   e.sayCd -= dt;
   if (e.idleT > 4 && e.sayCd <= 0 && chatterCd <= 0 && e.sayT <= 0) {
-    say(e, e.H.lines[Math.floor(Math.random() * e.H.lines.length)], 2.4);
+    if (e.id === 'james') jamesChats(e); // James never says he'll help without helping (zn_errands.js)
+    else say(e, e.H.lines[Math.floor(Math.random() * e.H.lines.length)], 2.4);
     e.sayCd = rand(9, 15); chatterCd = 3;
   }
 }
@@ -3068,8 +3220,10 @@ function updateFollower(f, dt) {
   f.sayT -= dt; f.aiCd -= dt; f.cheer -= dt; f.warpCd -= dt; f.punchT -= dt; f.kickT -= dt; f.dashT = Math.max(0, f.dashT - dt); f.blastT = Math.max(0, (f.blastT || 0) - dt);
   if (f.pull) { updatePull(f, dt); return; }
   const A = G.L.arena, arenaOn = !!(A && A.active && !A.done && A.type !== 'boss' && A.obj), M = A && A.obj;
-  let tx, ty, exact = false;
-  if (f.task && f.task.kind === 'smash') { tx = f.task.x; ty = GROUND; }
+  const E = isErrand(f) ? f.task : null; // James on an errand: he runs to the job, does it, and runs back (zn_errands.js)
+  let tx, ty, exact = false, run = 0;
+  if (E) { const g = errandGoal(f, E); tx = g.x; ty = g.y; exact = g.exact; run = g.k; }
+  else if (f.task && f.task.kind === 'smash') { tx = f.task.x; ty = GROUND; }
   else if (f.task && f.task.kind === 'hold') { tx = f.task.x; ty = GROUND; exact = true; } // James stays put while he lifts or pulls
   else if (arenaOn && A.type === 'hack' && f.id === 'spencer') { tx = M.cx - 26; ty = GROUND; exact = true; }
   else if (arenaOn) {
@@ -3081,20 +3235,21 @@ function updateFollower(f, dt) {
     if (f.id === 'james' && Math.sin(G.t * 0.7) > 0.8) tx += G.players[0].face * 70; // rushes ahead now and then
   }
   const fx = cxOf(f), feet = f.y + f.h, dx = tx - fx;
-  const spd = f.H.speed * (Math.abs(dx) > 140 ? 1.3 : 1);
-  if (Math.abs(dx) > (exact ? 4 : 12)) { f.vx = approach(f.vx, sign(dx) * spd, 2600 * dt); f.face = sign(dx); }
-  else { f.vx = approach(f.vx, 0, 2600 * dt); }
-  if (f.onGround && ((ty < feet - 28 && Math.abs(dx) < 220) || (f.hitWall && Math.abs(dx) > 20))) { f.vy = -f.H.jump; f.boost = true; }
+  const spd = f.H.speed * (run || (Math.abs(dx) > 140 ? 1.3 : 1));
+  if (Math.abs(dx) > (exact ? 4 : 12)) { f.vx = approach(f.vx, sign(dx) * spd, 2600 * (run > 2 ? 3 : 1) * dt); f.face = sign(dx); }
+  else { f.vx = approach(f.vx, 0, 2600 * (run ? 2 : 1) * dt); }
+  if (f.onGround && ((ty < feet - 28 && Math.abs(dx) < 220) || (f.hitWall && Math.abs(dx) > 20) || (E && errandHop(f, E, dx)))) { f.vy = -f.H.jump * (E && E.k === 'distract' ? 1.15 : 1); f.boost = true; }
   movePhys(f, dt, solidsFor(f, true));
   // Stuck or left behind? Catch up with a puff.
   if (Math.abs(dx) > 40 && Math.abs(f.x - f.lastX) < 0.6) f.stuckT += dt; else f.stuckT = 0;
   f.lastX = f.x;
   const far = Math.hypot(dx, ty - feet);
-  if ((far > 560 || f.stuckT > 1.1 || f.y > 900) && f.warpCd <= 0) {
+  if ((far > (E ? 1200 : 560) || (f.stuckT > 1.1 && !(E && E.ph === 'go')) || f.y > 900) && f.warpCd <= 0) { // (stuck on the way to a job: he does it from there)
     puff(cxOf(f), f.y + f.h / 2, 8, '#fff'); f.x = tx - f.w / 2; f.y = ty - f.h; f.vx = f.vy = 0; f.stuckT = 0; f.warpCd = 0.5;
     puff(cxOf(f), f.y + f.h / 2, 8, '#fff');
   }
   // Tasks
+  if (E) errandStep(f, dt);
   if (f.task && f.task.kind === 'hold') { f.task.T -= dt; if (f.task.T <= 0) f.task = null; else if (Math.abs(dx) < 14) f.face = f.task.face; }
   if (f.task && f.task.kind === 'smash') {
     const B = f.task.ref;
@@ -3106,7 +3261,7 @@ function updateFollower(f, dt) {
     if (f.hacking) f.face = sign(M.cx - cxOf(f)) || 1;
   }
   // Help fight nearby bots
-  if (f.aiCd <= 0 && !f.hacking) {
+  if (f.aiCd <= 0 && !f.hacking && !isErrand(f)) {
     let b = G.bots.find((b) => live(b) && !(b.frozenT > 0) && Math.abs(cxOf(b) - cxOf(f)) < 210 && Math.abs(b.y - f.y) < 120 && onScreen(b)); // frozen baddies are left alone
     if (!b && bossActive() && !(G.boss.frozenT > 0) && Math.abs(cxB(G.boss) - cxOf(f)) < 300) b = G.boss;
     if (b) { aiAttack(f, b); f.aiCd = b === G.boss ? rand(4.5, 6.5) : arenaOn ? rand(3.2, 4.6) : rand(2.6, 4); } else f.aiCd = 0.4;
@@ -3344,7 +3499,8 @@ function update(dt) {
   followers().forEach((f) => updateFollower(f, dt));
   G.bots.forEach((b) => updateBot(b, wdt));
   if (G.shepherd) updateShepherd(dt);
-  updateJamesHelp(dt); // James, the Ultimate Help, every 18 seconds or so
+  updateJamesHelp(dt); // James, the Ultimate Help, every 12 seconds or so
+  updateKiwi(dt); // and his kiwi bird, following him about (zo_kiwi.js)
   G.bots = G.bots.filter((b) => !b.dead);
   G.teachers.forEach((T) => updateTeacher(T, wdt, dt));
   if (G.boss) updateBoss(dt, wdt);
@@ -3572,6 +3728,7 @@ function spiderLands(T) {
 function updateObstacles(dt) {
   for (const g of G.L.gates) if (g.opening && g.open < 1 && !(g.frozenT > 0)) g.open = Math.min(1, g.open + dt * 1.4); // a frozen gate is stuck until the ice goes
   if (G.L.blocks && G.L.blocks.length) updateBlocks(dt); // James lifting and barging things out of the way
+  if (G.L.clutter && G.L.clutter.length) updateClutter(dt); // James moving clutter out of the way
 }
 
 /* ===================== Calling the crew for help ===================== */
@@ -3654,7 +3811,7 @@ const HELP = {
     const O = jamesBlockNear(ld); // something heavy or a stuck doorway: James clears it
     if (O) {
       if (h.ctrl >= 0 && Math.abs(cxOf(h) - (O.x + O.w / 2)) > O.w / 2 + 150) { toast('james', 'Walk right up to it, then tap your face again, or charge into it!'); return false; }
-      jamesGoClear(h, O); return 4;
+      jamesGoClear(h, O, null, true); return 4;
     }
     const An = G.L.anchors.find((a) => !a.used && G.players.some((p) => p.y + p.h > 300 && cxOf(p) > a.x - 370 && cxOf(p) < a.x + 5));
     if (An) { ropePull(h, An); if (G.t - (G.lastHelp.ollie ?? -99) < 8) combo('Kick and Swing'); return; }
@@ -4656,7 +4813,7 @@ function buildChase(adv, def, idx, id) {
   const L = {
     id, adv: adv.id, theme: 'park', levelIdx: idx, intro: def.text, goal: def.goal, tutorial: false,
     zones: [{ x0: -800, x1: W + 1400, kind: 'park' }], solids: [], oneways: [], hides: [], coins: [], powerups: [], springs: [], checkpoints: [], bots: [], teachers: [], hints: [],
-    barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], needs: [], arena: null, exit: null, goldStar: null,
+    barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], clutter: [], needs: [], arena: null, exit: null, goldStar: null,
     hideKind: th.hide, barrierKind: th.barrier, blockerKind: th.blocker, star3: 'nohit', width: W, chase: { speed: 235, finish: FIN }
   };
   L.solids.push({ x: -800, y: GROUND, w: W + 2400, h: 500, skin: 'floor' }, { x: -60, y: -600, w: 60, h: 1500, skin: 'none' }, { x: W, y: -600, w: 80, h: 1500, skin: 'none' });
@@ -6332,7 +6489,7 @@ function enterBattle() {
   G.L = {
     id: L0.id, adv: L0.adv, theme: L0.theme, name: L0.name, levelIdx: L0.levelIdx, star3: L0.star3, intro: L0.intro, goal: L0.goal, battle: true,
     zones: [{ x0: -900, x1: W + 900, kind: 'street' }], oneways: [], hides: [], coins: [], powerups: [], springs: [], checkpoints: [{ x: 120, y: GROUND, on: false, t: 0 }],
-    bots: [], teachers: [], hints: [], barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], needs: [], arena: null, exit: null,
+    bots: [], teachers: [], hints: [], barriers: [], shutters: [], anchors: [], gates: [], blocks: [], shops: [], clutter: [], needs: [], arena: null, exit: null,
     goldStar: { x: -999, y: -999, got: true }, hideKind: L0.hideKind, width: W,
     solids: [{ x: -800, y: GROUND, w: W + 1600, h: 500, skin: 'floor' }, { x: -60, y: -600, w: 60, h: 1500, skin: 'none' }, { x: fence, y: GROUND - 300, w: 20, h: 300, skin: 'none' }]
   };
@@ -6570,6 +6727,7 @@ function bullySpotAt(L, px) {
   if (L.solids.some((s) => s.y < GROUND - 140 && s.y + s.h >= GROUND - 10 && s.skin !== 'none' && near(s.x, s.x + s.w))) return false; // no tall walls
   if (L.teachers.some((T) => near(T.minX - 260, T.maxX + 260))) return false;
   if ((L.blocks || []).some((O) => near(O.x - 60, O.x + O.w + 60))) return false; // nowhere near James's jobs either
+  if ((L.clutter || []).some((C) => C.state === 'here' && near(C.x - 60, C.x + C.w + 60))) return false; // or clutter
   if (L.barriers.some((B) => !B.broken && near(B.x, B.x + B.w)) || L.gates.some((g) => near(g.x - 200, g.x + 60)) || (L.shutters || []).some((s) => near(s.x, s.x + s.w))) return false;
   if (L.arena && near(L.arena.x0 - 300, L.arena.x1)) return false;
   if (L.exit && near(L.exit.x - 200, L.exit.x + 200)) return false;
@@ -6895,6 +7053,7 @@ function cameoAct(C) {
 function drawCameo(c, t) {
   const C = G.cameo; if (!C) return;
   const bike = C.id === 'ollie' && (C.n.type === 'bike' ? C.phase === 'out' : C.phase !== 'act'); // no bike until he gets it back
+  if (C.id === 'james') drawKiwi(c, C.cx - C.face * 32, C.feet, C.face, t, C.pose === 'run' ? 'walk' : 'idle', 1, 0, C.walk); // his kiwi comes too
   drawHero(c, C.id, C.cx, C.feet, { t, pose: C.pose, face: C.face, phase: C.walk, bike, drone: C.id === 'spencer' });
   if (C.sayT > 0) bubble(c, C.cx, C.feet - 92, C.say, false);
 }
@@ -10545,7 +10704,7 @@ function arcIconAnim(cv, t) { // the Arcade button on the title screen: a poo an
 //   The ice melts after a while, or breaks when something thrown hits it. Then the thing inside is back to normal.
 // Ben's Frog Blaster turns baddies, grown-ups and things in the way into frogs that bounce off the screen.
 //   Crusher and the bosses turn into frogs for a moment and take a hit. The last hit sends them hopping off for good.
-// James helps the crew all by himself, every 12 seconds or so.
+// James helps the crew all by himself, every 12 seconds or so. He runs over and does it, then runs back (see zn_errands.js).
 const BOMB_R = 125, BOMB_G = 1300;
 const JAMES_EVERY = 12, JAMES_FIRST = 6, JAMES_EVERY_ME = 9, JAMES_BTN_CD = 6; // (when you play as James: more often, plus a Help button)
 const isPerson = (b) => b.kind === 'bully'; // the pushy kids in the park are people: friends throw banana peels at them, not bombs
@@ -10781,8 +10940,9 @@ function updateJamesHelp(dt) {
   const j = heroById('james');
   if (!j || G.L.battle || G.over || G.lose || G.scene || G.winT > 0) return;
   if (G.jamesT == null) G.jamesT = JAMES_FIRST;
+  if (j.ctrl < 0 && jamesLittleJobs(j, dt)) return; // little jobs in between, like catching things thrown at you (zn_errands.js)
   G.jamesT -= dt;
-  if (G.jamesT > 0) return;
+  if (G.jamesT > 0 || (j.ctrl < 0 && jamesBusy(j))) return; // (busy with a job: he helps as soon as he's free)
   const r = jamesHelps(j);
   G.jamesT = r === true ? (j.ctrl >= 0 ? JAMES_EVERY_ME : JAMES_EVERY) : r === 'soon' ? 0.4 : 1.5; // nothing to help with yet: he looks again soon
 }
@@ -10822,25 +10982,31 @@ function jamesReadies(j) {
   say(j, 'Ready, team? Let\'s go!', 1.6);
   return true;
 }
+// A friend James runs over and does each one (zn_errands.js). Playing as James, they happen straight away.
 function jamesHelps(j) {
   const ld = leader();
   // 1. a friend was sent home in this level: James brings them back (as soon as they've landed at home)
   const home = G.homeIds.filter((h) => HEROES[h] && !isGrounded(h) && !heroById(h)), id = home.find((h) => !G.sent.some((E) => E.id === h));
   if (!id && home.length) return 'soon'; // still flying home: he goes to get them the moment they land
-  const helped = (id && (jamesBringBack(j, id, ld), true))
+  const helped = (id && jamesFetches(j, id, ld))
     || jamesHeals(j) // (playing as James) a heart back for the crew
     || jamesClearsWay(j) // 2. something heavy or a stuck doorway in the crew's way: he clears it
     || jamesSavesFriend(j) // 3. a baddie is about to get a friend: he gets there first
-    || jamesDistracts(j) // 4. a boss fight: he distracts the boss so the crew can get it
+    || jamesGreets(j) // 4. a grown-up is about to spot the crew: he has a friendly chat with them
+    || jamesDistracts(j) // 5. a boss fight: he distracts the boss so the crew can get it
     || jamesReadies(j) // (playing as James) every friend ready to help again
-    || jamesHands(j) // 5. a helping hand: the next hit (or a grown-up catching you) gets blocked
-    || jamesShares(j); // 6. and a power-up for anyone without one
+    || jamesHands(j) // 6. a helping hand: the next hit (or a grown-up catching you) gets blocked
+    || jamesShares(j); // 7. and a power-up for anyone without one
   if (!helped) return false;
   if ((SAVE.jamesTips || 0) < 2 && !G.jamesTold) {
     G.jamesTold = true; SAVE.jamesTips = (SAVE.jamesTips || 0) + 1; writeSave();
-    toast('james', j.ctrl >= 0 ? `You're James, the Ultimate Help! He helps the crew every 9 seconds or so, and you can ${touchOrKey('tap Help', 'press H', 'press H')} to help any time.` : 'James is the Ultimate Help! Every 12 seconds or so, he helps the crew all by himself.');
+    toast('james', j.ctrl >= 0 ? `You're James, the Ultimate Help! He helps the crew every 9 seconds or so, and you can ${touchOrKey('tap Help', 'press H', 'press H')} to help any time.` : 'James is the Ultimate Help! Every 12 seconds or so, he runs off and helps the crew all by himself.');
   }
   return true;
+}
+function jamesFetches(j, id, ld) {
+  if (j.ctrl < 0) { const nm = HEROES[id].name; return startErrand(j, 'fetch', { id, maxT: 3.2, line: pick([`Hang on, I'll go and get ${nm}!`, `Help is on the way, ${nm}!`, `Back in a flash with ${nm}!`]) }); }
+  jamesBringBack(j, id, ld); return true;
 }
 function jamesClearsWay(j) {
   const n = G.need;
@@ -10852,18 +11018,19 @@ function jamesSavesFriend(j) {
   const b = G.bots.find((o) => live(o) && !o.frogged && o.state !== 'stun' && !(o.frozenT > 0) && onScreen(o) &&
     G.players.some((p) => Math.abs(cxOf(o) - cxOf(p)) < 230 && Math.abs(o.y + o.h - (p.y + p.h)) < 110));
   if (!b) return false;
+  if (j.ctrl < 0) return startErrand(j, 'save', { ref: b, dash: true, maxT: 1.1 }); // he dashes over and bops it
   jamesSave(j, b); return true;
+}
+function jamesGreets(j) { // a friend James runs over for a chat, so the grown-up looks the other way
+  if (j.ctrl >= 0) return false;
+  const T = G.teachers.find((T) => !T.gone && !(T.frozenT > 0) && !(T.distract > 0) && T.state !== 'catch' && Math.abs(T.x - cxOf(j)) < 900 &&
+    G.players.some((p) => Math.abs(T.y - (p.y + p.h)) < 100 && Math.abs(T.x - cxOf(p)) < T.range + 240));
+  return !!T && startErrand(j, 'chat', { ref: T, side: sign(cxOf(j) - T.x) || -1, maxT: 2.6 });
 }
 function jamesDistracts(j) { // "Hey! Over here!": the boss turns to look, and stands there dazed for a moment
   const B = G.boss;
   if (!bossActive() || B.frozenT > 0 || ['stun', 'roar', 'intro', 'ko'].includes(B.state) || !G.players.some((p) => Math.abs(cxB(B) - cxOf(p)) < 520)) return false;
-  if (j.ctrl < 0) { // he pops up on the other side of it and waves
-    const p = nearestPlayer(cxB(B)), side = cxOf(p) < cxB(B) ? 1 : -1, A = G.L.arena;
-    let x = cxB(B) + side * (B.w / 2 + 60); if (A) x = clamp(x, A.x0 + 40, A.x1 - 40);
-    puff(cxOf(j), j.y + j.h / 2, 8, '#fff');
-    j.x = x - j.w / 2; j.y = GROUND - j.h; j.vx = j.vy = 0; j.face = -side; j.cheer = 1.4; j.pull = null;
-    puff(cxOf(j), j.y + j.h / 2, 8, '#fff');
-  }
+  if (j.ctrl < 0) { const p = nearestPlayer(cxB(B)); return startErrand(j, 'distract', { ref: B, side: cxOf(p) < cxB(B) ? 1 : -1, maxT: 2.4 }); } // he runs round the other side of it
   B.state = 'stun'; B.stunT = Math.max(B.stunT || 0, 1.8); B.vx = 0; B.dir = sign(cxOf(j) - cxB(B)) || B.dir;
   floatText(cxB(B), B.y - 30, 'DISTRACTED!', '#7fb0ff', true);
   say(j, pick(['Hey! Over here!', 'Yoo-hoo, big guy!', 'Bet you can\'t catch me!']), 1.6); SND.sfx('whistle');
@@ -10872,6 +11039,7 @@ function jamesDistracts(j) { // "Hey! Over here!": the boss turns to look, and s
 function jamesHands(j) {
   const need = G.players.filter((p) => !p.helpHand);
   if (!need.length) return false;
+  if (j.ctrl < 0) { const p = need.reduce((a, q) => (Math.abs(cxOf(q) - cxOf(j)) < Math.abs(cxOf(a) - cxOf(j)) ? q : a)); return startErrand(j, 'hand', { ref: p, maxT: 3 }); } // he runs over for a high five
   jamesHand(j, need); return true;
 }
 const POWER_NAME = { shield: 'a shield', speed: 'a speed boost', magnet: 'a coin magnet' };
@@ -10879,17 +11047,21 @@ function jamesShares(j) {
   const np = G.players.filter((p) => !p.power);
   if (!np.length) return false;
   const kind = pick(['shield', 'speed', 'magnet']);
+  if (j.ctrl < 0) { const p = np.reduce((a, q) => (Math.abs(cxOf(q) - cxOf(j)) < Math.abs(cxOf(a) - cxOf(j)) ? q : a)); return startErrand(j, 'share', { ref: p, power: kind, maxT: 3 }); }
+  giveShare(j, kind); return true;
+}
+function giveShare(j, kind) {
+  const np = G.players.filter((p) => !p.power);
+  if (!np.length) return;
   np.forEach((p) => { p.power = kind; p.powerT = kind === 'shield' ? 25 : kind === 'speed' ? 9 : 12; p.dropped = false; p.dropCheck = 2.5; sparks(cxOf(p), p.y + 10, 10, '#fff'); });
   floatText(cxOf(np[0]), np[0].y - 44, `James shared ${POWER_NAME[kind]}!`, '#7fb0ff', true); SND.sfx('power');
-  say(j, pick(['Sharing is caring!', 'Here, take this!']), 1.5);
-  return true;
+  say(j, pick(['Here, take this!', 'All yours!']), 1.5);
 }
 function jamesBringBack(j, id, ld) {
   const name = HEROES[id].name;
   G.homeIds = G.homeIds.filter((h) => h !== id);
   G.lost = Math.max(0, G.lost - 1);
-  if (j.ctrl < 0) bringOver(j, ld);
-  const side = -(j.face || 1), h = makeHero(id);
+  const side = -(j.face || 1), h = makeHero(id); // (playing as James: they pop up right next to you)
   h.x = cxOf(j) + side * 54 - h.w / 2; h.y = j.y + j.h - h.h; h.face = -side; h.cheer = 1.6;
   G.crew.push(h); followers().forEach((e, i) => { e.slot = i; }); buildCrewBar();
   sparks(cxOf(h), h.y + 20, 14, '#7fb0ff'); puff(cxOf(h), h.y + h.h / 2, 10, '#bfe0ff', 160);
@@ -10900,24 +11072,18 @@ function jamesBringBack(j, id, ld) {
   const g0 = G; setTimeout(() => { if (G === g0 && G.crew.includes(h)) say(h, pick(['Thanks, James!', 'My hero!', 'I\'m back!']), 1.8); }, 1300); // after James has said his bit
   SND.sfx('helped'); meterAdd(8);
 }
-function jamesSave(j, b) {
+function jamesSave(j, b) { // playing as James: a long-range dash at it (a friend James runs over: zn_errands.js)
   const p = G.players.reduce((a, q) => (Math.abs(cxOf(q) - cxOf(b)) < Math.abs(cxOf(a) - cxOf(b)) ? q : a), G.players[0]);
-  const from = { x: cxOf(j), y: j.y + 30 };
-  if (j.ctrl < 0) { // he zooms over and stands between them
-    puff(cxOf(j), j.y + j.h / 2, 8, '#fff');
-    const side = sign(cxOf(b) - cxOf(p)) || 1;
-    j.x = cxOf(b) - side * 34 - j.w / 2; j.y = b.y + b.h - j.h; j.vx = j.vy = 0; j.face = side; j.dashT = 0.2;
-  }
-  G.parts.push({ kind: 'streak', x: from.x, y: from.y, x2: cxOf(b), y2: b.y + 20, life: 0.3, max: 0.3, col: '#7fb0ff' });
+  G.parts.push({ kind: 'streak', x: cxOf(j), y: j.y + 30, x2: cxOf(b), y2: b.y + 20, life: 0.3, max: 0.3, col: '#7fb0ff' });
   bop(b, j, true);
   floatText(cxOf(p), p.y - 40, 'SAVED!', '#7fb0ff', true);
   say(j, pick(['Watch out!', 'I\'ve got your back!', 'Not on my watch!']), 1.4);
   SND.sfx('helped');
 }
-function jamesHand(j, list) {
+function jamesHand(j, list, high5) {
   list.forEach((p) => { p.helpHand = true; sparks(cxOf(p), p.y + 10, 8, '#7fb0ff'); });
-  floatText(cxOf(list[0]), list[0].y - 44, 'Helping hand!', '#7fb0ff', true);
-  say(j, pick(['I\'ve got you!', 'Need a hand?', 'Help is here!']), 1.5);
+  floatText(cxOf(list[0]), list[0].y - (high5 ? 74 : 44), high5 ? 'High five! A helping hand!' : 'Helping hand!', '#7fb0ff', true); // (a friend James: he runs over for a high five)
+  say(j, high5 ? pick(['Up top!', 'Here you go!']) : pick(['I\'ve got you!', 'Help is here!']), 1.4);
   SND.sfx('help');
 }
 function helpHandBlocks(p, dirAway) { // in hurt(): James's helping hand takes the hit
@@ -11117,16 +11283,11 @@ function jamesJobOnly(p, O) {
   floatText(cxOf(p), p.y - 22, O.kind === 'heavy' ? 'Too heavy! Call James!' : 'It won\'t budge! Call James!', '#fff', true); SND.sfx('nope');
 }
 // James goes over and clears it
-function jamesGoClear(h, O, sub) {
+function jamesGoClear(h, O, sub, now) { // now: you tapped James's face, so he doesn't wait for anyone buying a snack from it
   if (!O || O.state !== 'block') return false;
-  if (h.ctrl < 0) { // a friend: he zooms over to it
+  if (h.ctrl < 0) { // a friend: he runs over to it, then clears it (zn_errands.js)
     const side = cxOf(leader()) <= O.x + O.w / 2 ? -1 : 1, x = side < 0 ? O.x - 26 : O.x + O.w + 26;
-    if (Math.abs(cxOf(h) - x) > 30 || Math.abs(h.y + h.h - GROUND) > 6) {
-      puff(cxOf(h), h.y + h.h / 2, 8, '#fff');
-      h.x = x - h.w / 2; h.y = GROUND - h.h; h.vx = h.vy = 0; h.pull = null;
-      puff(cxOf(h), h.y + h.h / 2, 8, '#fff');
-    }
-    h.face = -side; h.task = { kind: 'hold', x, T: O.kind === 'heavy' ? 1.3 : 0.8, face: -side }; // he stays to finish the job
+    return startErrand(h, 'clear', { ref: O, x, side, sub, now: !!now, maxT: 2.5 });
   }
   return clearBlock(O, h, sub);
 }
@@ -11317,7 +11478,8 @@ function drawKiteTangle(c, W, H, t) {
   }
 }
 function drawTwinkle(c, q) { // where a tossed thing disappears into the sky
-  const k = clamp(1 - q.life / q.max, 0, 1), s = k < 0.25 ? k / 0.25 * 1.3 : lerp(1.3, 0, (k - 0.25) / 0.75);
+  const w = q.wait || 0, el = q.max - q.life; if (el < w) return; // (it waits until the thing is out of sight)
+  const k = clamp(el - w, 0, q.max - w) / Math.max(0.01, q.max - w), s = k < 0.25 ? k / 0.25 * 1.3 : lerp(1.3, 0, (k - 0.25) / 0.75);
   c.save(); c.translate(q.x, q.y); c.rotate(k * 3); c.shadowColor = '#fff'; c.shadowBlur = 14;
   spikyPath(c, 4, (q.r || 30) * s, 7 * s); blob(c, q.col || '#ffe066', 2.5); c.restore();
 }
@@ -11504,7 +11666,8 @@ const SHOP_STOP = 0.5; // how long you stand still in front of it before it open
 const shopsOf = () => (G && G.L && G.L.shops) || [];
 function makeShop(L, o) { const S = Object.assign({ theme: L.theme, bought: [false, false], wait: [0, 0], left: [true, true] }, o); L.shops.push(S); return S; }
 function shopFront(S) { const B = S.block; return B ? [B.x - 74, B.x + 6] : [S.x - 8, S.x + S.w + 8]; } // where you stand to use it
-function shopUp(S) { const B = S.block; return !B || (B.state === 'block' && !(B.frozenT > 0)); } // gone, or frozen solid by a Jax Bomb: no snacks
+function shopUp(S) { const B = S.block; return !B || (B.state === 'block' && !(B.frozenT > 0) && !jamesComingFor(B)); } // gone, frozen solid by a Jax Bomb, or James is on his way to lift it: no snacks
+function jamesComingFor(O) { const j = heroById('james'); return !!(j && isErrand(j) && j.task.k === 'clear' && j.task.ref === O && j.task.now); }
 function atShop(S, p) { const [a, b] = shopFront(S), x = cxOf(p); return x > a && x < b && p.onGround && Math.abs(p.y + p.h - GROUND) < 8; }
 // James's vending machine: he waits while you're at it, so you can buy a snack before he lifts it
 function shopWaiting(O) {
@@ -11669,11 +11832,487 @@ function drawHeldSnack(c, hand, k) {
   c.save(); c.translate(hand[0] + 1, hand[1] + 3); c.rotate(-0.12); c.scale(0.64, 0.64); drawSnack(c, k); c.restore();
 }
 
+/* ===================== James's errands: he says it, then he runs over and does it ===================== */
+// James never just says he'll help. He runs over, does the job, then runs back to the crew.
+//  - His big helps (zj_powers.js): he runs off and comes back with a friend who was sent home, runs over to clear heavy things and
+//    stuck doorways, dashes in to save you from a baddie, has a friendly chat with a grown-up before they spot you, waves at a boss
+//    from the other side, and runs over with a helping hand or a power-up.
+//  - Little jobs in between: he catches things thrown at you, moves clutter out of the crew's way, mops up goo, and grabs coins you missed.
+// Playing as James? You do the running, so his helps happen straight away. You can charge into clutter to push it out of the way.
+
+const ERRAND_RUN = 1.75, ERRAND_DASH = 3.4; // times his running speed: on an errand, and dashing in to save someone
+const LITTLE_JOBS = ['move', 'clean', 'coins', 'catch']; // a big help can take over from these
+const isErrand = (e) => !!(e && e.task && e.task.kind === 'errand');
+const ERRAND_SAY = {
+  clear: ['Help is on the way!', 'Leave it to me!', 'I\'ll shift that!'],
+  save: ['I\'ve got you!', 'Watch out!', 'Not on my watch!'],
+  chat: ['Leave the grown-up to me!', 'I\'ll keep them busy!'],
+  distract: ['Help is on the way!', 'I\'ll keep it busy!'],
+  hand: ['Need a hand?', 'Here comes a helping hand!'],
+  share: ['Sharing is caring!', 'I\'ve got something for you!'],
+  move: ['Let me move that!', 'I\'ll get that out of the way!', 'Coming through!'],
+  clean: ['I\'ll clean that up!', 'Mop time!', 'Slippery! I\'ll fix it!'],
+  coins: ['You missed some coins! I\'ll grab them!', 'Hang on, I\'ll get those coins!']
+};
+const JAMES_CALM = ['All clear, crew!', 'Looking good, team!', 'Ready when you are!', 'All quiet. Nice work!']; // nothing to do: no promises
+
+/* ---------- starting and finishing an errand ---------- */
+function startErrand(j, k, o) {
+  if (!j || j.ctrl >= 0 || j.pull) return false;
+  if (isErrand(j) && j.task.k === 'fetch' && j.task.ph === 'back') fetchHome(j, j.task); // (already back with a friend: say so)
+  j.task = Object.assign({ kind: 'errand', k, ph: 'go', t: 0, T: 0 }, o || {});
+  j.errPose = null; j.stuckT = 0;
+  const line = o && o.line != null ? o.line : pick(ERRAND_SAY[k] || ['Help is on the way!']);
+  if (line) say(j, line, 1.8);
+  return true;
+}
+function errandEnd(f) { f.task = null; f.errPose = null; f.zoom = false; }
+// busy with something a big help shouldn't take over from
+function jamesBusy(j) { return !!(j.pull || j.climbing || (j.task && !(isErrand(j) && LITTLE_JOBS.includes(j.task.k) && j.task.ph !== 'do'))); }
+
+/* ---------- where he's running to ---------- */
+function errandGoal(f, E) {
+  if (E.ph === 'back') { const tp = trailPoint(f.slot); return { x: tp.x, y: tp.y, exact: false, k: ERRAND_RUN }; }
+  if (E.ph === 'do') return { x: cxOf(f), y: f.y + f.h, exact: true, k: 1 }; // he stays put while he does it
+  const g = errandSpot(f, E);
+  return { x: g.x, y: g.y, exact: true, k: E.dash ? ERRAND_DASH : ERRAND_RUN };
+}
+function errandSpot(f, E) { // things move, so this is worked out again every step
+  const R = E.ref, A = G.L.arena, inArena = A && A.active && !A.done;
+  switch (E.k) {
+    case 'fetch': return { x: Math.max(G.cam.x - 90, inArena ? A.x0 + 30 : 30), y: GROUND }; // off the left of the screen, back the way the crew came
+    case 'clear': return { x: E.x, y: GROUND };
+    case 'save': return { x: cxOf(R), y: R.y + R.h };
+    case 'chat': return { x: R.x + E.side * 50, y: R.y };
+    case 'distract': { let x = cxB(R) + E.side * (R.w / 2 + 60); if (A) x = clamp(x, A.x0 + 40, A.x1 - 40); return { x, y: GROUND }; }
+    case 'hand': case 'share': return { x: cxOf(R) - (R.face || 1) * 46, y: R.y + R.h };
+    case 'move': return { x: E.side < 0 ? R.x - 22 : R.x + R.w + 22, y: GROUND };
+    case 'clean': return { x: R.x + E.side * 34, y: GROUND };
+    case 'coins': { const c = E.list.find((q) => !q.got); return c ? { x: c.x, y: c.y + 30 } : { x: cxOf(f), y: f.y + f.h }; }
+  }
+  return { x: cxOf(f), y: f.y + f.h };
+}
+function errandValid(E) { // is the job still there to do?
+  const R = E.ref;
+  switch (E.k) {
+    case 'fetch': return G.homeIds.includes(E.id) && !heroById(E.id);
+    case 'clear': return R.state === 'block';
+    case 'save': return G.bots.includes(R) && live(R) && !R.frogged && !(R.frozenT > 0) && R.state !== 'stun';
+    case 'chat': return G.teachers.includes(R) && !R.gone && !(R.frozenT > 0) && !(R.distract > 0) && R.state !== 'catch';
+    case 'distract': return bossActive() && G.boss === R && !(R.frozenT > 0) && !['stun', 'roar', 'intro', 'ko'].includes(R.state);
+    case 'hand': return G.players.some((p) => !p.helpHand);
+    case 'share': return G.players.some((p) => !p.power);
+    case 'move': return R.state === 'here';
+    case 'clean': return R.life > 0.4 && G.goop.includes(R);
+  }
+  return true;
+}
+function errandHop(f, E, dx) { // a big jump over the boss, to get round the other side of it
+  if (E.ph !== 'go' || E.k !== 'distract') return false;
+  const bx = cxB(E.ref) - cxOf(f);
+  return Math.abs(bx) < E.ref.w / 2 + 70 && sign(bx) === sign(dx);
+}
+
+/* ---------- each step of an errand (from updateFollower) ---------- */
+function errandStep(f, dt) {
+  const E = f.task;
+  E.t += dt;
+  f.zoom = E.ph !== 'do' && Math.abs(f.vx) > f.H.speed * 1.25; // speed lines
+  if (E.ph === 'go') {
+    if (E.k === 'coins') { grabCoins(f, E); if (!E.list.some((c) => !c.got)) { errandArrive(f, E, true); return; } }
+    else if (!errandValid(E)) { errandEnd(f); return; }
+    if (E.k === 'clear' && !E.now && shopWaiting(E.ref)) { E.t = 0; return; } // someone is buying a snack from it: he waits (unless you tapped his face)
+    const g = errandSpot(f, E), dx = g.x - cxOf(f);
+    const near = Math.abs(dx) < (E.k === 'save' ? E.ref.w / 2 + 26 : E.k === 'fetch' ? 30 : 18) && Math.abs(g.y - (f.y + f.h)) < (E.k === 'save' ? 90 : 70);
+    const gone = E.k === 'fetch' && f.x + f.w < G.cam.x - 8; // out of sight: he's found them
+    if (near || gone || (f.stuckT > 0.5 && f.onGround) || E.t > (E.maxT || 3)) errandArrive(f, E, near || gone);
+  } else if (E.ph === 'do') {
+    E.T += dt;
+    if (errandDoing(f, E)) { E.ph = 'back'; E.T = 0; f.errPose = null; }
+  } else { // back to the crew
+    E.T += dt;
+    const tp = trailPoint(f.slot);
+    if ((Math.abs(tp.x - cxOf(f)) < 110 && Math.abs(tp.y - (f.y + f.h)) < 120) || E.T > 5) {
+      if (E.k === 'fetch') fetchHome(f, E);
+      errandEnd(f);
+    }
+  }
+}
+// he's there: he does the job
+function errandArrive(f, E, near) {
+  const R = E.ref;
+  E.ph = 'do'; E.T = 0; f.zoom = false;
+  switch (E.k) {
+    case 'fetch': fetchFound(f, E); E.ph = 'back'; return;
+    case 'clear': { // HEAVE-HO! He stays to finish the job, then runs back
+      if (!near && Math.abs(cxOf(f) - E.x) > 60) { // he couldn't get there: zoom!
+        puff(cxOf(f), f.y + f.h / 2, 8, '#fff'); f.x = E.x - f.w / 2; f.y = GROUND - f.h; f.vx = f.vy = 0; puff(cxOf(f), f.y + f.h / 2, 8, '#fff');
+      }
+      f.face = -E.side; f.errPose = null;
+      clearBlock(R, f, E.sub);
+      f.task = { kind: 'hold', x: cxOf(f), T: R.kind === 'heavy' ? 1.3 : 0.8, face: -E.side };
+      return;
+    }
+    case 'save': { // he dashes in and bops it
+      const p = nearestPlayer(cxOf(R));
+      if (!near) G.parts.push({ kind: 'streak', x: cxOf(f), y: f.y + 30, x2: cxOf(R), y2: R.y + 20, life: 0.3, max: 0.3, col: '#7fb0ff' });
+      f.face = sign(cxOf(R) - cxOf(f)) || f.face; f.dashT = 0.2;
+      bop(R, f, true);
+      floatText(cxOf(p), p.y - 40, 'SAVED!', '#7fb0ff', true); say(f, pick(['Gotcha!', 'You\'re safe!', 'Not today, baddie!']), 1.4); SND.sfx('helped');
+      E.ph = 'back'; return;
+    }
+    case 'chat': { // a friendly chat, so the grown-up looks the other way
+      f.face = sign(R.x - cxOf(f)) || f.face; f.errPose = 'wave';
+      R.distract = 4.5; R.alert = 0; R.look = null;
+      say(R, 'Oh! Hello, James.', 1.8); say(f, `Hi, ${R.name}! Lovely day!`, 1.8);
+      SND.sfx('help'); meterAdd(4); E.dur = 1.4; return;
+    }
+    case 'distract': { // "Hey! Over here!": the boss turns to look, and stands there dazed for a moment
+      f.face = sign(cxB(R) - cxOf(f)) || f.face; f.errPose = 'wave';
+      R.state = 'stun'; R.stunT = Math.max(R.stunT || 0, 1.8); R.vx = 0; R.dir = sign(cxOf(f) - cxB(R)) || R.dir;
+      floatText(cxB(R), R.y - 30, 'DISTRACTED!', '#7fb0ff', true);
+      say(f, pick(['Hey! Over here!', 'Yoo-hoo, big guy!', 'Bet you can\'t catch me!']), 1.6); SND.sfx('whistle');
+      E.dur = 1.1; return;
+    }
+    case 'hand': case 'share': { // a high five
+      f.face = sign(cxOf(R) - cxOf(f)) || f.face; f.errPose = 'high5';
+      if (E.k === 'hand') jamesHand(f, G.players.filter((q) => !q.helpHand), true); else giveShare(f, E.power);
+      E.dur = 0.55; return;
+    }
+    case 'move': // up it comes, and he puts it out of the way
+      if (!near) { R.tries = (R.tries || 0) + 1; errandEnd(f); return; } // he couldn't get to it: he tries once more later
+      f.face = -E.side; f.errPose = 'lift'; liftClutter(R, f); E.dur = 1; return;
+    case 'clean': f.face = sign(R.x - cxOf(f)) || f.face; f.errPose = 'mop'; E.dur = 1; SND.sfx('whoosh'); return;
+    case 'coins': coinsDone(f, E); E.ph = 'back'; return;
+  }
+  E.dur = E.dur || 0.4;
+}
+// doing it: true when it's done
+function errandDoing(f, E) {
+  const R = E.ref;
+  f.vx = 0;
+  if (E.k === 'move' && E.T >= 0.5 && f.errPose === 'lift') f.errPose = 'set'; // setting it down
+  if (E.k === 'clean' && E.T >= E.dur && R.life > 0.3) { // squeaky clean
+    R.life = 0.3; sparks(R.x, GROUND - 10, 10, '#bfe0ff');
+    floatText(R.x, GROUND - 60, 'Squeaky clean!', '#7fb0ff', true); say(f, pick(['All mopped up!', 'No more slipping!']), 1.4); SND.sfx('helped'); meterAdd(3);
+  }
+  return E.T >= (E.dur || 0.4);
+}
+
+/* ---------- bringing back a friend ---------- */
+function fetchFound(j, E) { // out of sight, he finds them, and they run back to the crew together
+  const id = E.id;
+  E.name = HEROES[id].name;
+  G.homeIds = G.homeIds.filter((h) => h !== id);
+  G.lost = Math.max(0, G.lost - 1);
+  const h = makeHero(id);
+  let x = cxOf(j) - 46 - h.w / 2;
+  if (x < 4) x = cxOf(j) + 30 - h.w / 2; // (right at the start of the level)
+  h.x = x; h.y = j.y + j.h - h.h; h.face = 1;
+  h.task = { kind: 'errand', k: 'tag', ph: 'back', t: 0, T: 0 }; // running back with James
+  G.crew.push(h); followers().forEach((e, i) => { e.slot = i; }); buildCrewBar();
+  if (onScreen(h)) { sparks(cxOf(h), h.y + 20, 14, '#7fb0ff'); puff(cxOf(h), h.y + h.h / 2, 10, '#bfe0ff', 160); }
+  E.h = h; meterAdd(8);
+}
+function fetchHome(j, E) { // back with the crew: a big welcome
+  const h = E.h && G.crew.includes(E.h) ? E.h : null, who = h || j;
+  G.parts.push({ kind: 'helpheart', x: cxOf(who), y: who.y - 6, vx: 0, vy: -70, life: 1.3, max: 1.3, r: 11, col: '#ff4d6d' });
+  floatText(cxOf(who), who.y - 36, '+1 heart', '#ff8ab0', true);
+  banner('JAMES HELPED!', `He brought ${E.name} back to the crew`);
+  say(j, pick(['Look who\'s back!', `${E.name} is back!`, 'Found them!']), 1.8);
+  if (h) { h.cheer = 1.2; const g0 = G; setTimeout(() => { if (G === g0 && G.crew.includes(h)) say(h, pick(['Thanks, James!', 'My hero!', 'I\'m back!']), 1.8); }, 1300); }
+  SND.sfx('helped');
+  E.k = 'done'; // (only once)
+}
+
+/* ---------- coins ---------- */
+function grabCoins(f, E) {
+  for (const c of E.list) {
+    if (c.got || Math.abs(cxOf(f) - c.x) > f.w / 2 + 12 || c.y < f.y - 14 || c.y > f.y + f.h + 12) continue;
+    c.got = true; G.coins++; E.got = (E.got || 0) + 1; SND.sfx('coin'); sparks(c.x, c.y, 5, '#ffd23d');
+  }
+}
+function coinsDone(f, E) {
+  E.list.forEach((c) => { if (!c.got) c.tries = (c.tries || 0) + 1; }); // out of reach: he gives those another go later, then leaves them
+  if (!E.got) return;
+  floatText(cxOf(f), f.y - 40, `+${E.got} coin${E.got > 1 ? 's' : ''} for the crew!`, '#ffd23d', true);
+  say(f, pick(['Here you go!', 'Got them!']), 1.4); meterAdd(2);
+}
+
+/* ---------- little jobs, between his big helps ---------- */
+const CATCHABLE = ['pie', 'jelly', 'spag', 'dodge', 'pumpkin', 'goo', 'roll'];
+function jamesLittleJobs(j, dt) { // true when he just caught something
+  G.catchT = Math.max(0, (G.catchT || 0) - dt);
+  const free = !j.pull && !j.climbing && (!j.task || (isErrand(j) && (j.task.ph === 'back' || (j.task.ph === 'go' && LITTLE_JOBS.includes(j.task.k)))));
+  if (G.catchT <= 0 && free && jamesCatches(j)) { G.catchT = 4.5; return true; }
+  G.errT = (G.errT ?? 1.5) - dt;
+  if (G.errT > 0 || j.task || j.pull || j.climbing) return false;
+  G.errT = jamesLittleJob(j) ? 3 : 0.4;
+  return false;
+}
+function jamesLittleJob(j) {
+  const ld = leader(), lx = cxOf(ld);
+  if (Math.abs(ld.y + ld.h - GROUND) > 90 || Math.abs(j.y + j.h - GROUND) > 90) return false; // up high on a ledge: not now
+  // clutter just ahead, in the crew's way: he moves it
+  const C = (G.L.clutter || []).find((o) => o.state === 'here' && (o.tries || 0) < 2 && o.x + o.w / 2 - lx > -50 && o.x + o.w / 2 - lx < 700 && o.x < G.cam.x + VIEW.w - 30 && o.x + o.w > G.cam.x + 20);
+  if (C) return startErrand(j, 'move', { ref: C, side: cxOf(j) < C.x + C.w / 2 ? -1 : 1, maxT: 2.5 });
+  // goo near the crew: he mops it up
+  const P = G.goop.find((q) => q.life > 1.5 && G.players.some((p) => Math.abs(cxOf(p) - q.x) < 420));
+  if (P) return startErrand(j, 'clean', { ref: P, side: sign(cxOf(j) - P.x) || -1, maxT: 2 });
+  // coins the crew ran past: he grabs them
+  const list = (G.L.coins || []).filter((c) => !c.got && (c.tries || 0) < 2 && c.y >= GROUND - 110 && c.x < lx - 140 && c.x > lx - 560 && c.x > G.cam.x + 16)
+    .sort((a, b) => Math.abs(a.x - cxOf(j)) - Math.abs(b.x - cxOf(j))).slice(0, 6);
+  if (list.length) return startErrand(j, 'coins', { list, maxT: 4 });
+  return false;
+}
+// something thrown at a friend: a flying leap... CAUGHT! Then he throws it up and away
+function jamesCatches(j) {
+  if (!G.eshots.length) return false;
+  const jx = cxOf(j), jy = j.y + j.h / 2;
+  for (const q of G.eshots) {
+    if (q.delay > 0 || q.life <= 0 || !CATCHABLE.includes(q.kind) || Math.hypot(q.x - jx, q.y - jy) > 560) continue;
+    const p = G.players.find((p) => { const dx = cxOf(p) - q.x; return Math.abs(dx) < 260 && Math.abs(p.y + p.h / 2 - q.y) < 280 && (Math.abs(dx) < 60 || sign(q.vx) === sign(dx)); });
+    if (!p || p.inv > 0) continue;
+    jamesCatch(j, q); return true;
+  }
+  return false;
+}
+function jamesCatch(j, q) {
+  const from = { x: cxOf(j), y: j.y + j.h / 2 }, dir = -(sign(q.vx) || j.face || 1);
+  if (isErrand(j) && j.task.k === 'fetch' && j.task.ph === 'back') fetchHome(j, j.task);
+  puff(from.x, from.y, 6, '#fff');
+  j.x = q.x - j.w / 2; j.y = Math.min(GROUND - j.h, q.y - j.h * 0.4); j.vx = 0; j.vy = -160; j.face = dir; j.stuckT = 0;
+  G.parts.push({ kind: 'streak', x: from.x, y: from.y, x2: q.x, y2: q.y, life: 0.3, max: 0.3, col: '#7fb0ff' });
+  q.life = 0;
+  G.callouts.push({ txt: 'CAUGHT!', col: '#7fb0ff', x: q.x, y: Math.min(GROUND - 20, q.y + 60), t: 0, n: 3 }); // (below him, clear of what he says)
+  G.parts.push({ kind: 'yeet', what: q.kind, x: q.x, y: q.y - 18, vx: dir * 120, vy: -1250, g: 600, life: 0.6, max: 0.6, r: q.r || 11 },
+    { kind: 'twinkle', x: q.x + dir * 72, y: VIEW.top + 46, vx: 0, vy: 0, life: 1.5, max: 1.5, wait: 0.6, r: 24, col: '#ffe066' });
+  say(j, pick(['Gotcha!', 'Caught it!', 'I\'ve got you!']), 1.3); SND.sfx('whoosh'); SND.sfx('help'); meterAdd(3);
+  j.task = { kind: 'errand', k: 'catch', ph: 'do', t: 0, T: 0, dur: 0.45 }; j.errPose = 'high5'; j.zoom = false;
+}
+// an idle moment: if James says he'll help, he helps
+function jamesChats(j) { // (when you play as James, his helps happen straight away)
+  const every = j.ctrl >= 0 ? JAMES_EVERY_ME : JAMES_EVERY;
+  if (!j.task && !j.pull && G.jamesT != null && G.jamesT < every - 4 && !G.L.battle && jamesHelps(j) === true) { G.jamesT = every; return; }
+  if (j.ctrl < 0 && !j.task && !j.pull && jamesLittleJob(j)) { G.errT = 3; return; }
+  say(j, pick(JAMES_CALM), 2.2);
+}
+
+/* ---------- clutter: little things in the crew's way ---------- */
+// One in each stretch of baddies. Anyone can jump over it, but James moves it out of the way: he lifts it up and puts it down
+// at the back, out of everyone's way. Playing as James, charge into it to push it to the back.
+const CLUTTER_LOOK = { school: 'bags', park: 'gear', zombie: 'barrel', treat: 'hay' };
+const CLUTTER_SIZE = { bags: [64, 42], gear: [58, 46], barrel: [46, 56], hay: [66, 46] };
+const CLUTTER_NAME = { bags: 'the pile of school bags', gear: 'the sports gear', barrel: 'the goo barrel', hay: 'the hay bale' };
+const clutterSolid = (C) => C.state === 'here';
+function addClutter(L, cx) {
+  const look = CLUTTER_LOOK[L.theme] || 'bags', [w, h] = CLUTTER_SIZE[look];
+  L.clutter.push({ x: cx - w / 2, y: GROUND - h, w, h, look, state: 'here', t: 0, cx, bot: GROUND, sc: 1, dk: 0, rot: 0 });
+}
+function liftClutter(C, by) {
+  C.state = 'lift'; C.t = 0; C.by = by; C.x0 = C.cx; C.home = C.cx;
+  SND.sfx('heave');
+}
+function stowClutter(C, by) { // straight to the back (James charging into it)
+  C.state = 'stow'; C.t = 0; C.x0 = C.cx; C.y0 = GROUND; C.home = C.cx + (by ? (by.face || 1) * 30 : 0); C.by = by || null;
+  SND.sfx('whoosh'); G.callouts.push({ txt: 'SHOVE!', col: '#7fb0ff', x: C.cx, y: GROUND - C.h - 40, t: 0, n: 5 });
+}
+function updateClutter(dt) {
+  for (const C of G.L.clutter) {
+    if (C.state === 'here' || C.state === 'stowed') continue;
+    C.t += dt;
+    if (C.state === 'lift') { // up over James's head
+      const by = C.by, k = clamp(C.t / 0.4, 0, 1), e = k * k * (3 - 2 * k);
+      const hx = by ? cxOf(by) : C.x0, hy = by ? by.y - 4 : GROUND - 70;
+      C.cx = lerp(C.x0, hx, e); C.bot = lerp(GROUND, hy, e) + Math.sin(C.t * 40) * (k < 1 ? 1.5 : 0.6); C.rot = Math.sin(C.t * 9) * 0.04;
+      if (C.t >= 0.5) { C.state = 'stow'; C.t = 0; C.x0 = C.cx; C.y0 = C.bot; }
+    } else if (C.state === 'stow') { // ...and down at the back, out of the way
+      const k = clamp(C.t / 0.45, 0, 1), e = k * k * (3 - 2 * k);
+      C.cx = lerp(C.x0, C.home, e); C.bot = lerp(C.y0, GROUND, e) - Math.sin(k * Math.PI) * 26; C.sc = lerp(1, 0.72, e); C.dk = lerp(0, 0.3, e); C.rot = 0;
+      if (k >= 1) {
+        C.state = 'stowed'; C.bot = GROUND; meterAdd(4);
+        G.parts.push({ kind: 'twinkle', x: C.cx, y: GROUND - C.h * 0.72 - 14, vx: 0, vy: 0, life: 0.7, max: 0.7, r: 16, col: '#bfe0ff' });
+        floatText(C.cx, GROUND - C.h - 30, 'All tidy!', '#7fb0ff', true);
+        if (C.by && C.by.ctrl < 0) say(C.by, pick(['All clear!', 'Out of the way!', 'Much better!']), 1.4);
+        SND.sfx('helped');
+      }
+    }
+  }
+}
+
+/* ---------- drawing ---------- */
+function drawClutter(c, t, vis) { // stowed at the back, or in the way
+  for (const C of G.L.clutter) if ((C.state === 'here' || C.state === 'stowed' || C.state === 'stow') && vis(C.cx - C.w, C.w * 2)) drawClutterAt(c, C, t);
+}
+function drawClutterFront(c, t) { // up over James's head, in front of him
+  for (const C of G.L.clutter) if (C.state === 'lift') drawClutterAt(c, C, t);
+}
+function drawClutterAt(c, C, t) {
+  c.save(); c.translate(C.cx, C.bot); c.scale(C.sc, C.sc); if (C.rot) c.rotate(C.rot); c.translate(0, -C.h / 2);
+  if (C.state === 'here' || C.state === 'stowed') { c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(0, C.h / 2, C.w * 0.52, 5, 0, 0, 7); c.fill(); } // a shadow
+  drawClutterThing(c, C.look, C.w, C.h, t, C.dk || 0); // (at the back, it's a little darker, like the things behind)
+  c.restore();
+}
+function drawClutterThing(c, look, W, H, t, dk) {
+  const K = (col) => (dk ? mixCol(col, '#3a3f66', dk) : col);
+  if (look === 'bags') { // a pile of school bags
+    const bag = (x, y, w, h, col, rot) => {
+      c.save(); c.translate(x, y); c.rotate(rot);
+      c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.arc(0, -h / 2 + 1, w * 0.2, Math.PI, 0); c.stroke(); // the handle
+      rrect(c, -w / 2, -h / 2, w, h, 8); blob(c, K(col), 2.5);
+      rrect(c, -w * 0.32, -h * 0.02, w * 0.64, h * 0.4, 5); blob(c, K(shade(col, -0.14)), 2); // the front pocket
+      c.fillStyle = K('#ffffff'); c.fillRect(-2, -h * 0.02 + 3, 4, 3); // the zip
+      c.restore();
+    };
+    bag(-W * 0.22, H * 0.19, 30, 26, '#3a6df0', -0.12);
+    bag(W * 0.23, H * 0.21, 28, 24, '#ff6150', 0.1);
+    bag(0.5, -H * 0.17, 28, 24, '#ffc83d', 0.05);
+  } else if (look === 'gear') { // sports gear: a bag of balls and a cone
+    c.beginPath(); c.moveTo(W * 0.3, -H * 0.36); c.lineTo(W * 0.47, H / 2 - 5); c.lineTo(W * 0.13, H / 2 - 5); c.closePath(); blob(c, K('#ff8a1f'), 2.5);
+    c.fillStyle = K('#ffffff'); c.beginPath(); c.moveTo(W * 0.24, -H * 0.02); c.lineTo(W * 0.36, -H * 0.02); c.lineTo(W * 0.39, H * 0.1); c.lineTo(W * 0.21, H * 0.1); c.closePath(); c.fill();
+    rrect(c, W * 0.07, H / 2 - 7, W * 0.46, 7, 2); blob(c, K('#e07010'), 2);
+    for (const [bx, by, col] of [[-W * 0.3, H * 0.27, '#ffffff'], [-W * 0.02, H * 0.27, '#ffd23d'], [-W * 0.16, -H * 0.06, '#4fc3f7']]) { c.beginPath(); c.arc(bx, by, 11, 0, 7); blob(c, K(col), 2.2); }
+    c.save(); ell(c, -W * 0.15, H * 0.12, W * 0.33, H * 0.4); c.clip(); // the net bag
+    c.strokeStyle = 'rgba(29,27,58,0.55)'; c.lineWidth = 1.4;
+    for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(-W * 0.15 + k * 8 - 30, -H / 2); c.lineTo(-W * 0.15 + k * 8 + 30, H / 2); c.moveTo(-W * 0.15 + k * 8 + 30, -H / 2); c.lineTo(-W * 0.15 + k * 8 - 30, H / 2); c.stroke(); }
+    c.restore();
+    ell(c, -W * 0.15, H * 0.12, W * 0.33, H * 0.4); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
+    c.beginPath(); c.arc(-W * 0.15, -H * 0.3, 3.5, 0, 7); blob(c, K('#2f9e4f'), 2); // the drawstring knot
+  } else if (look === 'barrel') { // a barrel of zombie goo
+    rrect(c, -W / 2, -H / 2 + 4, W, H - 4, 9); blob(c, K('#6b6f86'), 3);
+    c.fillStyle = `rgba(255,255,255,${0.18 * (1 - dk)})`; c.fillRect(-W / 2 + 7, -H / 2 + 10, 6, H - 18);
+    for (const y of [-H * 0.16, H * 0.24]) { rrect(c, -W / 2 - 1.5, y - 3.5, W + 3, 7, 3); blob(c, K('#4a4d66'), 2); }
+    c.beginPath(); c.arc(0, H * 0.04, 8.5, 0, 7); blob(c, K('#7fff6a'), 2); // a goo blob sign
+    c.fillStyle = INK; c.beginPath(); c.arc(-3, H * 0.02, 1.6, 0, 7); c.arc(3, H * 0.02, 1.6, 0, 7); c.fill();
+    c.fillStyle = K('#7fff6a'); c.strokeStyle = INK; c.lineWidth = 2.2; // goo oozing over the top
+    c.beginPath(); c.moveTo(-W / 2 + 2, -H / 2 + 8);
+    for (let k = 0; k <= 4; k++) { const gx = -W / 2 + 2 + k * (W - 4) / 4, drip = 6 + (k % 2) * 8 + Math.sin(t * 2 + k) * 2; c.quadraticCurveTo(gx + (W - 4) / 8, -H / 2 + 8 + drip, gx + (W - 4) / 4, -H / 2 + 8); }
+    c.quadraticCurveTo(0, -H / 2 - 6, -W / 2 + 2, -H / 2 + 8); c.closePath(); c.fill(); c.stroke();
+  } else { // a hay bale, with a little jack-o'-lantern on top
+    rrect(c, -W / 2, -H / 2 + 14, W, H - 14, 6); blob(c, K('#e8c25a'), 3);
+    c.strokeStyle = K('#c99a2e'); c.lineWidth = 1.8;
+    for (let k = 0; k < 9; k++) { const sx = -W / 2 + 6 + k * (W - 12) / 8, sy = -H / 2 + 20 + (k % 3) * 8; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 6, sy + 4); c.stroke(); }
+    c.strokeStyle = K('#a8743f'); c.lineWidth = 3; for (const x of [-W * 0.26, W * 0.26]) { c.beginPath(); c.moveTo(x, -H / 2 + 15); c.lineTo(x, H / 2 - 1); c.stroke(); }
+    const px = W * 0.16, py = -H / 2 + 6;
+    limb(c, [px, py - 8, px + 2, py - 13], 3.5, K('#3f8f6b'));
+    ell(c, px, py, 12, 9.5); blob(c, K('#ff8a1f'), 2.5);
+    c.save(); c.shadowColor = '#ffd23d'; c.shadowBlur = 6; c.fillStyle = K('#ffd23d');
+    for (const k of [-1, 1]) { c.beginPath(); c.moveTo(px + k * 5 - 3, py - 1); c.lineTo(px + k * 5 + 3, py - 1); c.lineTo(px + k * 5, py - 5); c.closePath(); c.fill(); }
+    c.beginPath(); c.moveTo(px - 6, py + 2.5); c.quadraticCurveTo(px, py + 8, px + 6, py + 2.5); c.lineTo(px, py + 5); c.closePath(); c.fill(); c.restore();
+  }
+}
+// speed lines behind James when he runs flat out on an errand
+function drawZoomLines(c, e) {
+  c.fillStyle = 'rgba(127, 176, 255, 0.75)';
+  for (let i = 0; i < 3; i++) c.fillRect(cxOf(e) - e.face * (22 + i * 8), e.y + 14 + i * 13, -e.face * (20 + (i % 2) * 8), 3.5);
+}
+// a mop, for cleaning up goo (in the hero's own drawing space: the floor is at 0)
+function drawMop(c, hand, t) {
+  const hx = hand[0], hy = hand[1], mx = hx + 15, my = -3;
+  limb(c, [hx - 7, hy - 13, mx, my - 6], 3.2, '#c8955a');
+  c.beginPath(); c.moveTo(mx - 9, my - 7); c.lineTo(mx + 9, my - 7);
+  for (let k = 0; k < 5; k++) { const sx = mx + 9 - k * 4.5, w = Math.sin(t * 22 + k) * 2; c.lineTo(sx + w, my + 3); c.lineTo(sx - 2.2 + w, my - 2); }
+  c.closePath(); blob(c, '#eef3ff', 2);
+}
+// something James caught and threw up and away
+function drawYeet(c, q) {
+  const k = clamp(1 - q.life / q.max, 0, 1), s = 1 - k * 0.6;
+  c.save(); c.translate(q.x, q.y); c.scale(s, s);
+  drawEShot(c, { kind: q.what, x: 0, y: 0, r: q.r || 11, spin: k * 14 }, 0);
+  c.restore();
+}
+
+/* ===================== James's kiwi bird ===================== */
+// A little kiwi follows James everywhere. It runs along behind him a moment later, so it hops where he jumped and climbs where he
+// climbed. When he stops, it pecks the ground and looks about. It cheers when the crew wins, and it's just for fun: it can't be hurt,
+// and it never gets in anyone's way. If James is sent home, his kiwi goes with him.
+
+const KIWI_LAG = 14; // how many frames behind James it runs
+function updateKiwi(dt) {
+  const j = heroById('james');
+  if (!j || G.L.battle) { if (G.kiwi && j == null && !G.over) kiwiGone(G.kiwi); G.kiwi = null; return; }
+  let K = G.kiwi;
+  const fx = cxOf(j), fy = j.y + j.h, back = -(j.face || 1);
+  if (!K) { // here it comes
+    K = G.kiwi = { x: fx + back * 34, y: fy, face: j.face || 1, walk: 0, pose: 'idle', still: 0, peckT: 0, hopT: 0, hy: 0, chirpT: rand(18, 30), trail: [] };
+    if (G.t > 1) puff(K.x, K.y - 10, 6, '#fff');
+    else setTimeout(() => { if (G && G.kiwi === K) SND.sfx('kiwi'); }, 900); // a "kee-wee!" as the level starts
+  }
+  // where James's feet were a moment ago, a little behind him
+  K.trail.push([fx + back * 30, fy]); if (K.trail.length > KIWI_LAG) K.trail.shift();
+  const [tx, ty] = K.trail[0], dx = tx - K.x;
+  if (Math.abs(dx) > 600 || Math.abs(ty - K.y) > 400) { // James zoomed off (or got pulled up a wall): it pops along after him
+    puff(K.x, K.y - 10, 5, '#fff'); K.x = tx; K.y = ty; puff(K.x, K.y - 10, 5, '#fff'); K.trail.length = 0;
+  } else {
+    const spd = Math.max(330, Math.abs(dx) * 6) * dt; // (faster when it's further behind)
+    K.x += clamp(dx, -spd, spd); K.y += (ty - K.y) * Math.min(1, dt * 18);
+  }
+  const moving = Math.abs(dx) > 3;
+  if (moving) { K.face = sign(dx); K.walk += dt * 22; K.still = 0; } else K.still += dt;
+  // what it's doing
+  K.peckT = Math.max(0, K.peckT - dt); K.hopT = Math.max(0, K.hopT - dt);
+  const cheer = j.cheer > 0 || G.winT > 0;
+  if (cheer && K.hopT <= 0 && !moving) K.hopT = 0.42; // happy hops
+  if (K.hopT > 0) { K.pose = 'hop'; K.hy = Math.sin((1 - K.hopT / 0.42) * Math.PI) * 14; }
+  else {
+    K.hy = 0;
+    if (moving) K.pose = 'walk';
+    else if (K.peckT > 0) K.pose = 'peck';
+    else {
+      K.pose = 'idle';
+      if (K.still > 1.2 && Math.random() < dt * 0.7) { K.peckT = 0.7; if (Math.random() < 0.35) K.face = -K.face; } // a peck at the ground, then a look about
+    }
+  }
+  K.chirpT -= dt;
+  if (K.chirpT <= 0) { K.chirpT = rand(22, 40); if (K.still > 2 && onScreen({ x: K.x - 12, w: 24 })) { SND.sfx('kiwi'); K.peckT = 0; K.hopT = 0.42; } }
+}
+function kiwiGone(K) { puff(K.x, K.y - 10, 6, '#fff'); } // off home with James
+
+/* ---------- drawing ---------- */
+// at the kiwi's feet (x, y), facing right when face is 1
+function drawKiwi(c, x, y, face, t, pose, scale, hop, phase) {
+  const s = scale || 1, walk = pose === 'walk', peck = pose === 'peck';
+  c.save(); c.translate(x, y - (hop || 0) * s); c.scale(face * s, s);
+  c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(1, (hop || 0), 13, 3.2, 0, 0, 7); c.fill(); // its shadow (stays on the ground)
+  const st = walk ? (phase != null ? phase : t * 16) : 0, bob = walk ? -Math.abs(Math.sin(st)) * 1.6 : 0, la = walk ? Math.sin(st) * 5 : 0;
+  const leg = (lx, sw) => { // a short leg with three toes
+    c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(lx, -7 + bob); c.lineTo(lx + sw, -0.5); c.stroke();
+    c.strokeStyle = '#d8b27a'; c.lineWidth = 2.2; c.stroke();
+    c.lineWidth = 1.6; c.strokeStyle = INK; c.beginPath(); for (const a of [-0.6, 0, 0.6]) { c.moveTo(lx + sw, -0.5); c.lineTo(lx + sw + Math.cos(a) * 4.2, -0.5 + Math.sin(a) * 1.2); } c.stroke();
+  };
+  leg(-4, -la); leg(4, la);
+  // the round, fluffy body
+  const by = -14 + bob, tilt = peck ? 0.32 : 0.04;
+  c.save(); c.translate(0, by); c.rotate(tilt);
+  ell(c, 0, 0, 14.5, 10.5); blob(c, '#94633b', 2.5);
+  c.save(); ell(c, 0, 0, 14.5, 10.5); c.clip();
+  c.fillStyle = '#7b4f2c'; c.beginPath(); c.ellipse(-2, 5, 14, 6, 0, 0, 7); c.fill(); // a darker tummy
+  c.strokeStyle = 'rgba(60, 36, 18, 0.55)'; c.lineWidth = 1.2; // shaggy, hair-like feathers
+  for (let i = 0; i < 9; i++) { const fx = -11 + i * 2.8, fy = -6 + ((i * 7) % 5) * 2.4; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx - 2.2, fy + 3.5); c.stroke(); }
+  c.restore();
+  c.restore();
+  // the head, which dips right down when it pecks
+  const hx = peck ? 13 : 11, hy = peck ? -5 + Math.sin(t * 24) * 1.5 : -20 + bob;
+  ell(c, hx, hy, 6.8, 6.2); blob(c, '#94633b', 2.2);
+  // the long, thin, curved beak
+  c.beginPath(); c.moveTo(hx + 4.5, hy - 1.6);
+  c.quadraticCurveTo(hx + 14, hy + 0.5, hx + 20, hy + (peck ? 7 : 8.5)); c.quadraticCurveTo(hx + 13, hy + 3.4, hx + 4.8, hy + 2.2); c.closePath();
+  blob(c, '#ead3a8', 1.5);
+  // a bright little eye
+  c.fillStyle = INK; c.beginPath(); c.arc(hx + 1.8, hy - 1.6, 1.6, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(hx + 2.3, hy - 2.2, 0.6, 0, 7); c.fill();
+  c.restore();
+}
+function drawLevelKiwi(c, t) {
+  const K = G.kiwi; if (!K) return;
+  drawKiwi(c, K.x, K.y, K.face, t, K.pose, 1, K.hy, K.walk);
+}
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'c5a98ffc79ae'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'be70dfe21c9b'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -13133,6 +13772,7 @@ function drawMenuCrew(c, t) {
     const x = x0 + i * gap;
     c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(x, GROUND, 30, 7, 0, 0, 7); c.fill();
     drawHero(c, id, x, GROUND, { t: t + i, pose: 'idle', scale: 1.5, face: i < n / 2 ? 1 : -1, bike: id === 'ollie', drone: id === 'spencer', halo: id === 'jaxxs' && Math.sin(t * 0.8) > 0 });
+    if (id === 'james') { const f = i < n / 2 ? 1 : -1; drawKiwi(c, x + f * Math.min(34, gap * 0.42), GROUND, f, t, Math.sin(t * 1.1 + 1) > 0.75 ? 'peck' : 'idle', 1.1); } // and his kiwi
   });
 }
 
@@ -13169,6 +13809,7 @@ function drawWorld(c, t, camX) {
   }
   for (const B of L.barriers) if (!B.broken && vis(B.x, B.w)) { drawBarrier(c, B, t); drawIce(c, 'barrier', B, t); }
   if (L.blocks && L.blocks.length) drawBlocks(c, t, vis); // James's jobs
+  if (L.clutter && L.clutter.length) drawClutter(c, t, vis); // clutter in the way (or put away at the back by James)
   if (L.shops && L.shops.length) drawShops(c, t, vis); // snack machines
   drawShutters(c, t);
   for (const s of L.shutters) if (s.frozenT > 0) drawIce(c, 'shutter', s, t);
@@ -13226,7 +13867,9 @@ function drawWorld(c, t, camX) {
   for (const q of G.eshots) drawEShot(c, q, t);
   // crew: followers behind, players in front
   const order = G.crew.slice().sort((a, b) => (a.ctrl >= 0) - (b.ctrl >= 0));
+  if (G.kiwi) drawLevelKiwi(c, t); // James's kiwi, just behind the crew
   for (const e of order) drawCrewMember(c, e, t);
+  if (L.clutter && L.clutter.length) drawClutterFront(c, t); // clutter James is lifting, over his head
   if (G.evilB) drawEvilBalloon(c, t);
   if (G.cameo) drawCameo(c, t);
   // rope during the pull
@@ -13256,6 +13899,7 @@ function drawParticles(c) {
     if (q.kind === 'mush') { drawMushroom(c, q); continue; } // a Jax Bomb's mushroom cloud
     if (q.kind === 'hopfrog') { drawHopFrog(c, q); continue; } // something Ben zapped, hopping away
     if (q.kind === 'twinkle') { drawTwinkle(c, q); continue; } // something James threw up and away
+    if (q.kind === 'yeet') { drawYeet(c, q); continue; } // something James caught, on its way up and away
     const a = clamp(q.life / q.max, 0, 1);
     if (q.kind === 'flake' || q.kind === 'shard' || q.kind === 'drip') { c.globalAlpha = a; drawIceBit(c, q); continue; } // bits of ice and water
     if (q.kind === 'helpheart') { c.save(); c.globalAlpha = a; c.translate(q.x, q.y); const s = 1 + (1 - a) * 0.4; c.scale(s, s); heartPath(c, 0, 0, q.r || 10); blob(c, q.col, 2.5); c.restore(); continue; }
@@ -13290,11 +13934,13 @@ function drawCrewMember(c, e, t) {
   const pose = e.pose, bike = e.id === 'ollie' && !['climb', 'dash', 'kick', 'cheer'].includes(pose) && !(G.L.chase && !G.L.chase.got);
   if (e.ctrl >= 0 || e.sneak) { c.fillStyle = 'rgba(29,27,58,0.2)'; c.beginPath(); c.ellipse(cxOf(e), e.y + e.h, 18, 5, 0, 0, 7); c.fill(); }
   if (partyDancing(e)) { drawDancer(c, e.id, cxOf(e), e.y + e.h, G.party.t - 0.6 + e.party.i * 0.13, 1, e.id === 'ollie' && !!G.L.chase); return; }
+  if (e.zoom) drawZoomLines(c, e); // James running flat out on an errand
   drawHero(c, e.id, cxOf(e), e.y + e.h, {
     face: e.face, t: t + e.slot * 0.7, pose, phase: e.phase, alpha, bike, drone: e.id === 'spencer',
     halo: e.id === 'jaxxs' && e.idleT > 1.5 && !(e.blastT > 0), squash: e.ctrl < 0 && e.sneak && pose === 'idle' ? 0.9 : 1,
     blaster: e.id === 'ben' && e.blastT > 0, launcher: e.id === 'jaxxs' && e.blastT > 0, flash: e.punchT > 0.12, // Ben's Frog Blaster and Jaxxs's bomb launcher
-    snack: e.snack && !(e.blastT > 0) ? e.snack : null // a snack from a snack machine, in their hand
+    snack: e.snack && !(e.blastT > 0) && pose !== 'mop' ? e.snack : null, // a snack from a snack machine, in their hand
+    mop: pose === 'mop' // James mopping up goo
   });
   if (e.ctrl >= 0 && e.helpHand) drawHelpHand(c, e, t);
   if ((e.ctrl >= 0 && (e.power === 'shield' || G.shield > 0)) || (e.ctrl < 0 && G.shield > 0)) {
@@ -13802,6 +14448,7 @@ function refreshCrewSelect() {
       <p><span class="lab">Special move</span><br><b>${H.move}.</b> ${H.moveDesc}</p>
       <p><span class="lab">Special object</span><br><b>${H.object}.</b> ${H.objectDesc}</p>
       ${H.power ? `<p><span class="lab">Always on</span><br><b>${H.power}.</b> ${H.powerDesc}</p>` : ''}
+      ${H.pet ? `<p><span class="lab">Pet</span><br><b>${H.pet}.</b> ${H.petDesc}</p>` : ''}
       <p><span class="lab">Says</span><br>"${H.lines[0]}"</p></div>
     <div><span class="lab">Pick what ${H.name} throws</span>
       <div class="throws">${THROW_IDS.map((k) => `<button class="thr ${k === cur ? 'on' : ''}" data-throw="${k}" aria-label="${THROWS[k].name}"><canvas width="88" height="88"></canvas><b>${THROWS[k].name}</b></button>`).join('')}</div>
@@ -13820,6 +14467,7 @@ function animateCrewCards(t) {
     c.fillStyle = g; rrect(c, 4, 4, cvs.width - 8, cvs.height - 8, 16); c.fill();
     const chosen = STATE.picks[0] === id || (STATE.players === 2 && STATE.picks[1] === id);
     drawHero(c, id, cvs.width / 2, cvs.height - 20, { t: t + id.length, pose: chosen ? 'cheer' : 'idle', scale: 1.85, face: 1, bike: id === 'ollie' && !chosen, drone: id === 'spencer', halo: id === 'jaxxs' && !chosen });
+    if (id === 'james') drawKiwi(c, cvs.width - 34, cvs.height - 20, -1, t, chosen ? 'hop' : Math.sin(t * 1.3) > 0.6 ? 'peck' : 'idle', 1.4, chosen ? Math.abs(Math.sin(t * 7)) * 9 : 0); // his kiwi
   }
 }
 
