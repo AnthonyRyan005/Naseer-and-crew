@@ -368,6 +368,9 @@ h2.title {
 #hud.duel .stat, #hud.duel #crewbar, #hud.duel #hackbar { visibility: hidden; } /* the Annoy-Off and the boss games draw their own bars */
 .tb.duelsup { background: conic-gradient(rgba(255, 200, 61, 0.95) var(--chg, 0%), rgba(255, 255, 255, 0.45) 0); }
 .tb.duelsup.ready { animation: supGlow 0.6s ease-in-out infinite alternate; }
+.tb.combo { border-color: #ffd23d; background: rgba(255, 233, 160, 0.92); animation: supGlow 0.6s ease-in-out infinite alternate; } /* the Kiwi button, when the kiwis can team up */
+.tb.combo .lbl { color: #ffd23d; }
+#powerBar .tb.combo { background: rgba(255, 233, 160, 0.95); }
 @keyframes supGlow { from { box-shadow: 0 4px 0 rgba(29, 27, 58, 0.5), 0 0 0 0 rgba(255, 210, 61, 0.9); } to { box-shadow: 0 4px 0 rgba(29, 27, 58, 0.5), 0 0 0 12px rgba(255, 210, 61, 0); } }
 .tb.duelann { background: rgba(255, 255, 255, 0.7); }
 .tb .big { display: flex; flex-direction: column; align-items: center; font-family: var(--font-display); font-size: 17px; letter-spacing: 0.5px; color: var(--ink); line-height: 1; text-align: center; }
@@ -958,15 +961,17 @@ h2.title {
           <li>Watch out for Crusher the bully! Stop him with special moves before a grown-up comes, or take him on one on one in an Annoy-Off. Annoy him until his keeping cool bar hits 100%. If yours gets there first, everyone gets sent home.</li>
           <li>If a grown-up catches you, they march a friend home. Win them back in a promise battle at the end of a level.</li>
           <li>Teachers can't be fought. Stand still in an open locker to hide, sneak behind them, or get Jaxxs to distract them.</li>
+          <li>James and Naseer each have a pet kiwi bird: Kiwi, and Zippy the ninja kiwi. Playing as one of them, use your kiwi move. Kiwi Dash sends Kiwi racing ahead to peck baddies and grab coins. Ninja Slash has Zippy vanish in a puff of smoke and slash baddie after baddie with its sword. When the two kiwis are close together, the Kiwi button does a Kiwi Combo: Zippy rides on Kiwi's back and they take out every baddie on the way.</li>
+          <li>Everything Ben's Frog Blaster turns into a frog becomes a frog friend. Frog friends hop along behind the crew, zap baddies with their long tongues and lick up coins. Up to six at a time.</li>
           <li>Bopping bots and teaming up fills the crew meter. When it's full, use Crew Charge!</li>
           <li>To play with a friend on another device, tap Play online. One of you hosts and gets a 4-letter code, and the other joins with it. Only someone with your code can join. If the connection drops, your friend's game gets back in by itself. If they closed the game, they tap Play online, then Rejoin. Pause the game to see how good the connection is.</li>
         </ul>
         <div class="keys">
-          <span><b>Touch</b></span><span>Slide your thumb on the left side to run, the up arrow to jump, the star for your special move, and the button above jump to throw</span>
-          <span><b>Controller</b></span><span>Left stick or D-pad to run, A or Cross to jump, X or Square for your special move, B or Circle to throw. LB and RB (L1 and R1) pick a friend, then Y or Triangle calls them. RT or R2 for Crew Charge.</span>
-          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw</span>
+          <span><b>Touch</b></span><span>Slide your thumb on the left side to run, the up arrow to jump, the star for your special move, and the button above jump to throw. James and Naseer have a kiwi button too.</span>
+          <span><b>Controller</b></span><span>Left stick or D-pad to run, A or Cross to jump, X or Square for your special move, B or Circle to throw. LB and RB (L1 and R1) pick a friend, then Y or Triangle calls them. RT or R2 for Crew Charge. Down on the D-pad for James's or Naseer's kiwi move.</span>
+          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw, <kbd>R</kbd> kiwi move (James and Naseer)</span>
           <span><b>Crew</b></span><span><kbd>1</kbd> to <kbd>6</kbd> call a friend, <kbd>E</kbd> Crew Charge, <kbd>P</kbd> pause</span>
-          <span><b>2 players</b></span><span>Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> and <kbd>Q</kbd> to throw. Player 2 uses the arrow keys and <kbd>Enter</kbd> to throw.</span>
+          <span><b>2 players</b></span><span>Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> and <kbd>Q</kbd> to throw. Player 2 uses the arrow keys and <kbd>Enter</kbd> to throw. Kiwi moves: <kbd>R</kbd> for player 1, <kbd>,</kbd> for player 2.</span>
         </div>
         <div class="row stick"><button class="btn go" id="helpClose">Got it</button></div>
       </div>
@@ -1167,6 +1172,14 @@ const SND = {
       case 'glitch': for (let i = 0; i < 5; i++) this.tone(300 + Math.random() * 1600, 0.04, 'square', 0.06, 0, i * 0.045); this.noise(0.22, 0.1, 5000); break;
       case 'heal': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.1, 0, i * 0.07)); break;
       case 'kiwi': this.tone(2300, 0.1, 'sine', 0.07, 700); this.tone(1700, 0.17, 'sine', 0.07, 1100, 0.13); break; // James's kiwi: kee-wee!
+      case 'slurp': this.tone(320, 0.12, 'sine', 0.12, 520); this.noise(0.08, 0.08, 2200, 0.05); break; // a frog's tongue, out and back
+      case 'peck': this.tone(1500, 0.04, 'square', 0.06, -700); this.noise(0.03, 0.12, 2600); break; // a quick kiwi peck
+      case 'ninja': this.noise(0.1, 0.13, 5200); this.tone(2600, 0.16, 'triangle', 0.05, -500, 0.02); this.tone(3900, 0.1, 'sine', 0.03, 0, 0.05); break; // shing! Ninja Zippy's sword
+      case 'smoke': this.noise(0.22, 0.12, 800); this.tone(150, 0.12, 'sine', 0.06, -50); break; // poof! a ninja smoke bomb
+      case 'combo': [659, 880, 1175].forEach((f, i) => this.tone(f, 0.11, 'square', 0.06, 0, i * 0.07)); this.noise(0.12, 0.07, 4200, 0.2); break; // the two kiwis team up
+      case 'egg': this.tone(620, 0.12, 'sine', 0.13, -380); this.noise(0.06, 0.08, 1400); break; // plop! a kiwi egg
+      case 'crack': this.noise(0.14, 0.22, 3800, 0, null, null, true); this.tone(950, 0.05, 'square', 0.05, -400); this.tone(700, 0.05, 'square', 0.04, -300, 0.07); break; // the eggshell cracks
+      case 'cheep': this.tone(2700, 0.06, 'sine', 0.07, 900); this.tone(3000, 0.07, 'sine', 0.06, 700, 0.1); break; // a baby kiwi
       case 'pew': this.tone(1850, 0.12, 'square', 0.05, -1250); this.tone(2600, 0.08, 'sine', 0.04, -1700); break; // a laser tag shot
       case 'pew2': this.tone(1500, 0.09, 'square', 0.022, -900); break; // someone else's laser, a bit quieter
       case 'tagged': this.tone(520, 0.08, 'square', 0.07); this.tone(390, 0.08, 'square', 0.07, 0, 0.08); this.tone(260, 0.3, 'sawtooth', 0.08, -120, 0.16); break; // a vest powering down
@@ -1407,6 +1420,7 @@ const HEROES = {
     move: 'Dash', moveDesc: 'A lightning-fast dash that bops bots. He can also double jump.',
     object: 'Turbo Controller', objectDesc: 'Slows down time so the crew can get past fast things.',
     skin: 2, hair: 2, hairStyle: 'messy', top: '#2bd66b', top2: '#14152b', pants: '#33364f', shoes: '#c6ff3d',
+    pet: 'Zippy', petDesc: 'His pet kiwi bird is a ninja, with a hood, a red headband and a sword! Kiwi move: Ninja Slash. Zippy throws down a smoke bomb, vanishes and pops up next to baddie after baddie, slashing each one with its sword. Every baddie it slashes is a coin for the crew. When James\'s Kiwi is close by, the two kiwis team up for a Kiwi Combo.',
     lines: ['Wait... what was I doing?', 'Let\'s gooo!', 'Did I leave my headset on?'], color: '#2bd66b'
   },
   frankie: {
@@ -1436,7 +1450,7 @@ const HEROES = {
     object: 'Swing Rope', objectDesc: 'Grabs high ledges and pulls the whole crew up. He also lifts heavy things out of the way and clears stuck doorways.',
     power: 'Ultimate Help', powerDesc: 'Every 12 seconds or so, James runs off and helps by himself. He brings back friends who were sent home, clears the way, saves you from baddies, distracts grown-ups and bosses, and runs over with helping hands and power-ups. In between, he catches things thrown at you, moves clutter, mops up goo and grabs coins you missed. Play as James and he helps every 9 seconds, with hearts back and friends ready again. Press H or tap Help any time.',
     skin: 1, hair: 1, hairStyle: 'smooth', top: '#2c5cf0', top2: '#ffffff', pants: '#1e2a6b', shoes: '#ff4d4d',
-    pet: 'Kiwi', petDesc: 'His pet kiwi bird follows him everywhere. Kiwi runs along behind him, pecks the ground when he stops, and hops for joy when the crew wins.',
+    pet: 'Kiwi', petDesc: 'His pet kiwi bird follows him everywhere. Kiwi runs along behind him, pecks the ground when he stops, and hops for joy when the crew wins. Kiwi move: Kiwi Dash. Kiwi races ahead, pecking baddies out of the way and grabbing coins. Grown-ups stop to watch it go by. When Naseer\'s ninja kiwi, Zippy, is close by, the two kiwis team up for a Kiwi Combo.',
     lines: ['Need a hand?', 'I\'ve got you!', 'Help is on the way!'], color: '#2c5cf0'
   },
   ollie: {
@@ -1448,7 +1462,7 @@ const HEROES = {
   },
   ben: {
     name: 'Ben', role: 'The Wizard', speed: 290, jump: 850, hp: 3, w: 32, h: 62, size: 1,
-    move: 'Frog Blaster', moveDesc: 'A frog gun! It turns baddies, grown-ups and things in the way into frogs that bounce off the screen. Hold jump in the air to float down slowly.',
+    move: 'Frog Blaster', moveDesc: 'A frog gun! It turns baddies, grown-ups and things in the way into frogs, and every frog becomes a friend of the crew. Frog friends hop along behind, zap baddies with their long tongues and lick up coins. Hold jump in the air to float down slowly.',
     object: 'Spell Book', objectDesc: 'A freeze spell that stops every baddie on screen for a few seconds.',
     skin: 0, hair: 8, hairStyle: 'wizard', top: '#6a3fc0', top2: '#ffd23d', pants: '#3b2d6b', shoes: '#8a5a3c',
     lines: ['Abracadabra!', 'Wands at the ready!', 'That was meant to happen.'], color: '#7b4fd6'
@@ -3527,7 +3541,8 @@ function update(dt) {
   G.bots.forEach((b) => updateBot(b, wdt));
   if (G.shepherd) updateShepherd(dt);
   updateJamesHelp(dt); // James, the Ultimate Help, every 12 seconds or so
-  updateKiwi(dt); // and his kiwi bird, following him about (zo_kiwi.js)
+  updateKiwi(dt); // and the kiwi birds, James's Kiwi and Naseer's ninja kiwi Zippy, following them about (zo_kiwi.js)
+  updateFrogs(dt); // and the frog friends from Ben's Frog Blaster (zr_frogs.js)
   G.bots = G.bots.filter((b) => !b.dead);
   G.teachers.forEach((T) => updateTeacher(T, wdt, dt));
   if (G.boss) updateBoss(dt, wdt);
@@ -4091,7 +4106,7 @@ function updateFx(dt) {
   for (const q of G.parts) {
     q.life -= dt;
     if (q.kind === 'ring') { q.r += dt * 260; continue; }
-    if (q.kind === 'streak' || q.kind === 'mush') continue;
+    if (q.kind === 'streak' || q.kind === 'mush' || q.kind === 'tongue' || q.kind === 'slash' || q.kind === 'ninjazip') continue;
     if (q.kind === 'hopfrog') { hopFrog(q, dt); continue; }
     q.vy += (q.g || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt;
     if (q.kind === 'puff') { q.vx *= 0.92; q.vy *= 0.92; }
@@ -7080,7 +7095,7 @@ function cameoAct(C) {
 function drawCameo(c, t) {
   const C = G.cameo; if (!C) return;
   const bike = C.id === 'ollie' && (C.n.type === 'bike' ? C.phase === 'out' : C.phase !== 'act'); // no bike until he gets it back
-  if (C.id === 'james') drawKiwi(c, C.cx - C.face * 32, C.feet, C.face, t, C.pose === 'run' ? 'walk' : 'idle', 1, 0, C.walk); // his kiwi comes too
+  if (C.id === 'james' || C.id === 'naseer') drawKiwi(c, C.cx - C.face * 32, C.feet, C.face, t, C.pose === 'run' ? 'walk' : 'idle', 1, 0, C.walk, petFor(C.id).band); // their kiwi comes too
   drawHero(c, C.id, C.cx, C.feet, { t, pose: C.pose, face: C.face, phase: C.walk, bike, drone: C.id === 'spencer' });
   if (C.sayT > 0) bubble(c, C.cx, C.feet - 92, C.say, false);
 }
@@ -10787,7 +10802,7 @@ function arcIconAnim(cv, t) { // the Arcade button on the title screen: a poo an
 /* ===================== Special powers: Jax Bombs, Ben's Frog Blaster, and James, the Ultimate Help ===================== */
 // Jaxxs shoots little ice bombs. FREEZE: an icy mushroom cloud freezes whatever it reaches in a block of ice (see zl_ice.js).
 //   The ice melts after a while, or breaks when something thrown hits it. Then the thing inside is back to normal.
-// Ben's Frog Blaster turns baddies, grown-ups and things in the way into frogs that bounce off the screen.
+// Ben's Frog Blaster turns baddies, grown-ups and things in the way into frogs, and every frog becomes a friend of the crew (zr_frogs.js).
 //   Crusher and the bosses turn into frogs for a moment and take a hit. The last hit sends them hopping off for good.
 // James helps the crew all by himself, every 12 seconds or so. He runs over and does it, then runs back (see zn_errands.js).
 const BOMB_R = 125, BOMB_G = 1300;
@@ -11001,12 +11016,12 @@ function frogify(k, o, by) {
     }
   }
 }
-// a frog hops away from whoever zapped it, and off the screen
+// a frog bounces up away from whoever zapped it, then hops over to join the crew as a frog friend (zr_frogs.js)
 function frogFrom(x, y, sz, look, by, lk) {
   const away = by && by.x != null ? (sign(x - cxOf(by)) || by.face || 1) : (Math.random() < 0.5 ? -1 : 1);
   const q = { kind: 'hopfrog', x, y, vx: away * rand(330, 400), vy: -rand(560, 660), g: 1700, life: 4.5, max: 4.5, sz, look, hops: 0, land: 0, col: FROG_COL[look] || '#5fd35f' };
   if (lk) { q.gl = !!lk.glasses; q.mo = lk.moustache ? (lk.hairCol === '#555a7a' ? '#6b4226' : lk.hairCol || '#6b4226') : ''; q.tie = !!lk.tie; q.hc = lk.hairCol || ''; }
-  G.parts.push(q);
+  if (!frogJoin(q)) G.parts.push(q); // (with no crew to join, it hops off like it used to)
   puff(x, y - 20 * sz, 10, '#9bff8a', 160); sparks(x, y - 20 * sz, 8, '#c9a6ff');
 }
 function hopFrog(q, dt) { // moved on every device, like the other little effects
@@ -11315,7 +11330,7 @@ function drawLauncher(c, hand, aa, t, flash) {
   c.restore();
 }
 // the picture on a special-move button: Jaxxs's ice bomb, Ben's Frog Blaster, or James's Help heart
-const MOVE_ICONS = ['jaxxs', 'ben', 'help'];
+const MOVE_ICONS = ['jaxxs', 'ben', 'help', 'kiwi', 'zippy']; // (and the kiwi moves: Kiwi's dash and Zippy's egg)
 function drawMoveIcon(cv, kind) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
   c.save();
@@ -11328,7 +11343,8 @@ function drawMoveIcon(cv, kind) {
   } else if (kind === 'help') {
     const s = W / 28; c.translate(W / 2, H / 2 + s); c.scale(s, s); heartPath(c, 0, 0, 10); blob(c, '#4f8dff', 2.2);
     c.fillStyle = '#fff'; c.fillRect(-1.5, -5.5, 3, 8.5); c.fillRect(-4.25, -2.75, 8.5, 3);
-  } else { c.restore(); return false; }
+  } else if (kind === 'kiwi' || kind === 'zippy') drawPetIcon(c, kind, W, H);
+  else { c.restore(); return false; }
   c.restore(); return true;
 }
 function drawHelpHand(c, e, t) { // James's helping hand: a little blue heart that floats by a friend until it's used
@@ -12307,28 +12323,71 @@ function drawYeet(c, q) {
   c.restore();
 }
 
-/* ===================== Kiwi, James's kiwi bird ===================== */
-// Kiwi, a little kiwi bird, follows James everywhere. A name tag shows who it is at the start of each level. It runs along behind him a moment later, so it hops where he jumped and climbs where he
-// climbed. When he stops, it pecks the ground and looks about. It cheers when the crew wins, and it's just for fun: it can't be hurt,
-// and it never gets in anyone's way. If James is sent home, his kiwi goes with him.
+/* ===================== The kiwi birds: James's Kiwi and Naseer's ninja kiwi, Zippy ===================== */
+// James and Naseer each have a pet kiwi bird that follows them everywhere. A name tag shows who it is at the start of each level.
+// It runs along behind its owner a moment later, so it hops where they jumped and climbs where they climbed. When they stop, it
+// pecks the ground and looks about. It cheers when the crew wins. It can't be hurt, and it never gets in anyone's way. If its
+// owner is sent home, it goes too. Zippy is a ninja kiwi, in a dark ninja hood and a red headband, with a sword on its back.
+// Each kiwi has a special kiwi move (the Kiwi button, R on the keyboard, or down on a controller's D-pad):
+//   Kiwi Dash (James's Kiwi): Kiwi races ahead along the ground, pecking every baddie in its way and grabbing coins. A grown-up
+//     it runs past stops to watch ("Aww, a kiwi!"). Then it runs back.
+//   Ninja Slash (Naseer's Zippy): Zippy throws down a smoke bomb and vanishes. It pops up next to baddie after baddie (up to
+//     four), slashing each one with its sword, then pops back beside Naseer with a ninja pose. Every baddie it slashes is a
+//     coin for the crew. A grown-up next to the smoke stops to wonder where it went.
+// The two kiwis are a team. The first time they're both about in a level, they bow to each other. And when they're close
+// together, the Kiwi button does a Kiwi Combo instead (about every 20 seconds): Zippy flips onto Kiwi's back, Kiwi dashes
+// off, and Zippy slashes everything it can reach from up there, even baddies up on a step. Then they bump beaks.
+// Playing as James or Naseer, the move is ready again after a few seconds. When they're friends, their kiwi does its move
+// by itself now and then, when there's a baddie ahead (and with both of them friends, sometimes they team up by themselves).
 
-const KIWI_LAG = 14; // how many frames behind James it runs
+const KIWI_LAG = 14; // how many frames behind its owner a kiwi runs
 const KIWI_NAME = 'Kiwi';
-function kiwiSays(K) { K.say = 'Kee-wee!'; K.sayT = 1.4; SND.sfx('kiwi'); }
+const PETS = [
+  { key: 'kiwi', owner: 'james', name: 'Kiwi', kind: 'kiwi', move: 'Kiwi Dash', band: null },
+  { key: 'zippy', owner: 'naseer', name: 'Zippy', kind: 'ninja kiwi', move: 'Ninja Slash', band: 'ninja' }
+];
+const PET_CD = 6; // seconds before a player's kiwi move is ready again
+const PET_AUTO = [10, 15]; // a friend's kiwi does its move every so often (seconds), when there's a baddie ahead
+const DASH_SPEED = 950, DASH_TIME = 0.8;
+const NINJA_MAX = 4; // how many baddies Zippy slashes in one Ninja Slash
+const NINJA_REACH = 640; // ...looking this far either side of Naseer (and only on the screen)
+const COMBO_CD = 20; // seconds before the kiwis can team up again
+const COMBO_NEAR = 260; // how close together they need to be
+const COMBO_MOUNT = 0.32, COMBO_TIME = 1.1, COMBO_SPEED = 900;
+const petFor = (id) => PETS.find((P) => P.owner === id) || null;
+const petOf = (P) => (G ? G[P.key] : null);
+function kiwiSays(K, txt) { K.say = txt || 'Kee-wee!'; K.sayT = 1.4; SND.sfx('kiwi'); }
+
+/* ---------- following their owners ---------- */
 function updateKiwi(dt) {
-  const j = heroById('james');
-  if (!j || G.L.battle) { if (G.kiwi && j == null && !G.over) kiwiGone(G.kiwi); G.kiwi = null; return; }
-  let K = G.kiwi;
+  for (const p of G.players) if (p.kiwiWait > 0) p.kiwiWait = Math.max(0, p.kiwiWait - dt); // the Kiwi button fills back up
+  if (G.kiwiCombo > 0) G.kiwiCombo = Math.max(0, G.kiwiCombo - dt); // ...and so does the Kiwi Combo
+  for (const P of PETS) updatePet(P, dt);
+  kiwiTeam();
+}
+function updatePet(P, dt) {
+  const j = heroById(P.owner);
+  if (!j || G.L.battle) { if (G[P.key] && j == null && !G.over) kiwiGone(G[P.key]); G[P.key] = null; return; }
+  let K = G[P.key];
   const fx = cxOf(j), fy = j.y + j.h, back = -(j.face || 1);
   if (!K) { // here it comes
-    K = G.kiwi = { x: fx + back * 34, y: fy, face: j.face || 1, walk: 0, pose: 'idle', still: 0, peckT: 0, hopT: 0, hy: 0, chirpT: rand(18, 30), tagT: 3.5, say: '', sayT: 0, trail: [] };
+    K = G[P.key] = { pet: P.key, x: fx + back * 34, y: fy, face: j.face || 1, walk: 0, pose: 'idle', still: 0, peckT: 0, hopT: 0, hy: 0, chirpT: rand(18, 30), tagT: 3.5, say: '', sayT: 0, trail: [], move: null, autoT: rand(4, 8), bowT: 0, swing: 0 };
     if (G.t > 1) puff(K.x, K.y - 10, 6, '#fff');
-    else setTimeout(() => { if (G && G.kiwi === K) kiwiSays(K); }, 900); // a "kee-wee!" as the level starts
+    else setTimeout(() => { if (G && G[P.key] === K) kiwiSays(K, P.key === 'zippy' ? 'Hi-yah!' : 'Kee-wee!'); }, P.key === 'kiwi' ? 900 : 1500); // a "kee-wee!" as the level starts
   }
-  // where James's feet were a moment ago, a little behind him
+  // where its owner's feet were a moment ago, a little behind them
+  if (!K.trail) K.trail = [];
   K.trail.push([fx + back * 30, fy]); if (K.trail.length > KIWI_LAG) K.trail.shift();
+  K.chirpT -= dt; K.tagT = Math.max(0, (K.tagT || 0) - dt); K.sayT = (K.sayT || 0) - dt;
+  if (K.move) { petMove(P, K, j, dt); return; } // off doing its kiwi move
+  if (K.bowT > 0) { // bowing to the other kiwi
+    K.bowT = Math.max(0, K.bowT - dt); K.pose = K.bowT > 0 ? 'bow' : 'idle'; K.hy = 0;
+    if (P.key === 'kiwi' && K.bowT < 0.75 && !K.bowSaid) { K.bowSaid = 1; kiwiSays(K, 'Kee-wee!'); }
+    return;
+  }
+  if (K.bumpT > 0) { K.bumpT = Math.max(0, K.bumpT - dt); K.pose = K.bumpT > 0 ? 'bump' : 'idle'; K.hy = 0; return; } // a beak bump, after a Kiwi Combo
   const [tx, ty] = K.trail[0], dx = tx - K.x;
-  if (Math.abs(dx) > 600 || Math.abs(ty - K.y) > 400) { // James zoomed off (or got pulled up a wall): it pops along after him
+  if (Math.abs(dx) > 600 || Math.abs(ty - K.y) > 400) { // its owner zoomed off (or got pulled up a wall): it pops along after them
     puff(K.x, K.y - 10, 5, '#fff'); K.x = tx; K.y = ty; puff(K.x, K.y - 10, 5, '#fff'); K.trail.length = 0;
   } else {
     const spd = Math.max(330, Math.abs(dx) * 6) * dt; // (faster when it's further behind)
@@ -12350,56 +12409,376 @@ function updateKiwi(dt) {
       if (K.still > 1.2 && Math.random() < dt * 0.7) { K.peckT = 0.7; if (Math.random() < 0.35) K.face = -K.face; } // a peck at the ground, then a look about
     }
   }
-  K.chirpT -= dt; K.tagT = Math.max(0, (K.tagT || 0) - dt); K.sayT = (K.sayT || 0) - dt;
-  if (K.chirpT <= 0) { K.chirpT = rand(22, 40); if (K.still > 2 && onScreen({ x: K.x - 12, w: 24 })) { kiwiSays(K); K.peckT = 0; K.hopT = 0.42; } }
+  if (K.chirpT <= 0) { K.chirpT = rand(22, 40); if (K.still > 2 && onScreen({ x: K.x - 12, w: 24 })) { kiwiSays(K, P.key === 'zippy' ? pick(['Hi-yah!', 'Kee-wee!']) : 'Kee-wee!'); K.peckT = 0; K.hopT = 0.42; } }
+  if (j.ctrl < 0) petAuto(P, K, j, dt); // a friend's kiwi does its move by itself
+  else if (!K.told && G.t > 3.5 && !G.scene && !G.over) { // playing as its owner: a tip, the first couple of times
+    K.told = true; const n = (SAVE.kiwiTips || {})[P.key] || 0;
+    if (n < 2) {
+      SAVE.kiwiTips = Object.assign({}, SAVE.kiwiTips, { [P.key]: n + 1 }); writeSave();
+      toast(P.owner, `${HEROES[P.owner].name}'s ${P.kind}, ${P.name}, has a special move: ${P.move}! ${touchOrKey(`Tap the ${P.move} button`, 'Press R', 'Press down on the D-pad')} to use it.`);
+    }
+  }
 }
-function kiwiGone(K) { puff(K.x, K.y - 10, 6, '#fff'); } // off home with James
+function kiwiGone(K) { puff(K.x, K.y - 10, 6, '#fff'); } // off home with its owner
+
+/* ---------- the two kiwis are a team ---------- */
+// The first time they're both about in a level, they turn to each other and bow. Then (playing as one of them) a tip about the Kiwi Combo.
+function kiwiTeam() {
+  const A = G.kiwi, B = G.zippy;
+  if (G.comboTip && toastT <= 0 && !G.scene && !G.over && STATE.screen === 'play') comboTip();
+  if (!A || !B || G.kiwiBowed || G.t < 3 || G.scene || G.over || G.lose || G.winT > 0 || A.move || B.move || A.hopT > 0 || B.hopT > 0 || A.bumpT > 0 || B.bumpT > 0) return;
+  if (Math.abs(A.x - B.x) > 300 || Math.abs(A.y - B.y) > 40 || !onScreen({ x: Math.min(A.x, B.x) - 20, w: Math.abs(A.x - B.x) + 40 })) return;
+  G.kiwiBowed = 1;
+  const f = sign(B.x - A.x) || 1;
+  A.face = f; B.face = -f; A.bowT = B.bowT = 1.4; A.bowSaid = 0; A.peckT = B.peckT = 0;
+  B.say = 'Hi-yah, Kiwi!'; B.sayT = 1; SND.sfx('kiwi');
+  G.parts.push({ kind: 'helpheart', x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) - 34, vx: 0, vy: -60, life: 1.4, max: 1.4, r: 10, col: '#ff6fa8' });
+  if (G.players.some((p) => petFor(p.id)) && (SAVE.comboTips || 0) < 2) G.comboTip = 1;
+}
+function comboTip() {
+  G.comboTip = 0; SAVE.comboTips = (SAVE.comboTips || 0) + 1; writeSave();
+  const p = G.players.find((q) => petFor(q.id)) || G.players[0];
+  toast(p.id, 'Kiwi and Ninja Zippy are a team! When they\'re close together, the Kiwi button does a Kiwi Combo: Zippy rides on Kiwi\'s back and slashes every baddie on the way.');
+}
+// can the Kiwi button do a Kiwi Combo right now? (p: the player pressing it, or null for the friends' kiwis)
+function kiwiComboReady(p) {
+  const A = G && G.kiwi, B = G && G.zippy;
+  if (!A || !B || A.move || B.move || G.kiwiCombo > 0 || G.L.battle || G.mini || G.duel || G.over || G.lose || G.scene || G.winT > 0) return false;
+  if (p && (!petFor(p.id) || p.kiwiWait > 0)) return false;
+  return Math.abs(A.x - B.x) < COMBO_NEAR && Math.abs(A.y - B.y) < 70;
+}
+function kiwiCombo(dir) { // Zippy flips onto Kiwi's back, and off they go
+  const A = G.kiwi, B = G.zippy;
+  for (const K of [A, B]) { K.hy = 0; K.peckT = 0; K.hopT = 0; K.bowT = 0; K.bumpT = 0; K.swing = 0; K.face = dir; K.autoT = rand(PET_AUTO[0], PET_AUTO[1]); }
+  A.move = { kind: 'combo', t: 0, dir, hits: 0, coins: 0, boss: 0 };
+  B.move = { kind: 'ride', t: 0, x0: B.x, y0: B.y, swing: 0, on: 0 };
+  B.say = pick(['Let\'s go, Kiwi!', 'Hop on! Hi-yah!', 'Kiwi Combo!']); B.sayT = 1;
+  G.kiwiCombo = COMBO_CD;
+  for (const p of G.players) if (petFor(p.id)) p.kiwiWait = PET_CD; // both Kiwi buttons need to fill up again
+  floatText(clamp((A.x + B.x) / 2, G.cam.x + 160, G.cam.x + VIEW.w - 160), Math.min(A.y, B.y) - 84, 'KIWI COMBO!', '#ffd23d', true);
+  SND.sfx('combo');
+}
+
+/* ---------- the kiwi moves ---------- */
+function petBlocked(x, y) { // a wall, a heavy thing, a stuck door, a closed gate or a barrier in the way
+  const L = G.L;
+  if (L.solids.some((s) => s.skin !== 'floor' && s.skin !== 'none' && s.skin !== 'arch' && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h)) return true;
+  if ((L.blocks || []).some((O) => blockSolid(O) && x > O.x && x < O.x + O.w && y > O.y && y < O.y + O.h)) return true;
+  if (L.gates.some((g) => g.open < 1 && x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h * (1 - g.open))) return true;
+  return L.barriers.some((B) => !B.broken && x > B.x && x < B.x + B.w && y > B.y && y < B.y + B.h);
+}
+function petTarget(j, range) { // the nearest baddie ahead of a friend, at about the same height
+  let best = null, bd = range;
+  for (const b of G.bots) {
+    if (!live(b) || b.frozenT > 0) continue;
+    const d = Math.abs(cxOf(b) - cxOf(j));
+    if (d < bd && Math.abs(b.y + b.h - (j.y + j.h)) < 90 && onScreen(b)) { bd = d; best = b; }
+  }
+  return best;
+}
+function petAuto(P, K, j, dt) {
+  K.autoT = (K.autoT == null ? rand(4, 8) : K.autoT) - dt;
+  if (K.autoT > 0 || G.over || G.lose || G.scene || G.winT > 0) return;
+  const b = petTarget(j, 520), ld = leader();
+  if (!b || (ld && Math.abs(cxOf(j) - cxOf(ld)) > 500)) { K.autoT = 1.2; return; } // nothing to go for yet: it looks again soon
+  K.autoT = rand(PET_AUTO[0], PET_AUTO[1]);
+  const dir = sign(cxOf(b) - K.x) || j.face || 1;
+  if (!G.players.some((p) => petFor(p.id)) && kiwiComboReady(null)) { kiwiCombo(dir); return; } // with both kiwis friends', they team up by themselves
+  petStart(P, K, j, dir);
+}
+// playing as James or Naseer: the Kiwi button (R, or down on the D-pad)
+function kiwiButton(pl) {
+  if (!G || STATE.screen !== 'play' || G.mini || G.duel || G.evil) return;
+  if (netGuest()) { netAsk('kiwi'); return; }
+  const p = G.players[pl || 0];
+  if (p) kiwiMoveNow(p);
+}
+function kiwiMoveNow(p) {
+  const P = p && petFor(p.id), K = P && petOf(P);
+  if (!P || p.ctrl < 0 || G.L.battle || G.over || G.lose || G.scene || G.winT > 0 || G.mini || G.duel) return false;
+  if (!K) return false;
+  if (p.kiwiWait > 0) { floatText(cxOf(p), p.y - 18, `${P.name} is ready in ${Math.ceil(p.kiwiWait)}...`, '#e9ff8a'); return false; }
+  if (K.move) return false;
+  if (kiwiComboReady(p)) { kiwiCombo(p.face || 1); return true; } // the other kiwi's close by: they team up
+  petStart(P, K, p, p.face || 1);
+  p.kiwiWait = PET_CD;
+  return true;
+}
+function petStart(P, K, j, dir) {
+  K.face = dir; K.hy = 0; K.peckT = 0; K.hopT = 0; K.bowT = 0; K.bumpT = 0;
+  if (P.key === 'kiwi') { // Kiwi Dash: off it goes, from right beside James
+    K.x = cxOf(j) + dir * 12; K.y = j.y + j.h;
+    K.move = { kind: 'dash', t: 0, dir, hits: 0, coins: 0, boss: 0 };
+    kiwiSays(K, pick(['Kee-wee!', 'Kee-WEEE!'])); SND.sfx('dash');
+  } else { // Ninja Slash: Zippy crouches, ready... then a smoke bomb
+    K.move = { kind: 'ninja', t: 0, pt: 0, dir, phase: 'ready', left: NINJA_MAX, hits: 0, coins: 0, boss: 0, tb: 0, tx: 0, ty: 0, tdir: dir, struck: 0 };
+    K.say = pick(['Hi-yah!', 'Ninja time!', 'Watch this!']); K.sayT = 0.8; SND.sfx('kiwi');
+  }
+}
+function petMove(P, K, j, dt) {
+  const M = K.move; M.t += dt;
+  if (M.kind === 'ninja') { ninjaMove(K, j, M, dt); return; }
+  if (M.kind === 'ride') { rideMove(K, M, dt); return; }
+  const combo = M.kind === 'combo';
+  if (combo && M.t < COMBO_MOUNT) { K.pose = 'idle'; K.face = M.dir; K.hy = 0; return; } // (Zippy flips on)
+  // Kiwi Dash: along the ground, as fast as it can go (with Zippy on its back, for a Kiwi Combo)
+  const step = (combo ? COMBO_SPEED : DASH_SPEED) * dt, nx = K.x + M.dir * step, gy = groundBelow(nx, K.y - 30), edge = (nx - G.cam.x - VIEW.w / 2) * M.dir > VIEW.w / 2 - 80; // (it stays where you can see it)
+  if (M.t - (combo ? COMBO_MOUNT : 0) > (combo ? COMBO_TIME : DASH_TIME) || gy === null || gy - K.y > 170 || edge || petBlocked(nx + M.dir * 12, K.y - 14)) { petDashDone(P, K, j); return; }
+  if (gy > K.y + 6) K.hopT = 0.3; // a little hop down a step
+  K.x = nx; K.y = gy; K.face = M.dir; K.pose = 'walk'; K.walk += dt * 44; K.hy = 0;
+  if (Math.random() < 0.6) G.parts.push({ x: K.x - M.dir * 14, y: K.y - rand(4, 20), vx: -M.dir * rand(60, 140), vy: 0, life: 0.22, max: 0.22, r: rand(2, 3.5), col: '#fff', kind: 'spark' });
+  const R = combo ? G.zippy : null, riding = !!(R && R.move && R.move.kind === 'ride');
+  const box = riding ? { x: M.dir > 0 ? K.x - 24 : K.x - 76, y: K.y - 130, w: 100, h: 130 } : { x: K.x - 17, y: K.y - 34, w: 34, h: 34 }; // (from up on Kiwi's back, Zippy's sword reaches a lot further)
+  for (const b of G.bots) if (live(b) && overlap(box, b)) {
+    if (objBop(b, j)) M.hits++;
+    if (riding) { // slash!
+      R.move.swing = 0.2; SND.sfx('ninja');
+      floatText(cxOf(b), b.y - 22, pick(['SLASH!', 'HI-YAH!']), '#e9f4ff');
+      G.parts.push({ kind: 'slash', x: cxOf(b) - M.dir * 4, y: b.y + b.h * 0.5, dir: M.dir, life: 0.24, max: 0.24, r: 30 });
+    } else { floatText(cxOf(b), b.y - 22, 'PECK!', '#e9ff8a'); SND.sfx('peck'); } // peck!
+  }
+  if (!M.boss && bossActive() && overlap(box, G.boss)) { M.boss = 1; objHitBoss(1, j); floatText(cxB(G.boss), G.boss.y - 40, riding ? 'SLASH!' : 'PECK!', '#e9ff8a', true); if (riding) R.move.swing = 0.2; }
+  for (const c of G.L.coins) {
+    if (c.got || (riding ? !(c.x > box.x && c.x < box.x + box.w && c.y > box.y && c.y < K.y + 8) : !(Math.abs(c.x - K.x) < 24 && c.y > K.y - 64 && c.y < K.y + 8))) continue;
+    c.got = true; G.coins++; M.coins++; SND.sfx('coin'); sparks(c.x, c.y, 5, '#ffd23d');
+  }
+  for (const T of G.teachers) if (!T.gone && !(T.frozenT > 0) && !(T.distract > 0) && T.state !== 'catch' && T.state !== 'drag' && Math.abs(T.x - K.x) < 46 && Math.abs(T.y - K.y) < 70) {
+    T.distract = 3.5; T.alert = 0; say(T, riding ? pick(['Aww, two kiwis!', 'Is that a ninja kiwi?']) : pick(['Aww, a kiwi!', 'Is that a kiwi?', 'Oh! How cute!']), 2); // a grown-up stops to watch it
+  }
+}
+function petDashDone(P, K, j) {
+  const M = K.move; K.move = null; K.trail.length = 0; K.hopT = 0.42; K.face = -M.dir;
+  if (M.kind === 'combo') { comboDone(K, M); return; }
+  const bits = [];
+  if (M.hits) bits.push(`${M.hits} baddie${M.hits > 1 ? 's' : ''}`);
+  if (M.coins) bits.push(`${M.coins} coin${M.coins > 1 ? 's' : ''}`);
+  if (bits.length) { floatText(clamp(K.x, G.cam.x + 180, G.cam.x + VIEW.w - 180), K.y - 64, `Kiwi got ${bits.join(' and ')}!`, '#e9ff8a', true); meterAdd(2 + M.hits); } // (kept on the screen)
+  if (M.hits || M.coins) kiwiSays(K, pick(['Kee-wee!', 'Too easy!', 'Peck peck!']));
+}
+function comboDone(K, M) { // Zippy flips down in front of Kiwi, and they bump beaks
+  const R = G.zippy;
+  let side = M.dir; // (in front, unless there's a wall or a drop there)
+  if (petBlocked(K.x + side * 66, K.y - 14) || groundBelow(K.x + side * 66, K.y - 30) === null) side = -side;
+  K.face = side; K.hopT = 0; K.bumpT = 0.8;
+  if (R && R.move && R.move.kind === 'ride') {
+    R.move = null; R.trail.length = 0; R.x = K.x + side * 66; R.y = K.y; R.face = -side; R.hopT = 0; R.hy = 0; R.swing = 0; R.bumpT = 0.8;
+    R.say = pick(['Beak bump!', 'Hi-yah!', 'Teamwork!']); R.sayT = 1.3;
+  }
+  sparks(K.x + side * 33, K.y - 20, 12, '#ffd23d'); SND.sfx('kiwi'); // (where their beaks meet)
+  if (M.hits) G.coins += M.hits; // every baddie is a coin, on top of the ones they grabbed on the way
+  const coins = M.hits + M.coins, bits = [];
+  if (M.hits) bits.push(`${M.hits} baddie${M.hits > 1 ? 's' : ''}`);
+  if (coins) bits.push(`+${coins} coin${coins > 1 ? 's' : ''}`);
+  floatText(clamp(K.x, G.cam.x + 200, G.cam.x + VIEW.w - 200), K.y - 74, bits.length ? `Kiwi Combo! ${bits.join(', ')}` : 'Kiwi Combo!', '#ffd23d', true);
+  meterAdd(3 + M.hits * 2);
+}
+function rideMove(K, M, dt) { // Zippy on Kiwi's back, for a Kiwi Combo
+  const A = G.kiwi;
+  if (!A || !A.move || A.move.kind !== 'combo') { K.move = null; K.trail.length = 0; K.hopT = 0.42; K.hy = 0; K.swing = 0; return; } // (no Kiwi to ride: it hops down)
+  M.swing = Math.max(0, M.swing - dt);
+  const k = clamp(M.t / COMBO_MOUNT, 0, 1);
+  K.face = A.face;
+  if (k < 1) { K.pose = 'flip'; K.x = lerp(M.x0, A.x - A.face * 3, k); K.y = lerp(M.y0, A.y - 15, k); K.hy = Math.sin(k * Math.PI) * 44; } // a forward flip, up onto its back
+  else { M.on = 1; K.pose = 'ride'; K.x = A.x - A.face * 3; K.y = A.y - 15; K.hy = 0; }
+}
+
+/* ---------- Zippy's Ninja Slash ---------- */
+function ninjaMove(K, j, M, dt) {
+  M.pt += dt;
+  if (M.phase === 'ready') { K.pose = 'ready'; if (M.pt >= 0.3) ninjaNext(K, j, M); return; } // a wing on its sword...
+  if (M.phase === 'zip') { K.pose = 'gone'; if (M.pt >= 0.1) ninjaStrike(K, j, M); return; } // (gone!)
+  if (M.phase === 'strike') { K.pose = 'slash'; K.swing = clamp(M.pt / 0.2, 0, 1); if (M.pt >= 0.26) ninjaNext(K, j, M); return; }
+  if (M.phase === 'home') { K.pose = 'gone'; if (M.pt >= 0.16) ninjaBack(K, j, M); return; }
+  K.pose = 'pose'; // back beside Naseer, sword up
+  if (M.pt >= 0.75) { K.move = null; K.trail.length = 0; K.swing = 0; K.pose = 'idle'; }
+}
+function ninjaTarget(K, j, M) { // the closest baddie to Zippy that's near Naseer and on the screen (and then the boss, once)
+  let best = null, bd = 1e9;
+  for (const b of G.bots) {
+    if (!live(b) || !onScreen(b) || Math.abs(cxOf(b) - cxOf(j)) > NINJA_REACH || Math.abs(b.y + b.h - (j.y + j.h)) > 320) continue;
+    const d = Math.hypot(cxOf(b) - K.x, b.y + b.h - K.y);
+    if (d < bd) { bd = d; best = b; }
+  }
+  if (best) return best;
+  const B = G.boss;
+  if (!M.boss && bossActive() && onScreen(B) && Math.abs(cxB(B) - cxOf(j)) < NINJA_REACH) return B;
+  return null;
+}
+function ninjaNext(K, j, M) { // vanish in a puff of smoke, then pop up by the next baddie (or back by Naseer)
+  if (K.pose !== 'gone') ninjaSmoke(K.x, K.y, 9);
+  M.pt = 0; K.swing = 0;
+  const b = M.left > 0 ? ninjaTarget(K, j, M) : null;
+  if (!b) {
+    if (!M.struck) { // nobody about: a practice slash, a little way ahead
+      M.struck = 1; M.left = 0;
+      const x = clamp(K.x + M.dir * 130, G.cam.x + 60, G.cam.x + VIEW.w - 60), gy = groundBelow(x, K.y - 30);
+      if (gy !== null && Math.abs(gy - K.y) < 120 && !petBlocked(x, gy - 14)) { M.phase = 'zip'; M.tx = x; M.ty = gy; M.tdir = M.dir; M.tb = 0; ninjaZip(K, M); return; }
+    }
+    M.phase = 'home'; return;
+  }
+  M.left--; M.struck = 1;
+  const boss = b === G.boss, bx = boss ? cxB(b) : cxOf(b), side = K.x < bx ? -1 : 1; // (it pops up on the near side)
+  M.phase = 'zip'; M.tx = bx + side * (b.w / 2 + 20); M.ty = b.y + b.h; M.tdir = -side; M.tb = boss ? 1 : 0;
+  ninjaZip(K, M);
+}
+function ninjaZip(K, M) { G.parts.push({ kind: 'ninjazip', x: K.x, y: K.y - 14, x2: M.tx, y2: M.ty - 14, life: 0.22, max: 0.22 }); } // a dark streak, from here to there
+function ninjaStrike(K, j, M) { // pop! SLASH!
+  K.x = M.tx; K.y = M.ty; K.face = M.tdir; M.phase = 'strike'; M.pt = 0; K.swing = 0;
+  ninjaSmoke(K.x, K.y, 4, true);
+  const box = { x: M.tdir > 0 ? K.x - 6 : K.x - 66, y: K.y - 86, w: 72, h: 92 };
+  for (const b of G.bots) if (live(b) && overlap(box, b)) {
+    if (objBop(b, j)) M.hits++;
+    floatText(cxOf(b), b.y - 22, pick(['SLASH!', 'HI-YAH!', 'SWISH!']), '#e9f4ff');
+  }
+  if (M.tb && !M.boss && bossActive() && overlap(box, G.boss)) { M.boss = 1; objHitBoss(1, j); floatText(cxB(G.boss), G.boss.y - 40, 'SLASH!', '#e9f4ff', true); }
+  M.tb = 0;
+  for (const c of G.L.coins) if (!c.got && c.x > box.x && c.x < box.x + box.w && c.y > box.y && c.y < box.y + box.h) { c.got = true; G.coins++; M.coins++; SND.sfx('coin'); sparks(c.x, c.y, 5, '#ffd23d'); }
+  G.parts.push({ kind: 'slash', x: K.x + M.tdir * 28, y: K.y - 30, dir: M.tdir, life: 0.24, max: 0.24, r: 32 });
+  SND.sfx('ninja');
+}
+function ninjaBack(K, j, M) { // back beside Naseer in a puff of smoke, with a ninja pose (just in front of him, where you can see it)
+  const f = j.face || 1, front = !petBlocked(cxOf(j) + f * 42, j.y + j.h - 14) && groundBelow(cxOf(j) + f * 42, j.y + j.h - 30) !== null;
+  K.x = cxOf(j) + f * (front ? 42 : -34); K.y = j.y + j.h; K.face = f; M.phase = 'pose'; M.pt = 0; K.swing = 0;
+  ninjaSmoke(K.x, K.y, 5, true);
+  const tx = clamp(K.x, G.cam.x + 180, G.cam.x + VIEW.w - 180);
+  if (M.hits) {
+    G.coins += M.hits; meterAdd(2 + M.hits); // every baddie it slashed is a coin for the crew
+    floatText(tx, K.y - 64, `Ninja Zippy got ${M.hits} baddie${M.hits > 1 ? 's' : ''}! +${M.hits} coin${M.hits > 1 ? 's' : ''}`, '#e9f4ff', true);
+    K.say = pick(['Hi-yah!', 'Ninja kiwi!', 'Too easy!']); K.sayT = 1.1;
+  } else { K.say = M.boss ? 'Hi-yah!' : pick(['Hi-yah!', 'Ninja practice!']); K.sayT = 1; }
+}
+function ninjaSmoke(x, y, n, appear) { // poof! (and a grown-up right next to it stops to wonder where it went)
+  if (appear) puff(x, y - 14, n, '#c9ccdf', 110); // (popping up: a little wisp, so you can see it)
+  else { puff(x, y - 14, n, '#5d6178', 170); puff(x, y - 14, Math.ceil(n / 2), '#b3b7cf', 120); } // (vanishing: a proper smoke bomb)
+  SND.sfx('smoke');
+  for (const T of G.teachers) if (!T.gone && !(T.frozenT > 0) && !(T.distract > 0) && T.state !== 'catch' && T.state !== 'drag' && Math.abs(T.x - x) < 70 && Math.abs(T.y - y) < 80) {
+    T.distract = 3; T.alert = 0; say(T, pick(['Was that a ninja?', 'Where did it go?', 'A ninja kiwi?']), 2);
+  }
+}
 
 /* ---------- drawing ---------- */
-// at the kiwi's feet (x, y), facing right when face is 1
-function drawKiwi(c, x, y, face, t, pose, scale, hop, phase) {
-  const s = scale || 1, walk = pose === 'walk', peck = pose === 'peck';
+// at the kiwi's feet (x, y), facing right when face is 1. band: 'ninja' for Zippy's ninja hood, headband and sword.
+// sw: how far it is through a sword swing ('slash' and 'ride': -1 for none), a bow ('bow') or a flip ('flip'), from 0 to 1
+function drawKiwi(c, x, y, face, t, pose, scale, hop, phase, band, sw) {
+  if (pose === 'gone') return;
+  const s = scale || 1, walk = pose === 'walk', peck = pose === 'peck', ninja = band === 'ninja', k = sw || 0;
+  const air = pose === 'slash' || pose === 'ride' || pose === 'flip', bow = pose === 'bow' ? Math.sin(clamp(k, 0, 1) * Math.PI) : 0;
+  const out = ninja && (pose === 'slash' || pose === 'pose' || pose === 'ride'); // (its sword's out)
   c.save(); c.translate(x, y - (hop || 0) * s); c.scale(face * s, s);
-  c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(1, (hop || 0), 13, 3.2, 0, 0, 7); c.fill(); // its shadow (stays on the ground)
-  const st = walk ? (phase != null ? phase : t * 16) : 0, bob = walk ? -Math.abs(Math.sin(st)) * 1.6 : 0, la = walk ? Math.sin(st) * 5 : 0;
-  const leg = (lx, sw) => { // a short leg with three toes
-    c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(lx, -7 + bob); c.lineTo(lx + sw, -0.5); c.stroke();
+  if (!air) { c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(1, (hop || 0), 13, 3.2, 0, 0, 7); c.fill(); } // its shadow (stays on the ground)
+  if (pose === 'slash') c.translate(0, -7); // (a leap at the baddie)
+  if (pose === 'flip') { c.translate(0, -14); c.rotate(clamp(k, 0, 1) * Math.PI * 2); c.translate(0, 14); } // a forward flip
+  const st = walk ? (phase != null ? phase : t * 16) : 0, bob = walk ? -Math.abs(Math.sin(st)) * 1.6 : pose === 'ready' ? 2.5 : 0, la = walk ? Math.sin(st) * 5 : 0;
+  const leg = (lx, dx) => { // a short leg with three toes
+    c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(lx, -7 + bob); c.lineTo(lx + dx, -0.5); c.stroke();
     c.strokeStyle = '#d8b27a'; c.lineWidth = 2.2; c.stroke();
-    c.lineWidth = 1.6; c.strokeStyle = INK; c.beginPath(); for (const a of [-0.6, 0, 0.6]) { c.moveTo(lx + sw, -0.5); c.lineTo(lx + sw + Math.cos(a) * 4.2, -0.5 + Math.sin(a) * 1.2); } c.stroke();
+    c.lineWidth = 1.6; c.strokeStyle = INK; c.beginPath(); for (const a of [-0.6, 0, 0.6]) { c.moveTo(lx + dx, -0.5); c.lineTo(lx + dx + Math.cos(a) * 4.2, -0.5 + Math.sin(a) * 1.2); } c.stroke();
   };
-  leg(-4, -la); leg(4, la);
+  if (pose !== 'ride') { if (air) { leg(-5, -4); leg(3, -4); } else { leg(-4, -la); leg(4, la); } } // (riding, its legs are tucked away)
+  const bump = pose === 'bump', by = -14 + bob, tilt = peck ? 0.32 : bow ? 0.3 * bow : bump ? 0.14 : pose === 'ready' ? 0.12 : pose === 'slash' ? -0.1 : 0.04;
+  if (ninja) { // the sheath on its back, slung on a strap (with the sword in it, unless it's out)
+    c.save(); c.translate(0, by); c.rotate(tilt); c.lineCap = 'round';
+    c.strokeStyle = INK; c.lineWidth = 6.4; c.beginPath(); c.moveTo(-17, 7); c.lineTo(-5, -14); c.stroke();
+    c.strokeStyle = '#3b2340'; c.lineWidth = 3.8; c.stroke();
+    if (!out) {
+      c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(-5, -14); c.lineTo(-1.5, -21.5); c.stroke();
+      c.strokeStyle = '#f1ece0'; c.lineWidth = 2.8; c.stroke();
+      c.strokeStyle = '#3b2340'; c.lineWidth = 1; c.beginPath(); for (const u of [0.25, 0.55, 0.85]) { const hx0 = -5 + 3.5 * u, hy0 = -14 - 7.5 * u; c.moveTo(hx0 - 1.5, hy0 - 0.5); c.lineTo(hx0 + 1.5, hy0 + 0.5); } c.stroke();
+      c.save(); c.translate(-5, -14); c.rotate(-1.1); ell(c, 0, 0, 1.6, 3.6); blob(c, '#e0b43c', 1.1); c.restore(); // the guard
+    }
+    c.restore();
+  }
   // the round, fluffy body
-  const by = -14 + bob, tilt = peck ? 0.32 : 0.04;
-  c.save(); c.translate(0, by); c.rotate(tilt);
+  c.save(); c.translate(0, by); c.rotate(tilt); if (pose === 'ride') c.scale(1.05, 0.92);
   ell(c, 0, 0, 14.5, 10.5); blob(c, '#94633b', 2.5);
   c.save(); ell(c, 0, 0, 14.5, 10.5); c.clip();
   c.fillStyle = '#7b4f2c'; c.beginPath(); c.ellipse(-2, 5, 14, 6, 0, 0, 7); c.fill(); // a darker tummy
   c.strokeStyle = 'rgba(60, 36, 18, 0.55)'; c.lineWidth = 1.2; // shaggy, hair-like feathers
   for (let i = 0; i < 9; i++) { const fx = -11 + i * 2.8, fy = -6 + ((i * 7) % 5) * 2.4; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx - 2.2, fy + 3.5); c.stroke(); }
+  if (ninja) { c.strokeStyle = '#2e3150'; c.lineWidth = 4.4; c.beginPath(); c.moveTo(-14, -9); c.lineTo(10, 10); c.stroke(); } // the strap for its sword
   c.restore();
   c.restore();
-  // the head, which dips right down when it pecks
-  const hx = peck ? 13 : 11, hy = peck ? -5 + Math.sin(t * 24) * 1.5 : -20 + bob;
-  ell(c, hx, hy, 6.8, 6.2); blob(c, '#94633b', 2.2);
+  // the head, which dips right down when it pecks (and part way when it bows)
+  const hx = peck ? 13 : bump ? 14 : 11 + 2 * bow, hy = peck ? -5 + Math.sin(t * 24) * 1.5 : bump ? -17 : -20 + bob + 10 * bow;
+  ell(c, hx, hy, 6.8, 6.2); blob(c, ninja ? '#2e3150' : '#94633b', 2.2);
+  if (ninja) { // a ninja hood with a slit for its eye, and a red headband with its ends flying out behind
+    c.save(); ell(c, hx, hy, 6.8, 6.2); c.clip();
+    c.fillStyle = '#94633b'; c.fillRect(hx - 1.5, hy - 3.9, 10, 4.5);
+    c.strokeStyle = INK; c.lineWidth = 1; c.beginPath(); c.moveTo(hx - 1.5, hy - 3.9); c.lineTo(hx + 9, hy - 3.9); c.moveTo(hx - 1.5, hy + 0.6); c.lineTo(hx + 9, hy + 0.6); c.moveTo(hx - 1.5, hy - 3.9); c.lineTo(hx - 1.5, hy + 0.6); c.stroke();
+    c.fillStyle = '#e63946'; c.fillRect(hx - 8, hy - 7.2, 16, 2.8);
+    c.restore();
+    const fl = Math.sin(t * 14) * 1.6 + (walk ? 2.5 : 0) + (air ? 3 : 0);
+    c.beginPath(); c.moveTo(hx - 6, hy - 6.2); c.quadraticCurveTo(hx - 12, hy - 9 - fl, hx - 18, hy - 7 - fl); c.lineTo(hx - 17, hy - 4.4 - fl * 0.6); c.quadraticCurveTo(hx - 12, hy - 5.6, hx - 6, hy - 4.6); c.closePath(); blob(c, '#e63946', 1.2);
+    c.beginPath(); c.moveTo(hx - 6, hy - 5.4); c.quadraticCurveTo(hx - 11, hy - 2.6 - fl * 0.4, hx - 15, hy + 0.4 - fl * 0.3); c.lineTo(hx - 13.4, hy + 2.2); c.quadraticCurveTo(hx - 10, hy - 2.4, hx - 6, hy - 4); c.closePath(); blob(c, '#e63946', 1.2);
+    ell(c, hx - 6.2, hy - 5.4, 1.9, 1.7); blob(c, '#c92a3a', 1);
+  }
   // the long, thin, curved beak
   c.beginPath(); c.moveTo(hx + 4.5, hy - 1.6);
   c.quadraticCurveTo(hx + 14, hy + 0.5, hx + 20, hy + (peck ? 7 : 8.5)); c.quadraticCurveTo(hx + 13, hy + 3.4, hx + 4.8, hy + 2.2); c.closePath();
   blob(c, '#ead3a8', 1.5);
-  // a bright little eye
-  c.fillStyle = INK; c.beginPath(); c.arc(hx + 1.8, hy - 1.6, 1.6, 0, 7); c.fill();
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(hx + 2.3, hy - 2.2, 0.6, 0, 7); c.fill();
+  // a bright little eye (shut tight for a bow), and for a ninja, a brave little brow
+  if (bow > 0.3) { c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath(); c.arc(hx + 2, hy - 1, 1.7, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+  else {
+    c.fillStyle = INK; c.beginPath(); c.arc(hx + 1.8, hy - 1.6, 1.6, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(hx + 2.3, hy - 2.2, 0.6, 0, 7); c.fill();
+    if (ninja) { c.strokeStyle = INK; c.lineWidth = 1.3; c.beginPath(); c.moveTo(hx - 0.6, hy - 4.6); c.lineTo(hx + 4.2, hy - 3.2); c.stroke(); }
+  }
+  if (out) { // the sword, in its little wing
+    const a = pose === 'pose' ? -1.3 : pose === 'slash' ? lerp(-2.4, 0.7, 1 - Math.pow(1 - clamp(k, 0, 1), 3)) : k >= 0 ? lerp(-2.2, 0.5, clamp(k, 0, 1)) : -0.3 + Math.sin(t * 9) * 0.08;
+    drawKatana(c, 3, by - 1, a, pose === 'pose' ? 0.6 + 0.4 * Math.sin(t * 10) : 0);
+    ell(c, 3, by - 1, 4.2, 3); blob(c, '#7b4f2c', 1.6);
+  }
+  c.restore();
+}
+function drawKatana(c, px, py, a, glint) { // Zippy's sword, held at (px, py) and pointing at angle a
+  c.save(); c.translate(px, py); c.rotate(a); c.lineCap = 'round';
+  c.strokeStyle = INK; c.lineWidth = 4.6; c.beginPath(); c.moveTo(-7, 0); c.lineTo(0, 0); c.stroke();
+  c.strokeStyle = '#f1ece0'; c.lineWidth = 2.6; c.stroke(); // the handle
+  c.beginPath(); c.moveTo(1, -1.6); c.quadraticCurveTo(16, -3.2, 29, -5.4); c.quadraticCurveTo(17, 0.4, 1, 1.6); c.closePath(); blob(c, '#e9eef7', 1.4); // the blade, with a little curve
+  c.strokeStyle = '#a7b2c6'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(2, 0.6); c.quadraticCurveTo(16, -1, 27, -4.6); c.stroke();
+  ell(c, 0.6, 0, 1.6, 3.4); blob(c, '#e0b43c', 1.1); // the guard
+  if (glint > 0) { // a twinkle on the tip
+    c.fillStyle = '#fff'; c.beginPath(); const r = 5 * glint;
+    c.moveTo(29, -5.4 - r); c.lineTo(30, -6.4); c.lineTo(29 + r, -5.4); c.lineTo(30, -4.4); c.lineTo(29, -5.4 + r); c.lineTo(28, -4.4); c.lineTo(29 - r, -5.4); c.lineTo(28, -6.4); c.closePath(); c.fill();
+  }
+  c.restore();
+}
+function drawSlash(c, q) { // the swoosh of Zippy's sword
+  const a = clamp(q.life / q.max, 0, 1), k = 1 - a, r = q.r || 32;
+  c.save(); c.translate(q.x, q.y); c.scale(q.dir || 1, 1); c.globalAlpha *= a; c.lineCap = 'round';
+  c.strokeStyle = 'rgba(29, 27, 58, 0.45)'; c.lineWidth = 7 * a + 6; c.beginPath(); c.arc(0, 0, r, -1.3 + k * 0.5, 1 + k * 0.5); c.stroke();
+  c.strokeStyle = '#ffffff'; c.lineWidth = 7 * a + 2; c.stroke();
+  c.strokeStyle = '#9fd8ff'; c.lineWidth = 2.4; c.beginPath(); c.arc(-5, 0, r * 0.8, -1.1 + k * 0.5, 0.8 + k * 0.5); c.stroke();
+  c.restore();
+}
+function drawNinjaZip(c, q) { // Zippy zipping from one place to the next, too fast to see
+  const a = clamp(q.life / q.max, 0, 1);
+  c.save(); c.globalAlpha *= a * 0.75; c.lineCap = 'round';
+  c.strokeStyle = '#2e3150'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x2, q.y2); c.stroke();
+  c.strokeStyle = '#e63946'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(q.x, q.y - 6); c.lineTo(q.x2, q.y2 - 6); c.stroke(); // (a flash of red headband)
   c.restore();
 }
 function drawLevelKiwi(c, t) {
-  const K = G.kiwi; if (!K) return;
-  drawKiwi(c, K.x, K.y, K.face, t, K.pose, 1, K.hy, K.walk);
+  for (const P of PETS) {
+    const K = G[P.key]; if (!K || K.pose === 'gone') continue;
+    const M = K.move;
+    let x = K.x, y = K.y, sw = K.swing || 0;
+    if (M && (M.kind === 'dash' || (M.kind === 'combo' && M.t >= COMBO_MOUNT))) { c.fillStyle = 'rgba(255, 255, 255, 0.75)'; for (let i = 0; i < 3; i++) c.fillRect(K.x - M.dir * (22 + i * 9), K.y - 26 + i * 8, -M.dir * (18 + (i % 2) * 10), 3); } // zoom!
+    if (M && M.kind === 'ride') {
+      if (M.on && G.kiwi) { x = G.kiwi.x - G.kiwi.face * 3; y = G.kiwi.y - 15; } // (stuck fast on Kiwi's back)
+      sw = K.pose === 'flip' ? clamp(M.t / COMBO_MOUNT, 0, 1) : M.swing > 0 ? 1 - M.swing / 0.2 : -1;
+    }
+    if (K.pose === 'bow') sw = 1 - clamp(K.bowT / 1.4, 0, 1);
+    drawKiwi(c, x, y, K.face, t, K.pose, 1, K.hy, K.walk, P.band, sw);
+  }
 }
-// what Kiwi says, and its name tag (drawn with everyone's speech bubbles, on top)
+// what the kiwis say, and their name tags (drawn with everyone's speech bubbles, on top)
 function drawKiwiTalk(c) {
-  const K = G.kiwi; if (!K) return;
-  const y = K.y - 34 - (K.hy || 0);
-  if (K.sayT > 0) { bubble(c, K.x, y, K.say, false); return; }
-  if (K.tagT > 0) drawNameTag(c, K.x, y - 4, KIWI_NAME, Math.min(1, K.tagT / 0.5));
+  for (const P of PETS) {
+    const K = G[P.key]; if (!K || K.pose === 'gone') continue;
+    const y = K.y - 34 - (K.hy || 0);
+    if (K.sayT > 0) { bubble(c, K.x, y, K.say, false); continue; }
+    if (K.tagT > 0) drawNameTag(c, K.x, y - 4, P.name, Math.min(1, K.tagT / 0.5));
+  }
 }
 function drawNameTag(c, x, y, txt, a) {
   c.save(); c.globalAlpha *= a; c.font = '16px "Lilita One", sans-serif';
@@ -12407,6 +12786,18 @@ function drawNameTag(c, x, y, txt, a) {
   c.beginPath(); c.moveTo(x - 6, y - 1); c.lineTo(x, y + 7); c.lineTo(x + 6, y - 1); c.closePath(); c.fillStyle = '#ffd23d'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke();
   rrect(c, x - w / 2, y - h, w, h, 10); blob(c, '#ffd23d', 2.5);
   c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(txt, x, y - 6);
+  c.restore();
+}
+function drawPetIcon(c, key, W, H) { // the Kiwi button's picture: Kiwi on the run, or Ninja Zippy with its sword up
+  const s = W / 44;
+  c.save(); c.translate(W / 2, H * 0.78);
+  if (key === 'zippy') {
+    c.save(); c.translate(-3 * s, -20 * s); c.scale(s, s); drawSlash(c, { x: 0, y: 0, dir: -1, life: 0.17, max: 0.24, r: 16 }); c.restore();
+    drawKiwi(c, 3 * s, 0, 1, 0.3, 'pose', s * 0.95, 0, 0, 'ninja', 0);
+  } else {
+    c.fillStyle = 'rgba(29, 27, 58, 0.45)'; for (let i = 0; i < 3; i++) c.fillRect(-20 * s, (-22 + i * 7) * s, 9 * s, 2.2 * s);
+    drawKiwi(c, 2 * s, 0, 1, 0.3, 'walk', s * 1.05, 0, 1.2);
+  }
   c.restore();
 }
 
@@ -13208,11 +13599,148 @@ function drawTagGun(c, hand, aa, col, flash) { // a laser tagger, held out in fr
   c.restore();
 }
 
+/* ===================== Frog friends: everything Ben's Frog Blaster zaps joins the crew ===================== */
+// When the Frog Blaster turns something into a frog (a baddie, a grown-up, a junk pile, a gate, a shutter, even a boss), the
+// frog doesn't hop away any more. It becomes a friend of the crew. It hops over to the back of the line and follows the
+// crew about, still looking a little like what it used to be (a teacher frog keeps its glasses and tie).
+// Frog friends help out: a baddie that comes near one gets zapped by its long, sticky tongue, and so do coins close by.
+// They can't be hurt and never get in anyone's way. Up to six at a time: when a seventh joins, the frog that's been
+// with the crew longest says goodbye and hops off home. They stay with the crew until the end of the level.
+
+const FROG_MAX = 6;
+const FROG_REACH = 170; // how far a frog's tongue reaches for a baddie
+const FROG_COIN = 130; // ...and for a coin
+const FROG_G = 1700;
+const FROG_SAY = { bot: 'Ribbit! Friends?', kid: 'Ribbit! Sorry for being mean!', teacher: 'Ribbit! Count me in!', junk: 'Ribbit! Junk no more!', gate: 'Ribbit! Open for business!',
+  shutter: 'Ribbit! Hello!', boss: 'Ribbit! No more boss stuff!', crusher: 'Ribbit! I\'m nice now!' };
+let frogN = 0;
+const frogSize = (sz) => clamp((sz || 1) * 0.72, 0.85, 1.55); // big things make big frogs, but not too big to follow the crew about
+
+// a frog from the Frog Blaster: it joins the crew (or, with nobody to join, hops off like it used to)
+function frogJoin(q) {
+  if (!G || !G.L || G.L.battle || G.mini || G.duel || G.over || G.lose || G.winT > 0 || !leader()) return false;
+  if (!G.frogs) G.frogs = [];
+  if (G.frogs.length >= FROG_MAX) frogLeaves(G.frogs[0], 'Ribbit! Bye, crew!'); // the one that's been here longest heads home
+  const F = { id: ++frogN, x: q.x, y: q.y, vx: q.vx * 0.5, vy: q.vy, face: sign(q.vx) || 1, sz: frogSize(q.sz), col: q.col, look: q.look, gl: q.gl, mo: q.mo, tie: q.tie, hc: q.hc,
+    air: true, land: 0, hopT: 0.4, tongueCd: rand(1, 2), coinCd: 0.5, say: '', sayT: 0, ribbitT: rand(8, 16), joined: false };
+  G.frogs.push(F);
+  return true;
+}
+function frogLeaves(F, txt) { // off it hops, out of the level
+  const i = G.frogs.indexOf(F); if (i < 0) return;
+  G.frogs.splice(i, 1);
+  floatText(F.x, F.y - 40 * F.sz, txt, '#9bff8a');
+  const away = sign(F.x - cxOf(leader() || { x: F.x - 1, w: 0 })) || 1;
+  G.parts.push({ kind: 'hopfrog', x: F.x, y: F.y, vx: away * rand(330, 400), vy: -rand(560, 660), g: FROG_G, life: 4.5, max: 4.5, sz: F.sz, look: F.look, hops: 0, land: 0, col: F.col,
+    gl: F.gl, mo: F.mo, tie: F.tie, hc: F.hc });
+}
+
+/* ---------- every frame ---------- */
+function updateFrogs(dt) {
+  if (!G.frogs || !G.frogs.length) return;
+  const ld = leader();
+  if (!ld || G.L.battle) { G.frogs = []; return; }
+  // which way the crew is going: the frogs only swap ends when the leader really heads the other way (not for a quick turn)
+  const lf = ld.face || 1;
+  if (G.frogSide == null) G.frogSide = lf;
+  if (lf !== G.frogSide && Math.abs(ld.vx) > 30) { G.frogTurn = (G.frogTurn || 0) + dt; if (G.frogTurn > 0.6) { G.frogSide = lf; G.frogTurn = 0; } } else if (lf === G.frogSide) G.frogTurn = 0;
+  // the back of the line: whoever's furthest behind the leader
+  const f = G.frogSide, line = G.crew.filter((e) => !e.pull && !e.hidden), rear = line.reduce((a, e) => ((cxOf(e) - cxOf(ld)) * f < (cxOf(a) - cxOf(ld)) * f ? e : a), ld);
+  const cheer = G.winT > 0 || ld.cheer > 0;
+  let off = 40; // the frogs line up behind the last kid, each one a frog's width further back (big frogs take more room)
+  G.frogs.forEach((F) => {
+    F.sayT = Math.max(0, F.sayT - dt); F.land = Math.max(0, F.land - dt); F.tongueCd -= dt; F.coinCd -= dt; F.ribbitT -= dt; F.hopT -= dt;
+    off += 18 * F.sz; const tx = cxOf(rear) - f * off, feet = rear.y + rear.h, dx = tx - F.x; off += 18 * F.sz + 8;
+    if (Math.abs(dx) > 700 || Math.abs(feet - F.y) > 420) { // the crew zoomed off (or got pulled up a wall): it pops along after them
+      puff(F.x, F.y - 14, 5, '#9bff8a'); F.x = tx; F.y = feet; F.vx = F.vy = 0; F.air = false; puff(F.x, F.y - 14, 5, '#9bff8a');
+    }
+    if (F.air) { // mid-hop
+      F.vy += FROG_G * dt; F.x += F.vx * dt; F.y += F.vy * dt;
+      if (F.vy > 0) {
+        const gy = groundBelow(F.x, F.y - 26);
+        if (gy !== null && F.y >= gy) { F.y = gy; F.vy = 0; F.vx = 0; F.air = false; F.land = 0.12; F.hopT = rand(0.12, 0.3); }
+        else if (F.y > 1000) { F.x = tx; F.y = feet; F.vy = 0; F.air = false; } // fell off something: back with the crew
+      }
+    } else if (F.hopT <= 0 && (Math.abs(dx) > 26 || feet < F.y - 30 || cheer)) { // a hop towards its place at the back of the line (or for joy)
+      const up = Math.max(0, F.y - feet), dist = clamp(dx, -260, 260);
+      F.vy = -Math.max(cheer && Math.abs(dx) <= 26 ? 380 : 440, Math.sqrt(2 * FROG_G * (up + 50)));
+      F.vx = Math.abs(dx) > 26 ? dist * 1.9 : 0; F.air = true;
+      if (Math.abs(dx) > 26) F.face = sign(dx);
+      F.hopT = cheer && Math.abs(dx) <= 26 ? rand(0.3, 0.7) : 0;
+    }
+    if (!F.joined && !F.air && Math.abs(dx) < 60) { // made it to the crew: a new friend!
+      F.joined = true; F.face = f;
+      F.say = FROG_SAY[F.look] || 'Ribbit! Friends?'; F.sayT = 2;
+      G.parts.push({ kind: 'helpheart', x: F.x, y: F.y - 34 * F.sz, vx: 0, vy: -70, life: 1.2, max: 1.2, r: 9, col: '#ff6fa8' });
+      SND.sfx('ribbit');
+      frogTip();
+    }
+    if (!F.air && Math.abs(dx) <= 26) F.face = f;
+    if (F.joined) frogHelps(F);
+    if (F.joined && F.ribbitT <= 0) { F.ribbitT = rand(14, 26); if (!F.sayT && onScreen({ x: F.x - 10, w: 20 })) { F.say = pick(['Ribbit!', 'Ribbit ribbit!', 'Croak!']); F.sayT = 1.2; SND.sfx('ribbit'); } }
+  });
+}
+function frogHelps(F) { // a long, sticky tongue for baddies close by, and for coins
+  const mouthY = F.y - 14 * F.sz, mx = F.x + F.face * 12 * F.sz;
+  if (F.tongueCd <= 0) {
+    let best = null, bd = FROG_REACH;
+    for (const b of G.bots) {
+      if (!live(b) || b.frozenT > 0 || b.frogged) continue;
+      const d = Math.abs(cxOf(b) - F.x);
+      if (d < bd && Math.abs(b.y + b.h - F.y) < 90) { bd = d; best = b; }
+    }
+    if (best) {
+      F.tongueCd = rand(3.5, 5); F.face = sign(cxOf(best) - F.x) || F.face;
+      G.parts.push({ kind: 'tongue', x: F.x + F.face * 12 * F.sz, y: mouthY, x2: cxOf(best), y2: best.y + best.h * 0.5, life: 0.22, max: 0.22 });
+      bop(best, { x: F.x - 1, w: 2, ctrl: -1 }); floatText(cxOf(best), best.y - 26, 'SLURP!', '#ff8fc0'); SND.sfx('slurp'); // (it flies away from the frog)
+      if (!F.sayT && Math.random() < 0.4) { F.say = pick(['Got one!', 'Ribbit!', 'Yum!']); F.sayT = 1.1; }
+      return;
+    }
+    F.tongueCd = 0.3; // nothing close yet: it looks again soon
+  }
+  if (F.coinCd <= 0) {
+    F.coinCd = 0.45;
+    const c = G.L.coins.find((q) => !q.got && Math.abs(q.x - F.x) < FROG_COIN && q.y > F.y - 120 && q.y < F.y + 20);
+    if (c) {
+      c.got = true; G.coins++; SND.sfx('coin'); sparks(c.x, c.y, 4, '#ffd23d');
+      G.parts.push({ kind: 'tongue', x: mx, y: mouthY, x2: c.x, y2: c.y, life: 0.18, max: 0.18 });
+    }
+  }
+}
+function frogTip() { // the first couple of times, a word about frog friends
+  if (G.frogTold || (SAVE.frogTips || 0) >= 2) return;
+  G.frogTold = true; SAVE.frogTips = (SAVE.frogTips || 0) + 1; writeSave();
+  toast('ben', 'Everything Ben\'s Frog Blaster zaps becomes a frog friend! Frogs hop along behind the crew, zap baddies with their tongues and lick up coins.');
+}
+
+/* ---------- drawing ---------- */
+function drawFrogFriends(c, t) {
+  if (!G.frogs) return;
+  for (const F of G.frogs) {
+    const bob = !F.air && !F.land ? Math.sin(t * 5 + F.id) * 0.6 : 0, air = F.land > 0 ? -1 : F.air ? (F.vy < 0 ? 1 : 0.6) : 0;
+    drawFrog(c, F.x, F.y + bob, F.sz, { face: F.face, air, col: F.col, look: F.look, gl: F.gl, mo: F.mo, tie: F.tie, hc: F.hc });
+    if (!F.air) { // its throat puffs in and out
+      const k = (Math.sin(t * 6 + F.id * 2) + 1) / 2;
+      c.fillStyle = shade(F.col || '#5fd35f', 0.3); c.beginPath(); c.ellipse(F.x + F.face * 8 * F.sz, F.y - 6 * F.sz, (3 + k * 2.5) * F.sz, (2 + k * 2) * F.sz, 0, 0, 7); c.fill();
+    }
+  }
+}
+function drawFrogTalk(c) {
+  if (!G.frogs) return;
+  for (const F of G.frogs) if (F.sayT > 0) bubble(c, F.x, F.y - 44 * F.sz, F.say, false);
+}
+function drawTongue(c, q) { // a frog's long, sticky tongue, flicking out and back
+  const k = clamp(q.life / q.max, 0, 1), out = k > 0.5 ? (1 - k) * 2 : k * 2, ex = lerp(q.x, q.x2, out), ey = lerp(q.y, q.y2, out);
+  c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 6; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(ex, ey); c.stroke();
+  c.strokeStyle = '#ff7eb6'; c.lineWidth = 3.4; c.stroke();
+  c.beginPath(); c.arc(ex, ey, 4.5, 0, 7); blob(c, '#ff7eb6', 1.8);
+}
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'ac73d173e3f8'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = '8b0a3c5b61a2'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -13838,6 +14366,7 @@ function netHostAct(m) {
     else if (a === 'bully' && STATE.screen === 'bully' && ['moves', '0', '1'].includes(String(m.id))) chooseBully(String(m.id));
     else if (a === 'snack' && STATE.screen === 'snack' && (SNACKS[m.id] || m.id === 'no')) chooseSnack(String(m.id)); // the friend picked a snack
     else if (a === 'jhelp' && STATE.screen === 'play' && G && G.players[1]) jamesHelpNow(G.players[1]); // the friend is James and pressed Help
+    else if (a === 'kiwi' && STATE.screen === 'play' && G && G.players[1]) kiwiMoveNow(G.players[1]); // the friend is James or Naseer and pressed the Kiwi button
     else if (a === 'evil' && G && G.evil && typeof m.id === 'string' && m.id.length < 32) G.evil.inbox.push({ c: m.id, pl: 1 }); // the friend's choice in the hackers' battle
   } finally { NET.mirror--; }
 }
@@ -14672,7 +15201,7 @@ function drawMenuCrew(c, t) {
     const x = x0 + i * gap;
     c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(x, GROUND, 30, 7, 0, 0, 7); c.fill();
     drawHero(c, id, x, GROUND, { t: t + i, pose: 'idle', scale: 1.5, face: i < n / 2 ? 1 : -1, bike: id === 'ollie', drone: id === 'spencer', halo: id === 'jaxxs' && Math.sin(t * 0.8) > 0 });
-    if (id === 'james') { const f = i < n / 2 ? 1 : -1; drawKiwi(c, x + f * Math.min(34, gap * 0.42), GROUND, f, t, Math.sin(t * 1.1 + 1) > 0.75 ? 'peck' : 'idle', 1.1); } // and his kiwi
+    if (id === 'james' || id === 'naseer') { const f = i < n / 2 ? 1 : -1, P = petFor(id); drawKiwi(c, x + f * Math.min(34, gap * 0.42), GROUND, f, t, Math.sin(t * 1.1 + i) > 0.75 ? 'peck' : 'idle', 1.1, 0, 0, P.band); } // and their kiwis
   });
 }
 
@@ -14768,7 +15297,8 @@ function drawWorld(c, t, camX) {
   // crew: followers behind, players in front
   const order = G.crew.slice().sort((a, b) => (a.ctrl >= 0) - (b.ctrl >= 0));
   for (const e of order) if (e.ctrl < 0) drawCrewMember(c, e, t);
-  if (G.kiwi) drawLevelKiwi(c, t); // Kiwi, James's kiwi bird: in front of the friends, behind the players
+  drawLevelKiwi(c, t); // the kiwi birds, Kiwi and Zippy: in front of the friends, behind the players
+  drawFrogFriends(c, t); // ...and the frog friends
   for (const e of order) if (e.ctrl >= 0) drawCrewMember(c, e, t);
   if (L.clutter && L.clutter.length) drawClutterFront(c, t); // clutter James is lifting, over his head
   if (G.evilB) drawEvilBalloon(c, t);
@@ -14785,7 +15315,8 @@ function drawWorld(c, t, camX) {
   if (G.pulse) { c.strokeStyle = 'rgba(57, 225, 255, 0.8)'; c.lineWidth = 14; c.beginPath(); c.arc(G.pulse.x, G.pulse.y, G.pulse.r, 0, 7); c.stroke(); }
   // speech bubbles and floating text
   for (const e of G.crew) if (e.sayT > 0 && vis(e.x, e.w)) bubble(c, cxOf(e), e.y - 30, e.say, e.ctrl >= 0);
-  if (G.kiwi) drawKiwiTalk(c); // Kiwi's name tag, and its "Kee-wee!"
+  drawKiwiTalk(c); // the kiwis' name tags, and their "Kee-wee!"
+  drawFrogTalk(c); // the frog friends' ribbits
   for (const T of G.teachers) if (!T.gone && T.sayT > 0 && vis(T.x - 20, 40)) bubble(c, T.x, T.y - 150, T.say, true, true);
   if (G.bully) { const Bu = G.bully; if (Bu.sayT > 0) bubble(c, cxOf(Bu), Bu.y - 76, Bu.say, true, true); if (Bu.adult && Bu.adult.sayT > 0) bubble(c, Bu.adult.x, Bu.adult.y - 150, Bu.adult.say, true, true); }
   drawFloatTexts(c);
@@ -14800,6 +15331,9 @@ function drawParticles(c) {
   for (const q of G.parts) {
     if (q.kind === 'mush') { drawMushroom(c, q); continue; } // a Jax Bomb's mushroom cloud
     if (q.kind === 'hopfrog') { drawHopFrog(c, q); continue; } // something Ben zapped, hopping away
+    if (q.kind === 'slash') { drawSlash(c, q); continue; } // the swoosh of Ninja Zippy's sword
+    if (q.kind === 'ninjazip') { drawNinjaZip(c, q); continue; } // ...and Zippy zipping about
+    if (q.kind === 'tongue') { drawTongue(c, q); continue; } // a frog friend's tongue
     if (q.kind === 'twinkle') { drawTwinkle(c, q); continue; } // something James threw up and away
     if (q.kind === 'yeet') { drawYeet(c, q); continue; } // something James caught, on its way up and away
     const a = clamp(q.life / q.max, 0, 1);
@@ -15112,7 +15646,7 @@ function pollPads() {
     P.ax = ax; P.ay = ay; P.du = b(12); P.dd = b(13); P.dl = b(14); P.dr = b(15); // the Annoy-Off moves in every direction
     P.annoy = b(0) || b(1); P.sup = b(2) || b(3) || b(6) || b(7);
     P.ba = b(0); P.bb = b(1); P.bx = b(2); P.by = b(3); P.rt = b(6) || b(7); // the boss games' three buttons
-    const now = { a: b(0), b: b(1), y: b(3), lb: b(4), rb: b(5), lt: b(6), rt: b(7), start: b(9), select: b(8),
+    const now = { a: b(0), b: b(1), y: b(3), lb: b(4), rb: b(5), lt: b(6), rt: b(7), start: b(9), select: b(8), kiwi: b(13) || b(10) || b(11),
       up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: P.left, right: P.right };
     const was = PAD.prev[i]; PAD.prev[i] = now;
     const pressed = (k) => now[k] && !was[k];
@@ -15121,6 +15655,7 @@ function pollPads() {
       if (!G.duel && !G.mini && pressed('lb')) padSelect(-1);
       if (!G.duel && !G.mini && pressed('rb')) padSelect(1);
       if (pressed('y')) callHelp(HERO_IDS[PAD.sel]);
+      if (pressed('kiwi') && !G.duel && !G.mini) kiwiButton(i); // down on the D-pad (or a stick click): James's or Naseer's kiwi move
       if (pressed('lt') || pressed('rt')) crewCharge();
       if (pressed('start') || pressed('select')) showScreen('pause');
     } else if (i === 0 || STATE.screen !== 'play') menuNav(pressed);
@@ -15369,7 +15904,7 @@ function animateCrewCards(t) {
     c.fillStyle = g; rrect(c, 4, 4, cvs.width - 8, cvs.height - 8, 16); c.fill();
     const chosen = STATE.picks[0] === id || (STATE.players === 2 && STATE.picks[1] === id);
     drawHero(c, id, cvs.width / 2, cvs.height - 20, { t: t + id.length, pose: chosen ? 'cheer' : 'idle', scale: 1.85, face: 1, bike: id === 'ollie' && !chosen, drone: id === 'spencer', halo: id === 'jaxxs' && !chosen });
-    if (id === 'james') drawKiwi(c, cvs.width - 34, cvs.height - 20, -1, t, chosen ? 'hop' : Math.sin(t * 1.3) > 0.6 ? 'peck' : 'idle', 1.4, chosen ? Math.abs(Math.sin(t * 7)) * 9 : 0); // his kiwi
+    if (id === 'james' || id === 'naseer') drawKiwi(c, cvs.width - 34, cvs.height - 20, -1, t, chosen ? 'hop' : Math.sin(t * 1.3 + id.length) > 0.6 ? 'peck' : 'idle', 1.4, chosen ? Math.abs(Math.sin(t * 7)) * 9 : 0, 0, petFor(id).band); // their kiwi
   }
 }
 
@@ -15418,6 +15953,12 @@ function updateHUD() {
   document.querySelectorAll('.tb[data-b$=":help"]').forEach((el) => { // James's Help button fills back up
     const p = G.players[NET.on ? NET.me : +el.dataset.b[0]], pct = p && p.helpWait > 0 ? Math.round((p.helpWait / JAMES_BTN_CD) * 100) : 0, cd = el.querySelector('.cd');
     if (cd && cd.dataset.p !== String(pct)) { cd.dataset.p = pct; cd.style.background = pct ? `conic-gradient(rgba(22,24,58,0.55) ${pct}%, transparent 0)` : 'none'; }
+  });
+  document.querySelectorAll('.tb[data-b$=":kiwi"]').forEach((el) => { // ...and so does the Kiwi button (which glows and says Kiwi Combo when the two kiwis can team up)
+    const p = G.players[NET.on ? NET.me : +el.dataset.b[0]], pct = p && p.kiwiWait > 0 ? Math.round((p.kiwiWait / PET_CD) * 100) : 0, cd = el.querySelector('.cd');
+    if (cd && cd.dataset.p !== String(pct)) { cd.dataset.p = pct; cd.style.background = pct ? `conic-gradient(rgba(22,24,58,0.55) ${pct}%, transparent 0)` : 'none'; }
+    const combo = !!p && kiwiComboReady(p), lb = el.querySelector('.lbl');
+    if (el.classList.contains('combo') !== combo) { el.classList.toggle('combo', combo); if (lb) lb.textContent = combo ? 'Kiwi Combo!' : (petFor(p && p.id) || { move: '' }).move; }
   });
   document.querySelectorAll('.por').forEach((el) => {
     const id = el.dataset.por, cd = G.cd[id], max = HELP_CD[id];
@@ -15589,10 +16130,11 @@ function ctlButtons(W, H, two, as) { // as: lay out a boss game ('maze'...) or t
     add(0, 'jump', W - r - sj, H - b - sj, sj); add(0, 'action', ax, H - b - s - sj * 0.3, s);
     add(0, 'throw', W - r - sj + (sj - s * 0.9) / 2, H - b - sj - s * 0.9 - 42, s * 0.9);
     if (!as && jamesAt(0)) add(0, 'help', ax + s * 0.1, H - b - s - sj * 0.3 - s * 0.8 - 30, s * 0.8); // playing as James: his Help button
+    if (!as && kiwiAt(0)) add(0, 'kiwi', W - r - sj + (sj - s * 0.8) / 2, H - b - sj - s * 0.9 - 42 - s * 0.8 - 26, s * 0.8); // James or Naseer: their kiwi's move
     joyX = [Math.min(W * 0.5, ax - 8), W];
   } else if (H > W * 1.05) { // two players sharing a phone held upright: a column of buttons each, joysticks on the outside
     const s = clamp(W * 0.14, 46, 64), g = 28, x1 = W / 2 - g / 2 - s, x2 = W / 2 + g / 2, dy = s + 24;
-    for (const [pl, x] of [[0, x1], [1, x2]]) { add(pl, 'jump', x, H - b - s, s); add(pl, 'action', x, H - b - s - dy, s); add(pl, 'throw', x, H - b - s - 2 * dy, s); }
+    for (const [pl, x] of [[0, x1], [1, x2]]) { add(pl, 'jump', x, H - b - s, s); add(pl, 'action', x, H - b - s - dy, s); add(pl, 'throw', x, H - b - s - 2 * dy, s); if (!as && kiwiAt(pl)) add(pl, 'kiwi', x, H - b - s - 3 * dy, s); }
     joyX = [x1 - 10, x2 + s + 10];
   } else {
     const s = clamp(Math.min(W, H) * 0.14, 52, 80), g = 10, edge = W * 0.3;
@@ -15601,6 +16143,8 @@ function ctlButtons(W, H, two, as) { // as: lay out a boss game ('maze'...) or t
     add(0, 'throw', edge + 6, H - b - 2 * s - 46, s); add(1, 'throw', W - edge - 6 - s, H - b - 2 * s - 46, s);
     if (!as && jamesAt(0)) add(0, 'help', edge + 6 + s + g, H - b - 2 * s - 46, s);
     if (!as && jamesAt(1)) add(1, 'help', W - edge - 6 - 2 * s - g, H - b - 2 * s - 46, s);
+    if (!as && kiwiAt(0)) add(0, 'kiwi', edge + 6, H - b - 3 * s - 76, s);
+    if (!as && kiwiAt(1)) add(1, 'kiwi', W - edge - 6 - s, H - b - 3 * s - 76, s);
     joyX = [W * 0.3, W * 0.7];
   }
   const used = miniKeys && two ? btns.filter((q) => miniKeys.includes(q.k)) : btns; // two players: only the buttons this boss game uses
@@ -15613,14 +16157,14 @@ function layoutControls() {
   const { btns, joyX } = ctlButtons(W, H, two);
   const duel = G && G.duel, mini = G && G.mini, mb = (q) => MINI_GAMES[mini.kind].buttons.find((x) => x.k === q.k) || { label: '' };
   const gp = (q) => G.players[NET.on ? NET.me : q.pl] || G.players[0]; // online, this device's hero
-  const label = (q) => !G ? '' : mini ? mb(q).sub || '' : duel ? (q.k === 'throw' ? DUEL_MOVES[duel.me.id].annoy : DUEL_MOVES[duel.me.id].sup) : q.k === 'action' ? gp(q).H.move : q.k === 'throw' ? THROWS[heroThrow(gp(q).id)].name : q.k === 'help' ? 'Help' : '';
+  const label = (q) => !G ? '' : mini ? mb(q).sub || '' : duel ? (q.k === 'throw' ? DUEL_MOVES[duel.me.id].annoy : DUEL_MOVES[duel.me.id].sup) : q.k === 'action' ? gp(q).H.move : q.k === 'throw' ? THROWS[heroThrow(gp(q).id)].name : q.k === 'help' ? 'Help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { move: 'Kiwi' }).move : '';
   btns.forEach((q) => { q.label = label(q); });
   VIEW.joyX = joyX;
   VIEW.ctlSide = Math.max(two ? 0 : 170, ...btns.map((q) => Math.min(q.x + q.s, W - q.x))) + 4;
   VIEW.toastTop = two && !duel;
   const joys = mini && MINI_GAMES[mini.kind].follow ? [] : duel ? (NET.on ? (duel.pl === NET.me ? [0] : []) : [duel.pl]) : two ? [0, 1] : [0]; // (Poo Pong's bats follow your finger: no joystick)
-  const mv = (q) => (q.k === 'help' ? 'help' : q.k === 'action' && G && MOVE_ICONS.includes(gp(q).id) ? gp(q).id : ''); // Jaxxs's ice bomb, Ben's Frog Blaster and James's Help have their own pictures
-  const face = (q) => mini ? `<span class="big">${mb(q).label}<small>${q.label}</small></span>` : duel ? `<span class="big">${q.k === 'throw' ? 'ANNOY' : 'SUPER'}<small>${q.label}</small></span>` : q.k === 'throw' ? `<canvas width="96" height="96" data-obj="${heroThrow(G ? gp(q).id : 'naseer')}"></canvas>` : mv(q) ? `<canvas width="96" height="96" data-move="${mv(q)}"></canvas>${q.k === 'help' ? '<span class="cd"></span>' : ''}` : ICON[q.k];
+  const mv = (q) => (q.k === 'help' ? 'help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { key: 'kiwi' }).key : q.k === 'action' && G && MOVE_ICONS.includes(gp(q).id) ? gp(q).id : ''); // Jaxxs's ice bomb, Ben's Frog Blaster, James's Help and the kiwis have their own pictures
+  const face = (q) => mini ? `<span class="big">${mb(q).label}<small>${q.label}</small></span>` : duel ? `<span class="big">${q.k === 'throw' ? 'ANNOY' : 'SUPER'}<small>${q.label}</small></span>` : q.k === 'throw' ? `<canvas width="96" height="96" data-obj="${heroThrow(G ? gp(q).id : 'naseer')}"></canvas>` : mv(q) ? `<canvas width="96" height="96" data-move="${mv(q)}"></canvas>${q.k === 'help' || q.k === 'kiwi' ? '<span class="cd"></span>' : ''}` : ICON[q.k];
   box.innerHTML = btns.map((q) => `<div class="tb ${two && !duel ? 'p' + (q.pl + 1) : ''} ${duel ? (q.k === 'throw' ? 'duelann' : 'duelsup') : mini ? 'duelann' : ''}" data-b="${q.pl}:${q.k}" style="left:${q.x}px;top:${q.y}px;width:${q.s}px;height:${q.s}px">${face(q)}${q.label && !duel && !mini ? `<span class="lbl">${q.label}</span>` : ''}</div>`).join('') +
     joys.map((i) => `<div class="joy ghost ${two && !duel ? 'p' + (i + 1) : ''}" id="joy${i}"><i></i><span class="lbl">Move</span></div>`).join('');
   joys.forEach((i) => joyDraw(i));
@@ -15629,6 +16173,7 @@ function layoutControls() {
   buildPowerBar();
 }
 const jamesAt = (pl) => !!(G && !G.duel && !G.mini && (G.players[NET.on ? NET.me : pl] || {}).id === 'james'); // is that player's hero James?
+const kiwiAt = (pl) => !!(G && !G.duel && !G.mini && !(G.L && G.L.battle) && petFor((G.players[NET.on ? NET.me : pl] || {}).id)); // ...or James or Naseer, with a kiwi
 // with a keyboard and mouse: each player's special move as a button, bottom left (and bottom right for player 2), plus James's Help
 function powerBarOn() { return !!(G && !STATE.touch && !STATE.pad && !G.duel && !G.mini && !G.evil && !G.L.battle); }
 function buildPowerBar() {
@@ -15639,7 +16184,8 @@ function buildPowerBar() {
   bar.innerHTML = list.map((p, i) => {
     const pl = NET.on ? 0 : i, key = two ? (i ? '↓' : 'S') : 'S', pic = (k) => MOVE_ICONS.includes(k) ? `<canvas width="96" height="96" data-move="${k}"></canvas>` : ICON.action;
     return `<div class="pwset ${i ? 'r' : 'l'}"><div class="tb pwb ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:action">${pic(p.id)}<span class="lbl">${p.H.move}</span><kbd>${key}</kbd></div>` +
-      (p.id === 'james' ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:help">${pic('help')}<span class="cd"></span><span class="lbl">Help</span><kbd>H</kbd></div>` : '') + '</div>';
+      (p.id === 'james' ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:help">${pic('help')}<span class="cd"></span><span class="lbl">Help</span><kbd>H</kbd></div>` : '') +
+      (petFor(p.id) ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:kiwi">${pic(petFor(p.id).key)}<span class="cd"></span><span class="lbl">${petFor(p.id).move}</span><kbd>${two && i ? ',' : 'R'}</kbd></div>` : '') + '</div>';
   }).join('');
   bar.querySelectorAll('canvas[data-move]').forEach((cv) => drawMoveIcon(cv, cv.dataset.move));
 }
@@ -15661,6 +16207,7 @@ window.addEventListener('pointerdown', (e) => {
   if (STATE.screen !== 'play') return;
   const b = btnAt(e.clientX, e.clientY);
   if (b && b.endsWith(':help')) { e.preventDefault(); jamesButton(+b.split(':')[0]); return; } // James's Help button
+  if (b && b.endsWith(':kiwi')) { e.preventDefault(); kiwiButton(+b.split(':')[0]); return; } // the Kiwi button
   if (b) { pointers.set(e.pointerId, b); Input.tapped.add(b); refreshHeld(); e.preventDefault(); }
   else if (joyStart(e)) e.preventDefault();
 }, { passive: false });
@@ -15681,6 +16228,8 @@ window.addEventListener('keydown', (e) => {
       if (n >= 1 && n <= 9 && barIds()[n - 1]) callHelp(barIds()[n - 1]);
       if (e.code === 'KeyE') crewCharge();
       if (e.code === 'KeyH') jamesButton(null); // playing as James: help right now
+      if (e.code === 'KeyR') kiwiButton(0); // playing as James or Naseer: your kiwi's move
+      if (e.code === 'Comma' && STATE.players === 2 && !NET.on) kiwiButton(1); // (player 2)
       if (e.code === 'KeyP' || e.code === 'Escape') { showScreen('pause'); return; }
     }
     if (STATE.touch && ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(e.code)) { STATE.touch = false; $('controls').hidden = true; buildHUD(); resize(); }
