@@ -8209,10 +8209,11 @@ function miniTitle(c, t, M) {
   c.beginPath(); c.arc(kx, 0, S / 2, 0, 7); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke();
   c.save(); c.beginPath(); c.arc(bx, 0, S / 2, 0, 7); c.clip();
   if (pair) c.drawImage(bigPortrait(pair[1]), bx - S / 2, -S / 2, S, S);
+  else if (game.rival) game.rival(c, bx, S, t); // (or whoever this game has: Kiwi, say)
   else { c.fillStyle = '#b3261e'; c.fillRect(bx - S / 2, -S / 2, S, S); drawMiniBully(c, bx, S * 0.62, S / 64, { col: '#4b5160' }); }
   c.restore();
   c.beginPath(); c.arc(bx, 0, S / 2, 0, 7); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke();
-  drawPoo(c, 0, Math.sin(t * 6) * 6, S / 46, { face: true, rot: Math.sin(t * 4) * 0.2 });
+  if (!game.noPoo) drawPoo(c, 0, Math.sin(t * 6) * 6, S / 46, { face: true, rot: Math.sin(t * 4) * 0.2 });
   c.restore();
   const ty = Math.max(SAFE.top + 50, cy - S / 2 - Math.min(W * 0.13, 84));
   c.font = `700 ${Math.round(Math.min(W * 0.04, 18))}px Fredoka, sans-serif`; c.textAlign = 'center'; c.fillStyle = '#ffd23d';
@@ -10569,10 +10570,11 @@ function drawVirus(c, x, y, s, look, t) {
 }
 
 /* ===================== The Arcade: every bonus game on its own ===================== */
-// From the title screen, play any of the bonus games without playing a level first: the four boss games, the Annoy-Off
+// From the title screen, play any of the bonus games without playing a level first: Don't Get Caught by the Kiwi, the four boss games, the Annoy-Off
 // with Crusher, the battle with Team Evil Hackers, and Poo Pong with Paul. Like Poo Pong, the game runs inside a level
 // nobody sees, so everything it needs is there.
 const ARC_GAMES = [
+  { id: 'kiwi', name: 'Don\'t Get Caught by the Kiwi', desc: 'Kiwi chases everyone around the school. If it catches you, it\'s detention!', two: true, col: '#5f9e4a' },
   { id: 'evil', name: 'Team Evil Hackers', desc: 'Pick 3 boys and battle the hackers, turn by turn.', two: true, col: '#3b2370' },
   { id: 'invaders', name: 'Bully Invaders', desc: 'Throw poo at the bullies before they reach you.', two: true, col: '#6a4cff' },
   { id: 'maze', name: 'Bully Maze', desc: 'Grab the coins and dodge the bullies.', two: true, col: '#ff8a1f' },
@@ -10615,7 +10617,7 @@ function arcadeStart() {
 }
 function arcadeOver(r) { // the game is over: how did it go?
   const A = G && G.arcade;
-  ARC.last = Object.assign({ game: A ? A.kind : ARC.game, two: A ? A.two : ARC.two, diff: ARC.diff }, r);
+  ARC.last = Object.assign({ game: A ? A.kind : ARC.game, two: A ? A.two : ARC.two, diff: ARC.diff }, G && G.mini && G.mini.result, r); // (how long you lasted, in Don't Get Caught by the Kiwi)
   G = null;
   ARC.view = r.left ? 'setup' : 'end';
   showScreen('arcade'); buildArcade();
@@ -10664,6 +10666,10 @@ function buildArcade() {
     $('arcEndTitle').textContent = R.won ? (two && q.id !== 'evil' ? 'You both win!' : 'You win!') : 'So close!';
     $('arcEndTitle').classList.toggle('lost', !R.won);
     $('arcEndLine').textContent = R.won ? (R.diff < ARC_DIFF.length - 1 ? 'Too easy? Try it a bit harder next time.' : 'That was the hardest it gets. Legend!') : 'Have another go. You\'ve got this!';
+    if (q.id === 'kiwi' && R.time != null) { // how long you lasted
+      $('arcEndTitle').textContent = R.newBest ? 'New best time!' : 'Detention!'; $('arcEndTitle').classList.toggle('lost', !R.newBest);
+      $('arcEndLine').textContent = `You lasted ${kgTime(R.time)} and reached level ${R.level}.${R.freed ? ` You freed ${R.freed} friend${R.freed > 1 ? 's' : ''} from detention.` : ''} ${R.newBest ? 'That\'s your best yet!' : `Your best is ${kgTime(R.best)}.`}`;
+    }
   }
   const face = $('arcFace'), c = face.getContext('2d'); c.clearRect(0, 0, face.width, face.height);
   arcThumb(face, v === 'list' ? 'arcade' : (v === 'end' ? (ARC.last || {}).game : ARC.game) || 'arcade', true);
@@ -10675,7 +10681,11 @@ function arcThumb(cv, id, round) { // a little picture for each game
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, shade(q ? q.col : '#3d6bff', 0.18)); g.addColorStop(1, q ? q.col : '#3d6bff'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   const k = Math.min(W / 240, H / 150);
   c.translate(W / 2, H / 2); c.scale(k, k);
-  if (id === 'evil') { drawHacker(c, 40, 92, 1.05, 2, { t: 0.4, face: -1 }); drawVirus(c, -50, -10, 2, 'bug', 0.3); drawVirus(c, -10, -40, 1.2, 'popup', 0.3); }
+  if (id === 'kiwi') { // Kiwi chasing a kid across the playground
+    c.fillStyle = '#86cf6d'; c.fillRect(-120, -75, 240, 150); c.fillStyle = '#ece6d6'; c.fillRect(-120, 34, 240, 30);
+    drawHero(c, 'naseer', 58, 58, { pose: 'run', scale: 0.82, face: 1, t: 0.3, phase: 1.2 }); drawKiwi(c, -48, 60, 1, 0, 'walk', 1.9, 0, 0.8);
+    c.font = '30px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText('!', -40, -22); c.fillStyle = '#ff6150'; c.fillText('!', -40, -22);
+  } else if (id === 'evil') { drawHacker(c, 40, 92, 1.05, 2, { t: 0.4, face: -1 }); drawVirus(c, -50, -10, 2, 'bug', 0.3); drawVirus(c, -10, -40, 1.2, 'popup', 0.3); }
   else if (id === 'invaders') { for (let i = 0; i < 3; i++) drawMiniBully(c, -60 + i * 60, 10, 0.75, { col: ['#4b5160', '#6a4cff', '#3b4c8a'][i] }); drawPoo(c, 0, 52, 1.1, { face: true }); }
   else if (id === 'maze') {
     c.strokeStyle = '#ffe2b0'; c.lineWidth = 8; c.lineCap = 'round';
@@ -12325,11 +12335,348 @@ function drawNameTag(c, x, y, txt, a) {
   c.restore();
 }
 
+/* ===================== Arcade: Don't Get Caught by the Kiwi ===================== */
+// Kiwi is loose in the school! A bird's-eye view of the whole school: two classrooms, the library, the canteen, the hallway and the
+// playground, with a detention room by the hallway. All eight kids are in there. You run as your own hero (two of you can play as a
+// team), and the others run about by themselves. Kiwi chases everyone, and anyone it catches is sent to detention.
+// Touch the detention door to set everyone inside free. You have 3 hearts: when Kiwi catches you, you sit out a short detention
+// (your partner can free you sooner), and the third time, the game's over.
+// It gets harder the longer you last: a new level every 20 seconds makes Kiwi faster, it sprints more often, and it comes after
+// you more. How long can you last? Your best time is kept for each difficulty.
+
+const KG_T = 40; // one tile of the school
+const KG_WIDE = [
+  '########################',
+  '#ccccc#ccccc#DDDD#ggggg#',
+  '#cxcxc#cxcxc#DDDD#gTggg#',
+  '#ccccc#ccccc#DDDD#ggggT#',
+  '##c#c###c#c###d###ggggg#',
+  '#.................ggggg#',
+  '#.................ggggg#',
+  '##l###l###n####n##ggggg#',
+  '#lllllll#nnnnnnnn#ggTgg#',
+  '#lBlBlBl#nNNnnNNn#gsssg#',
+  '#lllllllnnnnnnnnnngsssg#',
+  '#lBlBlBl#nNNnnNNn#gTggg#',
+  '#lllllll#nnnnnnnn#ggggg#',
+  '########################'
+];
+const KG_TALL = KG_WIDE[0].split('').map((_, c) => KG_WIDE.map((row) => row[c]).join('')); // the same school, turned for an upright screen
+const KG_SOLID = '#xBNTD'; // walls, desks, bookshelves, canteen tables, trees, and the inside of detention
+const KG_AT = { kiwi: [12, 10], players: [[3, 5], [5, 6]], kids: [[1, 1], [11, 3], [4, 8], [16, 12], [21, 1], [13, 6], [20, 12]], door: [14, 4], out: [14, 5] };
+const KG_ROOMS = [['ROOM 1', [3, 1], [3, 2]], ['ROOM 2', [9, 1], [9, 2]], ['LIBRARY', [4, 10], [3, 10]], ['CANTEEN', [12.5, 10], [12.5, 10]], ['PLAYGROUND', [20, 6.5], [20, 5.5]]]; // names on the floor: a spot clear of the furniture on a wide screen, and on an upright one
+const KG_LEVEL = 20; // seconds a level
+const KG_RUN = 175; // how fast you run
+const KG_HEARTS = 3;
+const KG_SEE = 5; // the other kids notice Kiwi this many steps away, and run
+const kgTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+MINI_INFO.kiwi = { title: 'DON\'T GET CAUGHT BY THE KIWI!', goal: 'Kiwi is loose in the school! Run! Anyone Kiwi catches goes to detention. Touch the detention door to set them free. Kiwi gets faster the longer you last.', col: '#5f9e4a', music: 'chase' };
+
+MINI_GAMES.kiwi = {
+  buttons: [],
+  noPoo: true,
+  help: {
+    touch: 'Slide your thumb to run. Don\'t let Kiwi catch you! Touch the detention door to free your friends.',
+    keys: 'Run with the arrow keys or W A S D. Don\'t let Kiwi catch you! Touch the detention door to free your friends.',
+    keys2: ['W A S D to run.', 'The arrow keys to run.'],
+    pad: () => 'Run with the stick. Don\'t let Kiwi catch you! Touch the detention door to free your friends.'
+  },
+  size(aw, ah) { // whichever way round shows the school bigger on this screen
+    const fit = (g) => Math.min(aw / (g[0].length * KG_T), ah / (g.length * KG_T)), g = fit(KG_TALL) > fit(KG_WIDE) * 1.05 ? KG_TALL : KG_WIDE;
+    return { w: g[0].length * KG_T, h: g.length * KG_T, vert: g === KG_TALL };
+  },
+  at(M, xy) { return M.vert ? { c: xy[1], r: xy[0] } : { c: xy[0], r: xy[1] }; },
+  start(M) {
+    M.grid = (M.vert ? KG_TALL : KG_WIDE).map((row) => row.split('')); M.rows = M.grid.length; M.cols = M.grid[0].length;
+    M.door = this.at(M, KG_AT.door); M.out = this.at(M, KG_AT.out);
+    M.seats = []; M.open = [];
+    M.grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === 'D') M.seats.push({ c, r }); else if (!KG_SOLID.includes(ch) && ch !== 'd') M.open.push({ c, r }); }));
+    M.seats.sort((a, b) => Math.hypot(b.c - M.door.c, b.r - M.door.r) - Math.hypot(a.c - M.door.c, a.r - M.door.r)); // the back rows fill up first
+    const kid = (xy) => { const s = this.at(M, xy); return { x: (s.c + 0.5) * KG_T, y: (s.r + 0.5) * KG_T, face: 1, walk: 0, moving: false, state: 'free', detT: 0, hurtT: 0, seat: -1, gd: null, goal: null, thinkT: Math.random() * 0.4, wanderT: 0 }; };
+    M.all = [];
+    M.kids.forEach((k, i) => { Object.assign(k, kid(KG_AT.players[i]), { hearts: KG_HEARTS }); M.all.push(k); });
+    HERO_IDS.filter((id) => !M.kids.some((k) => k.id === id)).forEach((id, i) => M.all.push(Object.assign({ id, pl: -1, speed: rand(130, 145) }, kid(KG_AT.kids[i % KG_AT.kids.length])))); // (a bit faster than Kiwi at first, but slower than you)
+    const ks = this.at(M, KG_AT.kiwi);
+    M.kiwi = { x: (ks.c + 0.5) * KG_T, y: (ks.r + 0.5) * KG_T, face: -1, walk: 0, moving: false, target: null, gd: null, thinkT: 0, waitT: 2, hopT: 0, sprintT: 0, warnT: 0, nextSprint: 8, say: 'Kee-wee!', sayT: 2 }; // a head start for everyone
+    M.level = 1; M.freed = 0; M.caught = 0; M.doorCd = 0; M.glow = 0; M.cache = null;
+  },
+
+  /* ---------- the school: tiles, walls, finding the way ---------- */
+  open(M, c, r) { const ch = M.grid[r] && M.grid[r][c]; return ch !== undefined && !KG_SOLID.includes(ch); },
+  tile(e) { return { c: Math.floor(e.x / KG_T), r: Math.floor(e.y / KG_T) }; },
+  solidAt(M, x, y) { return !this.open(M, Math.floor(x / KG_T), Math.floor(y / KG_T)); },
+  bfs(M, from, maxD) { // steps from one tile to every other tile (up to maxD steps away)
+    const D = M.grid.map((row) => row.map(() => 1e9)), q = [from];
+    if (!this.open(M, from.c, from.r)) return D;
+    D[from.r][from.c] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const { c, r } = q[i], d = D[r][c];
+      if (maxD && d >= maxD) continue;
+      for (const [dc, dr] of MAZE_DIRS) if (this.open(M, c + dc, r + dr) && D[r + dr][c + dc] > d + 1) { D[r + dr][c + dc] = d + 1; q.push({ c: c + dc, r: r + dr }); }
+    }
+    return D;
+  },
+  move(M, e, dx, dy, rad) { // moves, sliding along walls, and easing round the corner into a doorway you push towards
+    const T = KG_T, hit = (x, y) => this.solidAt(M, x - rad, y - rad) || this.solidAt(M, x + rad, y - rad) || this.solidAt(M, x - rad, y + rad) || this.solidAt(M, x + rad, y + rad);
+    const ease = (across, d) => { // blocked: if there's a way through right beside you, slide towards the middle of it (and if not, just slide along the wall)
+      const c0 = Math.floor(e.x / T), r0 = Math.floor(e.y / T), at = across ? e.y : e.x, i0 = across ? r0 : c0, side = at > (i0 + 0.5) * T ? 1 : -1;
+      let to = null;
+      for (const i of [i0, i0 + side]) {
+        const through = across ? this.open(M, c0 + sign(d), i) && this.open(M, c0, i) : this.open(M, i, r0 + sign(d)) && this.open(M, i, r0), mid = (i + 0.5) * T;
+        if (through && Math.abs(mid - at) < T * 0.75 && (to === null || Math.abs(mid - at) < Math.abs(to - at))) to = mid;
+      }
+      if (to === null) return;
+      const s = sign(to - at) * Math.min(Math.abs(d), Math.abs(to - at));
+      if (s && (across ? !hit(e.x, e.y + s) : !hit(e.x + s, e.y))) { if (across) e.y += s; else e.x += s; }
+    };
+    if (dx) { if (!hit(e.x + dx, e.y)) e.x += dx; else ease(true, dx); }
+    if (dy) { if (!hit(e.x, e.y + dy)) e.y += dy; else ease(false, dy); }
+  },
+  walkPath(M, e, gd, spd, dt, rad) { // (not "follow": to the arcade, that means a game with no joystick) one step along a map of distances, towards where it's 0
+    const tc = this.tile(e); let best = null, bd = gd[tc.r] ? gd[tc.r][tc.c] : 1e9;
+    for (const [dc, dr] of MAZE_DIRS) { const r = tc.r + dr, c = tc.c + dc; if (gd[r] && gd[r][c] < bd) { bd = gd[r][c]; best = { c, r }; } }
+    const to = best || tc;
+    let dx = (to.c + 0.5) * KG_T - e.x, dy = (to.r + 0.5) * KG_T - e.y;
+    if (best && best.c !== tc.c) { const off = (tc.r + 0.5) * KG_T - e.y; if (Math.abs(off) > 5) { dx = 0; dy = off; } } // onto the middle of the row first, clear of the corners
+    else if (best && best.r !== tc.r) { const off = (tc.c + 0.5) * KG_T - e.x; if (Math.abs(off) > 5) { dy = 0; dx = off; } }
+    const d = Math.hypot(dx, dy);
+    if (d < 0.5) return false;
+    const s = Math.min(d, spd * dt);
+    this.move(M, e, dx / d * s, dy / d * s, rad);
+    if (Math.abs(dx) > 0.5) e.face = sign(dx);
+    return true;
+  },
+
+  /* ---------- every frame ---------- */
+  update(M, dt) {
+    if (M.phase !== 'play') return;
+    const lv = 1 + Math.floor(M.T / KG_LEVEL);
+    if (lv > M.level) { // harder!
+      M.level = lv; SND.sfx('power'); M.flash = 0.15;
+      G.callouts.push({ txt: `LEVEL ${lv}!`, col: '#ffd23d', x: M.w / 2, y: M.h * 0.42, t: 0, n: 6 });
+      floatText(M.w / 2, M.h * 0.42 + 46, lv % 3 === 0 ? 'Kiwi is coming after YOU now!' : 'Kiwi is getting faster!', '#fff', true);
+    }
+    M.doorCd = Math.max(0, M.doorCd - dt); M.glow += dt;
+    const K = M.kiwi, Dk = this.bfs(M, this.tile(K));
+    for (const k of M.all) {
+      k.hurtT = Math.max(0, k.hurtT - dt);
+      if (k.state === 'free') { if (k.pl >= 0) this.runPlayer(M, k, dt); else this.runKid(M, k, dt, Dk); }
+      else if (k.state === 'det' && k.pl >= 0) { k.detT -= dt; if (k.detT <= 0) this.free(M, [k], 'You did your detention!'); } // your time's up
+    }
+    this.runKiwi(M, K, dt, Dk);
+    // caught?
+    if (K.waitT <= 0) for (const k of M.all) if (k.state === 'free' && k.hurtT <= 0 && Math.hypot(k.x - K.x, k.y - K.y) < 22) { this.caught(M, k); break; }
+    // the detention door: a player touching it lets everyone out
+    const dx = (M.door.c + 0.5) * KG_T, dy = (M.door.r + 0.5) * KG_T;
+    if (M.doorCd <= 0 && M.all.some((k) => k.state === 'det')) {
+      const p = M.kids.find((k) => k.state === 'free' && Math.hypot(k.x - dx, k.y - dy) < KG_T * 0.9); // (just reaching the doorway is enough)
+      if (p) this.free(M, M.all.filter((k) => k.state === 'det'), null, p);
+    }
+    for (const e of M.all.concat([K])) e.sayT = Math.max(0, (e.sayT || 0) - dt);
+  },
+  runPlayer(M, k, dt) {
+    const inp = miniInput(k.pl), m = Math.hypot(inp.mx, inp.my);
+    k.moving = m > 0.15;
+    if (!k.moving) return;
+    const s = KG_RUN * Math.min(1, m) * dt;
+    this.move(M, k, inp.mx / Math.max(m, 1) * s, inp.my / Math.max(m, 1) * s, 12);
+    if (Math.abs(inp.mx) > 0.1) k.face = sign(inp.mx);
+    k.walk += dt * 14;
+  },
+  runKid(M, k, dt, Dk) { // the kids nobody plays: wander about, and run away when Kiwi comes
+    const tc = this.tile(k), near = Dk[tc.r] ? Dk[tc.r][tc.c] : 99;
+    k.thinkT -= dt; k.wanderT -= dt;
+    if (k.thinkT <= 0) {
+      k.thinkT = near <= 3 ? 0.2 : rand(0.35, 0.55);
+      if (near <= KG_SEE) { // somewhere close by, as far from Kiwi as it gets
+        const Dme = this.bfs(M, tc, 7); let best = null, bs = -1e9;
+        for (const t of M.open) { const d = Dme[t.r][t.c]; if (d > 7) continue; const s = Dk[t.r][t.c] - 0.35 * d + Math.random() * 0.6; if (s > bs) { bs = s; best = t; } }
+        if (best) { k.goal = best; k.gd = this.bfs(M, best); }
+      } else if (!k.goal || k.wanderT <= 0 || (k.goal.c === tc.c && k.goal.r === tc.r)) { // off somewhere else in the school
+        k.goal = pick(M.open); k.gd = this.bfs(M, k.goal); k.wanderT = rand(4, 9);
+      }
+    }
+    k.moving = !!k.gd && this.walkPath(M, k, k.gd, (k.speed || 150) * (near <= KG_SEE ? 1 : 0.7), dt, 12);
+    if (k.moving) k.walk += dt * 13;
+  },
+  kiwiSpeed(M) { return Math.min(KG_RUN * 0.97, KG_RUN * (0.6 + 0.2 * M.diff) * (1 + 0.06 * (M.level - 1))); },
+  runKiwi(M, K, dt, Dk) {
+    K.walk += dt * (K.moving ? 18 : 0); K.hopT = Math.max(0, K.hopT - dt); K.sayT = Math.max(0, K.sayT - dt);
+    if (K.waitT > 0) { K.waitT -= dt; K.moving = false; return; } // a happy hop after a catch
+    // sprints: it crouches for a moment (watch out!), then dashes
+    if (K.sprintT > 0) { K.sprintT -= dt; if (K.sprintT <= 0) K.nextSprint = Math.max(2.8, 9.5 - 0.9 * (M.level - 1)) + rand(0, 2); }
+    else if (K.warnT > 0) { K.warnT -= dt; if (K.warnT <= 0) { K.sprintT = 1; SND.sfx('whoosh'); } }
+    else { K.nextSprint -= dt; if (K.nextSprint <= 0) { K.warnT = 0.6; SND.sfx('kiwi'); } }
+    // who to chase: whoever's nearest, and more and more, you
+    K.thinkT -= dt;
+    if (K.thinkT <= 0 || (K.target && K.target.state !== 'free')) {
+      K.thinkT = 0.25;
+      const pull = Math.max(0.45, 0.85 - 0.07 * (M.level - 1));
+      let best = null, bs = 1e9;
+      for (const k of M.all) {
+        if (k.state !== 'free' || k.hurtT > 0) continue;
+        const t = this.tile(k), d = (Dk[t.r] ? Dk[t.r][t.c] : 1e9) * (k.pl >= 0 ? pull : 1) - (k === K.target ? 1.5 : 0);
+        if (d < bs) { bs = d; best = k; }
+      }
+      if (best !== K.target && best) { K.target = best; if (best.pl >= 0 && Math.random() < 0.5) { K.say = '!'; K.sayT = 0.6; } }
+      K.target = best;
+      if (best) K.gd = this.bfs(M, this.tile(best));
+    }
+    const spd = this.kiwiSpeed(M) * (K.sprintT > 0 ? 1.45 : K.warnT > 0 ? 0.4 : 1), T = K.target;
+    if (!T) { K.moving = false; return; }
+    const close = Math.hypot(T.x - K.x, T.y - K.y), tt = this.tile(T), steps = Dk[tt.r] ? Dk[tt.r][tt.c] : 99;
+    if (close < KG_T * 1.3 && steps <= 1) { // right there, with no wall between: straight for them
+      const s = Math.min(close, spd * dt); this.move(M, K, (T.x - K.x) / close * s, (T.y - K.y) / close * s, 13); K.face = sign(T.x - K.x) || K.face; K.moving = true;
+    } else K.moving = !!K.gd && this.walkPath(M, K, K.gd, spd, dt, 13);
+  },
+  caught(M, k) { // off to detention
+    const K = M.kiwi;
+    puff(k.x, k.y - 8, 12, '#fff', 170); G.shake = 0.2;
+    floatText(k.x, k.y - 34, k.id === 'james' ? 'Kiwi! It\'s me!' : k.pl >= 0 ? 'Oh no!' : pick(['Aww!', 'Not fair!', 'Nooo!']), '#fff');
+    G.callouts.push({ txt: 'DETENTION!', col: '#ff6f6f', x: k.x, y: k.y - 52, t: 0, n: 3 });
+    SND.sfx('whistle'); if (k.pl >= 0) SND.sfx('hurt');
+    if (k.pl >= 0) k.hearts--;
+    const used = new Set(M.all.filter((q) => q.state !== 'free').map((q) => q.seat));
+    k.seat = M.seats.findIndex((_, i) => !used.has(i)); if (k.seat < 0) k.seat = 0;
+    const s = M.seats[k.seat]; k.x = (s.c + 0.5) * KG_T; k.y = (s.r + 0.5) * KG_T; k.moving = false; k.gd = null; k.goal = null;
+    k.state = k.pl >= 0 && k.hearts <= 0 ? 'out' : 'det'; k.detT = 4;
+    puff(k.x, k.y - 8, 8, '#fff');
+    M.caught++;
+    K.waitT = 0.7; K.hopT = 0.7; K.target = null; K.sprintT = 0; K.warnT = 0; K.nextSprint = Math.max(K.nextSprint, 2); K.say = 'Kee-wee!'; K.sayT = 1; SND.sfx('kiwi');
+    if (M.kids.every((p) => p.state === 'out')) this.over(M);
+  },
+  free(M, list, why, by) { // out of detention, through the door
+    const ox = (M.out.c + 0.5) * KG_T, oy = (M.out.r + 0.5) * KG_T;
+    list.forEach((k, i) => {
+      k.state = 'free'; k.seat = -1; k.hurtT = 1.6; k.thinkT = 0;
+      const along = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 22, side = i ? (i % 2 ? 5 : -5) : 0; // spread out along the hallway
+      k.x = ox + (M.vert ? side : along); k.y = oy + (M.vert ? along : side);
+      if (this.solidAt(M, k.x, k.y)) { k.x = ox; k.y = oy; }
+      puff(k.x, k.y - 8, 8, '#bfe0ff');
+      if (k.pl < 0) floatText(k.x, k.y - 34 - i * 6, pick(['Thanks!', 'Free!', 'Yay!']), '#9bff8a');
+    });
+    if (by) { // a rescue!
+      const n = list.length; M.freed += n; M.coins += n * 2; M.doorCd = 1.2;
+      G.callouts.push({ txt: 'FREED!', col: '#9bff8a', x: ox, y: oy - 50, t: 0, n: 4 });
+      floatText(ox, oy - 86, `${n} friend${n > 1 ? 's' : ''} out of detention!`, '#9bff8a', true); SND.sfx('helped');
+    } else if (why) { floatText(ox, oy - 40, why, '#fff', true); SND.sfx('help'); }
+  },
+  over(M) { // everyone you play has had three detentions: game over
+    M.phase = 'lost'; M.t = 0;
+    const di = typeof ARC !== 'undefined' ? ARC.diff : 1, best0 = (SAVE.kiwiBest || {})[di] || 0, newBest = M.T > best0 + 0.05;
+    if (newBest) { SAVE.kiwiBest = Object.assign({}, SAVE.kiwiBest, { [di]: Math.floor(M.T) }); writeSave(); }
+    M.result = { time: Math.floor(M.T), best: Math.max(best0, Math.floor(M.T)), newBest, level: M.level, freed: M.freed };
+    banner('DETENTION!', `You lasted ${kgTime(M.T)}${newBest ? '. A new best!' : ''}`, { huge: true, dur: 2.6 });
+    SND.sfx('sad');
+  },
+
+  /* ---------- drawing ---------- */
+  draw(c, t, M, Ly) {
+    const x0 = Ly.vx0 - 10, y0 = Ly.vy0 - 10;
+    c.fillStyle = '#2b2f45'; c.fillRect(x0, y0, Ly.vx1 - x0 + 10, Ly.vy1 - y0 + 10);
+    const k = Ly.s * VIEW.dpr;
+    if (!M.cache || M.cache.k !== k) { const cv2 = document.createElement('canvas'); cv2.width = Math.ceil(M.w * k); cv2.height = Math.ceil(M.h * k); const g = cv2.getContext('2d'); g.scale(k, k); this.drawSchool(g, M); M.cache = { k, cv: cv2 }; }
+    c.drawImage(M.cache.cv, 0, 0, M.w, M.h);
+    // the detention door glows when there's anyone to free
+    const inside = M.all.filter((q) => q.state === 'det').length, dx = M.door.c * KG_T, dy = M.door.r * KG_T;
+    if (inside) {
+      c.save(); c.globalAlpha = 0.45 + Math.sin(t * 6) * 0.25; c.shadowColor = '#ffe066'; c.shadowBlur = 16;
+      rrect(c, dx + 3, dy + 3, KG_T - 6, KG_T - 6, 8); c.fillStyle = '#ffe066'; c.fill(); c.restore();
+      c.font = '15px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = INK;
+      const ty = M.vert ? dy + KG_T / 2 + 5 : dy + KG_T + 15, tx = M.vert ? dx + KG_T + 30 : dx + KG_T / 2;
+      c.strokeText('FREE THEM!', tx, ty); c.fillStyle = '#ffe066'; c.fillText('FREE THEM!', tx, ty);
+    }
+    // everyone, front to back
+    const K = M.kiwi, list = M.all.concat([K]).sort((a, b) => a.y - b.y);
+    for (const e of list) {
+      c.fillStyle = 'rgba(29,27,58,0.22)'; c.beginPath(); c.ellipse(e.x, e.y + 14, e === K ? 17 : 13, 4.5, 0, 0, 7); c.fill(); // a shadow
+      if (e === K) { this.drawKiwiChaser(c, K, t); continue; }
+      const blink = e.hurtT > 0 && Math.floor(t * 12) % 2 ? 0.35 : 1, sad = e.state !== 'free';
+      drawHero(c, e.id, e.x, e.y + 14, { t: t + e.x * 0.01, pose: sad ? 'idle' : e.moving ? 'run' : 'idle', face: e.face, phase: e.walk, scale: 0.5, alpha: e.state === 'out' ? 0.75 * blink : blink, drone: e.id === 'spencer' });
+      if (e.pl >= 0) { // you (or player 2)
+        const my = e.y - 40 + Math.sin(t * 5) * 2; c.fillStyle = e.pl ? '#ff8a1f' : '#2f8cff';
+        c.beginPath(); c.moveTo(e.x - 7, my - 8); c.lineTo(e.x + 7, my - 8); c.lineTo(e.x, my); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+        if (M.T < 4 || M.kids.length === 2) { c.font = '13px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.strokeStyle = INK; const lab = M.kids.length === 2 ? `P${e.pl + 1}` : 'YOU'; c.strokeText(lab, e.x, my - 12); c.fillStyle = '#fff'; c.fillText(lab, e.x, my - 12); }
+        if (e.state === 'det') { c.font = '18px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = INK; const n = String(Math.ceil(e.detT)); c.strokeText(n, e.x + 16, e.y - 18); c.fillStyle = '#ffd23d'; c.fillText(n, e.x + 16, e.y - 18); }
+      }
+    }
+    if (K.sayT > 0 && K.say) bubble(c, K.x, K.y - 30, K.say, false);
+  },
+  drawKiwiChaser(c, K, t) {
+    if (K.sprintT > 0) { c.fillStyle = 'rgba(255, 255, 255, 0.8)'; for (let i = 0; i < 3; i++) c.fillRect(K.x - K.face * (24 + i * 8), K.y - 14 + i * 9, -K.face * (16 + (i % 2) * 8), 3); } // zoom!
+    const hop = K.hopT > 0 ? Math.abs(Math.sin(K.hopT * 9)) * 10 : 0, shake = K.warnT > 0 ? Math.sin(t * 60) * 1.5 : 0;
+    drawKiwi(c, K.x + shake, K.y + 14, K.face, t, K.moving ? 'walk' : K.warnT > 0 ? 'peck' : 'idle', 1.3, hop, K.walk);
+    if (K.warnT > 0) { // watch out: it's about to sprint
+      c.font = '26px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = INK;
+      const y = K.y - 36 - Math.abs(Math.sin(t * 14)) * 5; c.strokeText('!', K.x, y); c.fillStyle = '#ff6150'; c.fillText('!', K.x, y);
+    }
+  },
+  drawSchool(g, M) { // drawn once, then reused every frame
+    const T = KG_T, ch = (c, r) => (M.grid[r] ? M.grid[r][c] : '#');
+    const FLOOR = { '.': '#ece6d6', c: '#e6c08a', x: '#e6c08a', l: '#8fa0dc', B: '#8fa0dc', n: '#f6efe2', N: '#f6efe2', g: '#86cf6d', T: '#86cf6d', s: '#f2d48a', D: '#bdb8cf', d: '#ece6d6' };
+    for (let r = 0; r < M.rows; r++) for (let c2 = 0; c2 < M.cols; c2++) {
+      const k = ch(c2, r), x = c2 * T, y = r * T;
+      if (k === '#') continue;
+      g.fillStyle = FLOOR[k] || '#ece6d6'; g.fillRect(x, y, T, T);
+      if (k === '.' || k === 'd') { g.strokeStyle = 'rgba(29,27,58,0.07)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1); } // hallway tiles
+      else if (k === 'c' || k === 'x') { g.strokeStyle = 'rgba(120,70,30,0.18)'; g.lineWidth = 1.2; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x, y + i * 10); g.lineTo(x + T, y + i * 10); g.stroke(); } } // floorboards
+      else if (k === 'l' || k === 'B') { g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x + 8 + (i % 2) * 20, y + 10 + Math.floor(i / 2) * 20, 2, 0, 7); g.fill(); } } // carpet
+      else if (k === 'n' || k === 'N') { g.fillStyle = '#f08b7a'; g.fillRect(x, y, T / 2, T / 2); g.fillRect(x + T / 2, y + T / 2, T / 2, T / 2); } // canteen checks
+      else if (k === 'g' || k === 'T') { g.strokeStyle = 'rgba(40,110,40,0.35)'; g.lineWidth = 1.5; for (const [a, b] of [[8, 12], [26, 8], [16, 28], [32, 30]]) { g.beginPath(); g.moveTo(x + a, y + b); g.lineTo(x + a - 2, y + b - 5); g.moveTo(x + a, y + b); g.lineTo(x + a + 2, y + b - 5); g.stroke(); } }
+      else if (k === 's') { g.fillStyle = 'rgba(180,140,60,0.4)'; for (const [a, b] of [[10, 10], [28, 16], [16, 30], [32, 34]]) { g.beginPath(); g.arc(x + a, y + b, 1.6, 0, 7); g.fill(); } }
+      else if (k === 'D') { g.strokeStyle = 'rgba(29,27,58,0.08)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1); }
+    }
+    // furniture, seen from above
+    for (let r = 0; r < M.rows; r++) for (let c2 = 0; c2 < M.cols; c2++) {
+      const k = ch(c2, r), x = c2 * T, y = r * T;
+      if (k === 'x') { rrect(g, x + 6, y + 8, T - 12, T - 18, 4); blob(g, '#a8743f', 2.2); rrect(g, x + 12, y + T - 12, T - 24, 8, 3); blob(g, '#4fc3f7', 1.8); } // a desk and a chair
+      else if (k === 'B') { rrect(g, x + 3, y + 6, T - 6, T - 12, 3); blob(g, '#8a5a34', 2.2); ['#ff6150', '#ffd23d', '#22c993', '#6a4cff', '#4fc3f7'].forEach((col, i) => { g.fillStyle = col; g.fillRect(x + 6 + i * 6, y + 10, 4, T - 20); }); } // a bookshelf
+      else if (k === 'N') { rrect(g, x + 2, y + 9, T - 4, T - 18, 4); blob(g, '#c8955a', 2.2); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + T / 2, y + T / 2, 4, 0, 7); g.fill(); } // a canteen table with a plate
+      else if (k === 'T') { g.fillStyle = 'rgba(29,27,58,0.2)'; g.beginPath(); g.ellipse(x + T / 2 + 4, y + T / 2 + 6, 17, 13, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + T / 2, y + T / 2, 17, 0, 7); blob(g, '#3f9e4a', 2.5); g.fillStyle = '#5fbf5a'; g.beginPath(); g.arc(x + T / 2 - 5, y + T / 2 - 5, 8, 0, 7); g.fill(); } // a tree from above
+    }
+    // walls, with a light top edge
+    const wall = (fn) => { for (let r = 0; r < M.rows; r++) for (let c2 = 0; c2 < M.cols; c2++) if (ch(c2, r) === '#') fn(c2 * T, r * T, c2, r); };
+    g.fillStyle = INK; wall((x, y) => g.fillRect(x - 2, y - 2, T + 4, T + 4));
+    g.fillStyle = '#4a4d66'; wall((x, y) => g.fillRect(x - 0.5, y - 0.5, T + 1, T + 1));
+    g.fillStyle = '#6b6f86'; wall((x, y, c2, r) => { if (ch(c2, r + 1) !== '#') g.fillRect(x - 0.5, y + T - 8, T + 1, 5); });
+    // the detention room: a sign on the floor
+    const D = M.grid.flatMap((row, r) => row.map((q, c2) => (q === 'D' ? { c: c2, r } : null)).filter(Boolean));
+    const dx0 = Math.min(...D.map((p) => p.c)) * T, dx1 = (Math.max(...D.map((p) => p.c)) + 1) * T, dy0 = Math.min(...D.map((p) => p.r)) * T, dy1 = (Math.max(...D.map((p) => p.r)) + 1) * T;
+    g.save(); g.translate((dx0 + dx1) / 2, (dy0 + dy1) / 2); if (M.vert) g.rotate(-Math.PI / 2);
+    const w = M.vert ? dy1 - dy0 : dx1 - dx0; g.font = `${Math.min(26, w / 6.4)}px "Lilita One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(214, 60, 60, 0.55)'; g.fillText('DETENTION', 0, 0); g.restore();
+    // the door into detention
+    const ddx = M.door.c * T, ddy = M.door.r * T;
+    g.fillStyle = '#c84a3a'; if (M.vert) g.fillRect(ddx + 2, ddy + 4, 6, T - 8); else g.fillRect(ddx + 4, ddy + 2, T - 8, 6);
+    // room names on the floor
+    g.font = '18px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(29,27,58,0.22)';
+    for (const [name, wide, tall] of KG_ROOMS) { const p = M.vert ? { x: (tall[1] + 0.5) * T, y: (tall[0] + 0.5) * T } : { x: (wide[0] + 0.5) * T, y: (wide[1] + 0.5) * T }; g.fillText(name, p.x, p.y); }
+  },
+  rival(c, x, S, t) { // the title card: Kiwi, in the circle opposite you
+    c.fillStyle = '#5f9e4a'; c.fillRect(x - S / 2, -S / 2, S, S);
+    drawKiwi(c, x + S * 0.12, S * 0.25, -1, t, 'idle', S / 48);
+  },
+  hud(c, t, M) {
+    const B = miniHudBoxes(c), y = B.top, h = B.h;
+    miniBox(c, B.L.x, y, B.L.w, h);
+    if (M.kids.length === 2) M.kids.forEach((k, i) => { miniLabel(c, `P${i + 1}`, B.L.x + 16, y + 19 + i * 20, 13, i ? '#ff8a1f' : '#2f8cff'); miniHearts(c, B.L.x + 26, y + 15 + i * 20, k.hearts, KG_HEARTS, 6); });
+    else miniHearts(c, B.L.x + 10, y + h / 2 + 2, M.kids[0].hearts, KG_HEARTS, Math.min(10, (B.L.w - 20) / (KG_HEARTS * 2.5)));
+    miniBox(c, B.M.x, y, B.M.w, h);
+    const K = M.kiwi, sprint = K.sprintT > 0 || K.warnT > 0;
+    miniLabel(c, sprint ? 'KIWI IS SPRINTING!' : `LEVEL ${M.level}`, B.M.x + B.M.w / 2, y + 20, 15, sprint ? '#e8432f' : '#5f9e4a', 'center', B.M.w - 12);
+    miniLabel(c, kgTime(M.T), B.M.x + B.M.w / 2, y + 41, 19, INK, 'center', B.M.w - 12);
+    miniBox(c, B.R.x, y, B.R.w, h);
+    const n = M.all.filter((q) => q.state !== 'free').length;
+    miniLabel(c, 'DETENTION', B.R.x + B.R.w / 2, y + 20, 13, '#d63c3c', 'center', B.R.w - 12);
+    miniLabel(c, `${n} of ${M.all.length} kids`, B.R.x + B.R.w / 2, y + 41, 17, INK, 'center', B.R.w - 12);
+  }
+};
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'd07a0451c665'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = '8454c531308c'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -13470,7 +13817,7 @@ function drawOutdoor(c, z, x0, x1, camX, top, t) {
 }
 
 /* ---------- The school's sign, with a statue of golden feet and coins on the roof behind it ---------- */
-const SCHOOL_NAME = 'GOLD FEET & NICKLES'; // (the copy you upload is built with its own name here)
+const SCHOOL_NAME = 'GOLD FEET IN NICKLES'; // (the copy you upload is built with its own name here)
 let schoolSpot = null; // where the sign goes on the menus, worked out from where the logo sits
 function schoolSignLayout(c, maxW) { // one line if it fits (a little smaller is fine), otherwise two lines
   c.font = '28px "Lilita One", sans-serif';
