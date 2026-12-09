@@ -145,14 +145,14 @@ h2.title {
 .seg button { font-family: var(--font-display); font-size: 18px; padding: 8px 16px; border: 0; background: #fff; color: var(--ink); cursor: pointer; }
 .seg button + button { border-left: 3px solid var(--ink); }
 .seg button.on { background: var(--sun); }
-.crewgrid { display: grid; gap: 10px; width: 100%; grid-template-columns: repeat(8, minmax(0, 1fr)); }
-@media (max-width: 820px) { .crewgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } }
+.crewgrid { display: grid; gap: 10px; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* ten kids: two rows of five */
+@media (max-width: 820px) { .crewgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .crewgrid > .hero:nth-child(9):nth-last-child(2) { grid-column: 2; } } /* (the last two in the middle) */
 .hero {
   background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
   padding: 6px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
   position: relative; min-width: 0; touch-action: manipulation; color: var(--ink);
 }
-.hero canvas { width: 100%; max-width: 120px; aspect-ratio: 6 / 7; height: auto; }
+.hero canvas { width: 100%; max-width: min(120px, 13.5vh); aspect-ratio: 6 / 7; height: auto; } /* (short screens: smaller pictures, so both rows fit) */
 .hero b { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
 .hero span { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; }
 .hero.sel1 { outline: 5px solid var(--p1); outline-offset: 0; }
@@ -404,7 +404,8 @@ h2.title {
   .path { gap: 10px; }
   .node { width: 124px; }
   .node .num { width: 44px; height: 44px; font-size: 28px; }
-  .crewgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .crewgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .crewgrid > .hero:nth-child(9):nth-last-child(2) { grid-column: auto; }
   .hero { padding: 4px 4px 6px; }
   .hero canvas { max-width: 66px; }
   .hero b { font-size: 16px; }
@@ -760,7 +761,7 @@ h2.title {
     </button>
     <div class="inner">
       <h1 class="logo">Naseer<small>and the</small>Crew</h1>
-      <p class="tag">Eight friends. One crew. Total school chaos.</p>
+      <p class="tag">Ten friends. One crew. Total school chaos.</p>
       <div class="title-gap"></div>
       <div class="row">
         <button class="btn big go" id="playBtn">Play</button>
@@ -963,15 +964,17 @@ h2.title {
           <li>Teachers can't be fought. Stand still in an open locker to hide, sneak behind them, or get Jaxxs to distract them.</li>
           <li>James and Naseer each have a pet kiwi bird: Kiwi, and Zippy the ninja kiwi. Playing as one of them, use your kiwi move. Kiwi Dash sends Kiwi racing ahead to peck baddies and grab coins. Ninja Slash has Zippy vanish in a puff of smoke and slash baddie after baddie with its sword. When the two kiwis are close together, the Kiwi button does a Kiwi Combo: Zippy rides on Kiwi's back and they take out every baddie on the way.</li>
           <li>Everything Ben's Frog Blaster turns into a frog becomes a frog friend. Frog friends hop along behind the crew, zap baddies with their long tongues and lick up coins. Up to six at a time.</li>
+          <li>Spencer and Naseer have a second move button. Spencer's Drone Attack drops fruit on baddies and things in the way, turning them into fruit salad. Walk over a bowl for coins. Naseer's Super Speed knocks things flying into each other for a chain reaction.</li>
+          <li>Kensey plays his keyboard: musical notes fly out at baddies and things in the way. Yohan writes a maths formula, and a giant chunk of cheese drops out of the sky to squash them.</li>
           <li>Bopping bots and teaming up fills the crew meter. When it's full, use Crew Charge!</li>
           <li>To play with a friend on another device, tap Play online. One of you hosts and gets a 4-letter code, and the other joins with it. Only someone with your code can join. If the connection drops, your friend's game gets back in by itself. If they closed the game, they tap Play online, then Rejoin. Pause the game to see how good the connection is.</li>
         </ul>
         <div class="keys">
           <span><b>Touch</b></span><span>Slide your thumb on the left side to run, the up arrow to jump, the star for your special move, and the button above jump to throw. James and Naseer have a kiwi button too.</span>
-          <span><b>Controller</b></span><span>Left stick or D-pad to run, A or Cross to jump, X or Square for your special move, B or Circle to throw. LB and RB (L1 and R1) pick a friend, then Y or Triangle calls them. RT or R2 for Crew Charge. Down on the D-pad for James's or Naseer's kiwi move.</span>
-          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw, <kbd>R</kbd> kiwi move (James and Naseer)</span>
+          <span><b>Controller</b></span><span>Left stick or D-pad to run, A or Cross to jump, X or Square for your special move, B or Circle to throw. LB and RB (L1 and R1) pick a friend, then Y or Triangle calls them. RT or R2 for Crew Charge. Down on the D-pad for James's or Naseer's kiwi move. LT or L2 for Spencer's or Naseer's second move.</span>
+          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw, <kbd>R</kbd> kiwi move (James and Naseer), <kbd>G</kbd> second move (Spencer and Naseer)</span>
           <span><b>Crew</b></span><span><kbd>1</kbd> to <kbd>6</kbd> call a friend, <kbd>E</kbd> Crew Charge, <kbd>P</kbd> pause</span>
-          <span><b>2 players</b></span><span>Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> and <kbd>Q</kbd> to throw. Player 2 uses the arrow keys and <kbd>Enter</kbd> to throw. Kiwi moves: <kbd>R</kbd> for player 1, <kbd>,</kbd> for player 2.</span>
+          <span><b>2 players</b></span><span>Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> and <kbd>Q</kbd> to throw. Player 2 uses the arrow keys and <kbd>Enter</kbd> to throw. Kiwi moves: <kbd>R</kbd> for player 1, <kbd>,</kbd> for player 2. Second moves: <kbd>G</kbd> for player 1, <kbd>'</kbd> for player 2.</span>
         </div>
         <div class="row stick"><button class="btn go" id="helpClose">Got it</button></div>
       </div>
@@ -982,7 +985,7 @@ h2.title {
 'use strict';
 /* ===================== Core constants & helpers ===================== */
 const VIEW_H = 540, GRAV = 2200, STEP = 1 / 60, GROUND = 460, MAXFALL = 1150;
-const HERO_IDS = ['naseer', 'frankie', 'spencer', 'jaxxs', 'james', 'ollie', 'ben', 'ryan'];
+const HERO_IDS = ['naseer', 'frankie', 'spencer', 'jaxxs', 'james', 'ollie', 'ben', 'ryan', 'kensey', 'yohan'];
 const INK = '#1d1b3a';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1065,6 +1068,10 @@ const SND = {
       this.noiseBuf = { ctx: this.ctx, b };
     }
     return this.noiseBuf.b;
+  },
+  chord(fs, dur = 0.7) { // a chord on Kensey's keyboard: all its notes at once
+    if (!this.ctx || !SAVE.sound) return;
+    fs.forEach((f, i) => { this.tone(f, dur, 'triangle', 0.055, 0, i * 0.008); this.tone(f * 2, dur * 0.45, 'square', 0.013, 0, i * 0.008); });
   },
   noise(d, vol = 0.2, freq = 1200, delay = 0, dest, at, high) {
     if (!this.ctx || !SAVE.sound) return;
@@ -1173,6 +1180,18 @@ const SND = {
       case 'heal': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.1, 0, i * 0.07)); break;
       case 'kiwi': this.tone(2300, 0.1, 'sine', 0.07, 700); this.tone(1700, 0.17, 'sine', 0.07, 1100, 0.13); break; // James's kiwi: kee-wee!
       case 'slurp': this.tone(320, 0.12, 'sine', 0.12, 520); this.noise(0.08, 0.08, 2200, 0.05); break; // a frog's tongue, out and back
+      case 'drone': this.tone(170, 0.32, 'sawtooth', 0.04, 50); this.tone(340, 0.32, 'square', 0.018, 80, 0.02); break; // Spencer's fruit drone buzzing off
+      case 'fruit': this.noise(0.07, 0.1, 1800); this.tone(560, 0.08, 'sine', 0.08, -240); break; // a piece of fruit lands
+      case 'salad': [523, 659, 784].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.07, 0, i * 0.05)); this.noise(0.1, 0.08, 2400); break; // ta-da: fruit salad!
+      case 'superspeed': this.noise(0.35, 0.16, 3000); this.tone(200, 0.35, 'sawtooth', 0.05, 900); break; // Naseer's Super Speed: WHOOSH
+      case 'knock': this.tone(240 + Math.min(n || 1, 14) * 70, 0.1, 'square', 0.08, 140); this.noise(0.06, 0.12, 1500); break; // Super Speed: another one knocked over (higher every time)
+      case 'note': { const f = [523, 587, 659, 784, 880, 1047][(n || 0) % 6]; this.tone(f, 0.2, 'triangle', 0.08); this.tone(f * 2, 0.09, 'sine', 0.025); break; } // a note from Kensey's keyboard hits
+      case 'chalk': for (let i = 0; i < 5; i++) this.noise(0.05, 0.06, 4200, i * 0.08, null, null, true); break; // Yohan writing his formula
+      case 'whistle': this.tone(1500, 0.6, 'sine', 0.05, -1100); break; // something falling from the sky
+      case 'cheese': this.tone(90, 0.4, 'sine', 0.24, -40); this.noise(0.22, 0.2, 380); break; // THUD: a giant chunk of cheese lands
+      case 'plonk': this.tone(311, 0.22, 'square', 0.06, -20); this.tone(330, 0.22, 'square', 0.05); break; // a wonky, off-key note
+      case 'quiz': this.tone(988, 0.12, 'triangle', 0.08); this.tone(784, 0.22, 'triangle', 0.07, 0, 0.11); break; // a pop quiz question
+      case 'coinrain': [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.08, 'square', 0.05, 0, i * 0.06)); break; // every coin flying over
       case 'peck': this.tone(1500, 0.04, 'square', 0.06, -700); this.noise(0.03, 0.12, 2600); break; // a quick kiwi peck
       case 'ninja': this.noise(0.1, 0.13, 5200); this.tone(2600, 0.16, 'triangle', 0.05, -500, 0.02); this.tone(3900, 0.1, 'sine', 0.03, 0, 0.05); break; // shing! Ninja Zippy's sword
       case 'smoke': this.noise(0.22, 0.12, 800); this.tone(150, 0.12, 'sine', 0.06, -50); break; // poof! a ninja smoke bomb
@@ -1473,6 +1492,20 @@ const HEROES = {
     object: 'Captain\'s Armband', objectDesc: 'Ryan shepherds the crew. For a few seconds, baddies that come close get bumped out of the way.',
     skin: 1, hair: 8, hairStyle: 'flow', top: '#f26b1f', top2: '#3a3d46', pants: '#3a3d46', shoes: '#1b1b2f', // GWS colours: orange and charcoal
     lines: ['Scared? Never!', 'Carn the crew!', 'Kick it to me!'], color: '#3d4250'
+  },
+  kensey: {
+    name: 'Kensey', role: 'The Musician', speed: 295, jump: 850, hp: 3, w: 32, h: 62, size: 1,
+    move: 'Note Blast', moveDesc: 'Plays a chord on his keyboard, and musical notes fly out at baddies and things in the way. One note bops a baddie. Three notes shake a thing in the way apart. Every press plays the next chord of a song.',
+    object: 'Dance Party', objectDesc: 'Plays a groovy song. Every baddie on screen stops to dance for a few seconds, and grown-ups stop to listen.',
+    skin: 1, hair: 0, hairStyle: 'fringe', top: '#e0428f', top2: '#ffffff', pants: '#22223b', shoes: '#ffffff',
+    lines: ['Hit it!', 'One, two, three, four!', 'Feel the beat!'], color: '#e0428f'
+  },
+  yohan: {
+    name: 'Yohan', role: 'The Mathematician', speed: 285, jump: 840, hp: 3, w: 32, h: 62, size: 1,
+    move: 'Cheese Formula', moveDesc: 'Writes a maths formula in the air, and a giant chunk of cheese drops out of the sky. It squashes the baddies and things in the way under it.',
+    object: 'Calculator Watch', objectDesc: 'Works out where every coin on the screen is, and they all fly over to the crew.',
+    skin: 3, hair: 0, hairStyle: 'parted', top: '#13a89e', top2: '#ffffff', pants: '#3a3d5c', shoes: '#f2c12e',
+    lines: ['Let me work that out...', 'The answer is cheese!', 'Easy as pi!'], color: '#13a89e'
   }
 };
 function heroSkin(id) { return SKINS[HEROES[id].skin]; }
@@ -1539,6 +1572,8 @@ function drawHero(c, id, x, y, o) {
     case 'high5': la = 0.15; lb = -0.15; aa = 2.55; ab = -0.3; break;
     case 'tagrun': la = Math.sin(p) * 0.8; lb = -la; aa = 1.45; ab = la * 0.9; bob = -Math.abs(Math.sin(p)) * 2.2; break; // laser tag: running with the tagger held out
     case 'tag': aa = 1.45; ab = -0.15; bob = Math.sin(t * 3) * 0.8; la = 0.05; lb = -0.05; break;
+    case 'play': la = 0.08; lb = -0.08; aa = 0.55 + Math.sin(t * 13) * 0.14; ab = 0.5; bob = -Math.abs(Math.sin(t * 9)) * 1.6; break; // Kensey playing his keyboard
+    case 'point': la = 0.05; lb = -0.05; aa = 1.9; ab = -0.25; bob = Math.sin(t * 3) * 0.5; break; // Yohan pointing up at his formula
     default: bob = Math.sin(t * 3) * 0.8; la = 0.05; lb = -0.05;
   }
   if (pose === 'idle' && id === 'james') bob = -Math.abs(Math.sin(t * 6)) * 5; // never stands still
@@ -1587,6 +1622,7 @@ function drawHero(c, id, x, y, o) {
     const fl = (pose === 'run' ? -7 : 0) + Math.sin(t * 4) * 2;
     c.beginPath(); c.moveTo(-6, shY - 3); c.quadraticCurveTo(-16 + fl * 0.5, hipY - 4, -15 + fl, hipY + legLen - 3); c.lineTo(5, hipY + legLen - 6); c.lineTo(7, shY - 3); c.closePath(); blob(c, '#4a2f8f', 2.5);
   }
+  if (id === 'kensey' && pose !== 'play') drawKeytar(c, -8, shY + 10, 1.1, 0.85, t, false); // his keyboard, slung on his back
   // back arm + back leg
   const sleeve = ryan ? skin : H.top, armLen = ryan && pose === 'mark' ? 17 : 14; // Ryan's guernsey has no sleeves
   const footyLeg = (sx, f, back) => { // footy shorts, a bare knee and a long sock
@@ -1666,8 +1702,15 @@ function drawHero(c, id, x, y, o) {
   } else if (id === 'ollie') {
     c.fillStyle = H.top2; c.fillRect(-tw / 2, shY - 4, tw, 4);
     c.font = 'bold 11px ' + 'sans-serif'; c.fillText('10', -6, shY + 14);
+  } else if (id === 'kensey') { // a music note on his T-shirt
+    c.fillStyle = H.top2; c.strokeStyle = H.top2; c.lineWidth = 1.9;
+    ell(c, 1.6, shY + 15.5, 3.3, 2.5, -0.4); c.fill();
+    c.beginPath(); c.moveTo(4.5, shY + 14.8); c.lineTo(4.5, shY + 4); c.quadraticCurveTo(8.5, shY + 6, 9, shY + 10.5); c.stroke();
+  } else if (id === 'yohan') { // a big pi on his jumper
+    c.fillStyle = H.top2; c.font = 'bold 15px Georgia, serif'; c.textAlign = 'center'; c.fillText('\u03c0', 3, shY + 17); c.textAlign = 'left';
   }
   c.restore();
+  if (id === 'kensey' && pose === 'play') drawKeytar(c, 5, hipY - 7, -0.2, 1, t, true); // playing it, out in front
   if (o.vest) drawTagVest(c, tw, shY, hipY, o.vest); // laser tag
 
   /* --- head --- */
@@ -1689,6 +1732,9 @@ function drawHero(c, id, x, y, o) {
   if (id === 'spencer') {
     c.lineWidth = 1.8; c.beginPath(); c.arc(hx + 3, hy + 1, 5.4, 0, 7); c.stroke(); c.beginPath(); c.arc(hx + 11.5, hy + 1, 5.4, 0, 7); c.stroke();
     brow(hx + 8.4, hy + 0.5, hx + 6.1, hy + 0.5); brow(hx - 2.4, hy, hx - 8, hy - 1);
+  } else if (id === 'yohan') { // square glasses
+    c.lineWidth = 1.9; rrect(c, hx - 2.6, hy - 3.8, 10, 9.6, 2.6); c.stroke(); rrect(c, hx + 7.4, hy - 3.8, 9.6, 9.6, 2.6); c.stroke();
+    brow(hx - 2.6, hy - 0.5, hx - 8, hy - 1.5);
   }
   // nose + cheek
   c.lineWidth = 1.8; c.beginPath(); c.moveTo(hx + 15, hy + 2); c.quadraticCurveTo(hx + 17.5, hy + 5, hx + 14.5, hy + 6); c.stroke();
@@ -1726,6 +1772,19 @@ function drawHero(c, id, x, y, o) {
   c.restore();
 }
 
+function drawKeytar(c, x, y, rot, s, t, playing) { // Kensey's keytar: a keyboard with a neck to hold it by
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  rrect(c, -31, -3, 17, 6, 3); blob(c, '#2a2b40', 2); // the neck
+  rrect(c, -35, -4.5, 6, 9, 2.5); blob(c, '#e0428f', 1.8); // ...and its grip
+  rrect(c, -16, -8, 35, 16, 5); blob(c, '#ff7ab8', 2.2); // the body
+  c.fillStyle = '#fff'; c.fillRect(-12, -3, 27, 9); // the keys
+  c.strokeStyle = INK; c.lineWidth = 0.8; c.beginPath(); for (let k = 1; k < 8; k++) { c.moveTo(-12 + k * 3.375, -3); c.lineTo(-12 + k * 3.375, 6); } c.stroke();
+  c.fillStyle = INK; for (const k of [1, 2, 4, 5, 6]) c.fillRect(-12 + k * 3.375 - 1, -3, 2, 5);
+  c.lineWidth = 1.2; c.strokeRect(-12, -3, 27, 9);
+  c.fillStyle = '#ffd23d'; c.beginPath(); c.arc(-12, -5.5, 1.3, 0, 7); c.arc(-8, -5.5, 1.3, 0, 7); c.fill(); // knobs
+  if (playing) { c.fillStyle = Math.sin(t * 16) > 0 ? '#39ff9e' : '#39d0ff'; c.beginPath(); c.arc(15, -5.3, 1.6, 0, 7); c.fill(); } // a light, flashing while he plays
+  c.restore();
+}
 function drawFootyBall(c, x, y, rot, s) { // an oval footy with white laces
   c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s || 1, s || 1);
   ell(c, 0, 0, 10.5, 6.6); blob(c, '#c8432b', 2.2);
@@ -1795,6 +1854,19 @@ function drawHair(c, id, hx, hy, r, hair, t) {
     c.strokeStyle = shade(hair, -0.18); c.lineWidth = 1.4;
     c.beginPath(); c.moveTo(hx - 6, hy - r + 2); c.quadraticCurveTo(hx + 1, hy - r - 1, hx + 7, hy - r + 3); c.stroke();
     c.beginPath(); c.moveTo(hx - r - 2, hy + 4); c.quadraticCurveTo(hx - r - 1, hy + 10, hx - r + 1, hy + 13); c.stroke();
+  } else if (id === 'kensey') { // straight black hair: textured on top, with a fringe swept across to the front
+    cap(150 * D, 345 * D, r + 2);
+    c.fillStyle = hair; c.strokeStyle = INK; c.lineWidth = 2;
+    for (let k = 0; k < 4; k++) { // soft points on top
+      const a = (212 + k * 25) * D, bx = hx + Math.cos(a) * (r + 1), by = hy + Math.sin(a) * (r + 1);
+      c.beginPath(); c.moveTo(bx - Math.sin(a) * 6, by + Math.cos(a) * 6); c.quadraticCurveTo(hx + Math.cos(a) * (r + 8), hy + Math.sin(a) * (r + 8), bx + Math.sin(a) * 6, by - Math.cos(a) * 6); c.closePath(); c.fill(); c.stroke();
+    }
+    c.beginPath(); c.moveTo(hx - 6, hy - r + 2); c.quadraticCurveTo(hx + 8, hy - r - 4, hx + 18, hy - 4.5); c.quadraticCurveTo(hx + 12, hy - 8.5, hx + 7, hy - 8.5); c.quadraticCurveTo(hx + 2, hy - 11.5, hx - 6, hy - r + 2); c.closePath(); blob(c, hair, 2); // the fringe
+    c.strokeStyle = shade(hair, 0.32); c.lineWidth = 1.3; c.beginPath(); c.moveTo(hx, hy - r + 1); c.quadraticCurveTo(hx + 8, hy - r - 1, hx + 14, hy - 7); c.stroke(); // a shine
+  } else if (id === 'yohan') { // neat black hair, parted at the side and combed over
+    cap(150 * D, 350 * D, r + 2.5);
+    c.beginPath(); c.moveTo(hx - 6, hy - r + 1); c.quadraticCurveTo(hx + 6, hy - r - 6, hx + 17, hy - 10); c.quadraticCurveTo(hx + 11, hy - 9, hx + 4, hy - 10.5); c.quadraticCurveTo(hx - 2, hy - 11, hx - 6, hy - r + 1); c.closePath(); blob(c, hair, 2);
+    c.strokeStyle = shade(hair, 0.38); c.lineWidth = 1.4; c.beginPath(); c.moveTo(hx - 5, hy - r + 1.5); c.lineTo(hx - 1, hy - r - 1.5); c.stroke(); // the parting
   } else if (id === 'james') { // smooth hair swept forward, no spikes
     cap(150 * D, 350 * D, r + 3);
     c.beginPath(); c.moveTo(hx - 2, hy - r - 2); c.quadraticCurveTo(hx + 10, hy - r - 5, hx + 17, hy - 11);
@@ -1829,6 +1901,12 @@ function drawHeadgear(c, id, hx, hy, r, hair, t) {
     c.beginPath(); c.moveTo(-r + 3, -3); c.lineTo(r - 2, -3); c.lineTo(r - 5, -9); c.lineTo(-r + 6, -9); c.closePath(); blob(c, H.top2, 2);
     starPath(c, -4, -21, 5, 2.2); blob(c, H.top2, 1.5);
     ell(c, 0, 0, r + 10, 4.5); blob(c, shade(H.top, -0.08), 2.5);
+  } else if (id === 'yohan') { // a pencil tucked behind his ear
+    c.translate(hx - 9, hy - 4); c.rotate(0.28);
+    rrect(c, -9, -1.8, 15, 3.6, 1); blob(c, '#ffd23d', 1.4);
+    c.beginPath(); c.moveTo(6, -1.8); c.lineTo(10.5, 0); c.lineTo(6, 1.8); c.closePath(); blob(c, '#f3c9a3', 1.2); // the sharpened end
+    c.fillStyle = INK; c.beginPath(); c.arc(9.8, 0, 0.8, 0, 7); c.fill();
+    rrect(c, -11.5, -1.8, 3, 3.6, 0.8); blob(c, '#ff8ab0', 1.2); // the rubber
   } else if (id === 'ollie') { // bike helmet
     c.beginPath(); c.arc(hx - 1, hy - 2, r + 4, 175 * D, 365 * D); c.quadraticCurveTo(hx + 4, hy - 6, hx - r - 4, hy - 3); c.closePath(); blob(c, '#ff8a1f');
     c.strokeStyle = INK; c.lineWidth = 2;
@@ -2066,6 +2144,7 @@ function drawEnemy(c, b, t) {
     // squash before a hop, stretch in the air, squish on landing
     const sq = b.state === 'crouch' ? [1.18, 0.78] : b.state === 'hop' ? [0.9, 1.12] : b.squash > 0 ? [1.12, 0.88] : null;
     if (sq) { c.translate(fx, fy); c.scale(sq[0], sq[1]); c.translate(-fx, -fy); }
+    if (b.state === 'dance') { c.translate(fx, fy - Math.abs(Math.sin(t * 8 + b.seed)) * 7); c.rotate(Math.sin(t * 8 + b.seed) * 0.22); c.translate(-fx, -fy); } // (Kensey's Dance Party)
     if (b.kind === 'bot' || !b.kind) drawBot(c, b, t);
     else {
       c.translate(fx, fy);
@@ -3013,6 +3092,7 @@ function updatePlayer(p, dt) {
   if (sticky && !p.stuckMsg) { p.stuckMsg = true; floatText(cxOf(p), p.y - 10, 'Sticky!', '#9bff8a'); } else if (!sticky) p.stuckMsg = false;
   const speed = p.H.speed * (p.power === 'speed' ? 1.4 : 1) * (sticky ? 0.45 : 1);
 
+  if (p.superT > 0) { superSpeedStep(p, dt); return; } // Naseer's Super Speed (zs_newmoves.js)
   if (p.dashT > 0) { // Naseer's dash
     p.dashT -= dt; p.vx = p.face * 900; p.vy = 0;
     movePhys(p, dt, solids, true);
@@ -3130,6 +3210,8 @@ function doMove(p) {
     case 'ben': // Frog Blaster: zaps the nearest thing in front and turns it into a frog
       fireFrogBlaster(p); p.actCd = 0.55;
       break;
+    case 'kensey': noteBlast(p); p.actCd = 0.6; break; // Note Blast: a chord on his keyboard, and notes fly out (zs_newmoves.js)
+    case 'yohan': cheeseFormula(p); p.actCd = 1.1; break; // Cheese Formula: a giant chunk of cheese drops out of the sky
   }
 }
 
@@ -3216,14 +3298,17 @@ function hurt(p, src) {
 
 function setPose(e, dt) {
   let pose;
+  if (e.playT > 0) e.playT -= dt; if (e.pointT > 0) e.pointT -= dt; if (e.tabletT > 0) e.tabletT -= dt;
   if (e.pull) pose = 'climb';
   else if (e.climbing) pose = 'climb';
-  else if (e.dashT > 0 || e.chargeT > 0) pose = 'dash';
+  else if (e.dashT > 0 || e.chargeT > 0 || e.superT > 0) pose = 'dash';
   else if (e.pound) pose = 'pound';
   else if (e.speccy) pose = 'mark'; // Ryan flying up for a speccy
   else if (e.punchT > 0) pose = 'punch';
   else if (e.kickT > 0) pose = 'kick';
-  else if (e.hacking) pose = 'hack';
+  else if (e.hacking || e.tabletT > 0) pose = 'hack'; // (Spencer sends his fruit drone off from his tablet too)
+  else if (e.playT > 0) pose = 'play'; // Kensey playing his keyboard
+  else if (e.pointT > 0) pose = 'point'; // Yohan pointing at his formula
   else if (e.errPose) pose = e.errPose; // James on an errand: lifting, mopping, waving, a high five, a catch
   else if (e.cheer > 0 || (G.winT > 0 && ((G.L.arena && G.L.arena.done) || (G.L.exit && G.L.exit.reached)))) pose = 'cheer';
   else if (!e.onGround) pose = e.vy < 0 ? 'jump' : 'fall';
@@ -3339,6 +3424,8 @@ function aiAttack(f, b) {
       if (b === G.boss) hitBoss(1, f); else { bop(b, f); floatText(cxOf(b), b.y - 26, pick(['BUMP!', 'MARK!']), '#ffcb2f'); }
       SND.sfx('mark'); break;
     case 'ben': fireFrogBlaster(f, b); break;
+    case 'kensey': noteBlast(f, b); break;
+    case 'yohan': cheeseFormula(f, b); break;
   }
 }
 
@@ -3392,7 +3479,10 @@ function updateBot(b, dt) {
   else if (b.state === 'wind') { b.vx = 0; b.windT -= dt; if (b.windT <= 0) { b.state = 'charge'; b.chargeT = 0.8; SND.sfx('dash'); } }
   else if (b.state === 'charge') { b.vx = b.dir * 340; b.chargeT -= dt; if (Math.random() < 0.5) puff(cxOf(b) - b.dir * 12, b.y + b.h - 2, 1, '#e8d6b0', 60); }
   else if (b.state === 'aim') { b.vx = 0; b.aimT -= dt; if (b.aimT <= 0) { throwFood(b); b.state = 'walk'; } }
-  else if (b.state === 'dance') b.vx = 0;
+  else if (b.state === 'dance') { // (Kensey's Dance Party ends after a while)
+    b.vx = 0; if (b.danceT > 0) { b.danceT -= dt; if (b.danceT <= 0) b.state = 'walk'; }
+    if (Math.random() < dt * 4) G.parts.push({ kind: 'notefx', look: (Math.random() * 4) | 0, x: cxOf(b) + rand(-16, 16), y: b.y - 8, vx: rand(-30, 30), vy: rand(-90, -50), life: 1.1, max: 1.1, col: pick(NOTE_COLS) });
+  }
   else if (b.chase || b.hunt) {
     const A = G.L.arena;
     const tx = b.hunt ? cxOf(nearestPlayer(cxOf(b))) : A && A.type === 'defend' ? A.obj.cx : hackX();
@@ -3543,6 +3633,7 @@ function update(dt) {
   updateJamesHelp(dt); // James, the Ultimate Help, every 12 seconds or so
   updateKiwi(dt); // and the kiwi birds, James's Kiwi and Naseer's ninja kiwi Zippy, following them about (zo_kiwi.js)
   updateFrogs(dt); // and the frog friends from Ben's Frog Blaster (zr_frogs.js)
+  updateNewMoves(dt); // the second buttons, Super Speed chain reactions and bowls of fruit salad (zs_newmoves.js)
   G.bots = G.bots.filter((b) => !b.dead);
   G.teachers.forEach((T) => updateTeacher(T, wdt, dt));
   if (G.boss) updateBoss(dt, wdt);
@@ -3671,6 +3762,12 @@ function updateProj(dt, wdt) {
       updateJaxBomb(q, dt);
     } else if (q.kind === 'frogray') {
       updateFrogRay(q, dt);
+    } else if (q.kind === 'fruitdrone') { updateFruitDrone(q, dt); // Spencer's Drone Attack (zs_newmoves.js)
+    } else if (q.kind === 'fruit') { updateFruit(q, dt);
+    } else if (q.kind === 'tumble') { updateTumble(q, dt); // something Naseer's Super Speed knocked flying
+    } else if (q.kind === 'note') { updateNote(q, dt); // Kensey's notes
+    } else if (q.kind === 'formula') { updateFormula(q, dt); // Yohan's formula...
+    } else if (q.kind === 'cheese') { updateCheese(q, dt); // ...and his cheese
     } else if (q.kind === 'spell') {
       q.t += dt;
       const T = q.target;
@@ -3728,17 +3825,23 @@ function hitBots(q, r, many) {
 }
 
 /* ===================== Team obstacles ===================== */
-function smashBarrier(B, by, sub, how) { // how: Ben's Frog Blaster ('frog'); otherwise a smash
+const SMASH_SAY = { frog: 'Ribbit! Ha ha!', fruit: 'Fruit salad, anyone?', notes: 'Music to my ears!', cheese: 'Cheese wins again!', speed: 'Too fast for you!' };
+const SMASH_TITLE = { frog: 'RIBBIT!', fruit: 'FRUIT SALAD!', notes: 'ROCK ON!', cheese: 'SQUASH!', speed: 'CRASH!' };
+// how: Ben's Frog Blaster ('frog'), Spencer's fruit ('fruit'), Kensey's notes ('notes'), Yohan's cheese ('cheese'), Naseer's Super Speed ('speed'); otherwise a smash
+function smashBarrier(B, by, sub, how) {
   if (!B || B.broken) return;
   if (B.frozenT > 0) iceGone(B, 'break'); // frozen by a Jax Bomb: the ice cracks too
   B.broken = true; meterAdd(10);
   if (how === 'frog') { B.frogged = true; frogFrom(B.x + B.w / 2, B.y + B.h, 2.4, 'junk', by); }
+  else if (how === 'fruit') { B.salad = true; saladBowl(B.x + B.w / 2, B.y + B.h, 1.8); fruitBits(B.x + B.w / 2, B.y + B.h / 2, 14); SND.sfx('salad'); }
   else {
+    if (how === 'notes') noteBurst(B.x + B.w / 2, B.y + B.h / 2, 10);
+    if (how === 'cheese') cheeseCrumbs(B.x + B.w / 2, B.y + B.h / 2, 10, B.w);
     G.shake = Math.max(G.shake, 0.5); SND.sfx('smash');
     for (let i = 0; i < 26; i++) G.parts.push({ x: B.x + rand(0, B.w), y: B.y + rand(0, B.h), vx: rand(-80, 420), vy: rand(-600, -100), life: rand(0.8, 1.4), max: 1.4, r: rand(6, 13), col: ['#c8955a', '#a8743f', '#e0b77a', '#8ecae6'][i % 4], kind: 'chunk', g: 1500, rot: rand(0, 6) });
   }
-  if (by) { say(by, how === 'frog' ? 'Ribbit! Ha ha!' : by.id === 'frankie' ? 'Not a scratch.' : 'Smashed it!', 1.8); by.cheer = 0.6; }
-  banner(how === 'frog' ? 'RIBBIT!' : 'SMASH!', sub || 'Frankie cleared the way');
+  if (by) { say(by, SMASH_SAY[how] || (by.id === 'frankie' ? 'Not a scratch.' : 'Smashed it!'), 1.8); by.cheer = 0.6; }
+  banner(SMASH_TITLE[how] || 'SMASH!', sub || 'Frankie cleared the way');
   [60, 130].forEach((dx) => G.bots.push(makeBot({ sx: B.x + B.w + dx, sy: GROUND, minX: B.x + B.w + 20, maxX: B.x + B.w + 260 })));
 }
 function nearestBarrier(x, range) { return G.L.barriers.find((B) => !B.broken && Math.abs(x - B.x) < range); }
@@ -3774,7 +3877,7 @@ function updateObstacles(dt) {
 }
 
 /* ===================== Calling the crew for help ===================== */
-const HELP_CD = { naseer: 15, frankie: 12, spencer: 10, jaxxs: 10, james: 8, ollie: 8, ben: 12, ryan: 12 };
+const HELP_CD = { naseer: 15, frankie: 12, spencer: 10, jaxxs: 10, james: 8, ollie: 8, ben: 12, ryan: 12, kensey: 13, yohan: 14 };
 function heroById(id) { return G.crew.find((h) => h.id === id); }
 function bringOver(h, ld) {
   if (h.ctrl >= 0) return;
@@ -3898,7 +4001,9 @@ const HELP = {
     if (!list.length) { toast('ollie', 'No baddies in sight for the Super Soccer Ball.'); return false; }
     bringOver(h, ld); h.kickT = 0.3; say(h, 'Super Soccer Ball!', 1.5); SND.sfx('kick');
     G.proj.push({ kind: 'super', x: cxOf(h), y: h.y + h.h - 14, vx: h.face * 300, vy: -300, life: 4, list, target: null, owner: h, r: 11, spin: 0 });
-  }
+  },
+  kensey(h, ld) { return danceParty(h, ld); }, // Dance Party: every baddie on screen stops to dance (zs_newmoves.js)
+  yohan(h, ld) { return calculatorWatch(h, ld); } // Calculator Watch: every coin on screen flies over to the crew
 };
 
 /* Ryan's shepherd: baddies that come close to a player get bumped out of the way */
@@ -4342,7 +4447,7 @@ const THROWS = {
   ducky: { name: 'Ducky Turd', desc: 'Quacks as it bounces, then bursts into a stink cloud.', cd: 0.75 }
 };
 const THROW_IDS = Object.keys(THROWS);
-const THROW_DEFAULT = { naseer: 'plane', frankie: 'snowball', spencer: 'disc', jaxxs: 'balloon', james: 'star', ollie: 'chicken', ben: 'slime', ryan: 'footy' };
+const THROW_DEFAULT = { naseer: 'plane', frankie: 'snowball', spencer: 'disc', jaxxs: 'balloon', james: 'star', ollie: 'chicken', ben: 'slime', ryan: 'footy', kensey: 'ducky', yohan: 'soccer' };
 function heroThrow(id) { let k = netGuest() && NET.throws ? NET.throws[id] : netHost() && NET.p2throw && id === STATE.picks[1] ? NET.p2throw : SAVE.throws && SAVE.throws[id]; if (k === 'boomerang') k = 'soccer'; return THROWS[k] ? k : THROW_DEFAULT[id]; }
 function throwSfx(kind) { return kind === 'chicken' ? 'squeak' : kind === 'ducky' ? 'quack' : kind === 'soccer' || kind === 'footy' ? 'kick' : 'throw'; }
 
@@ -5194,7 +5299,7 @@ function updateParty(dt) {
 // Each friend has their own dance
 function drawDancer(c, id, x, y, t, sc, bike) {
   const o = { t, pose: 'cheer', face: 1, scale: sc, phase: 0 };
-  let dx = 0, dy = 0, rot = 0, ball = false, magic = false, footy = null;
+  let dx = 0, dy = 0, rot = 0, ball = false, magic = false, footy = null, notes = false, sums = false;
   switch (id) {
     case 'naseer': o.pose = 'run'; o.phase = t * 14; o.face = Math.floor(t * 3) % 2 ? 1 : -1; dy = -Math.abs(Math.sin(t * 6)) * 6; break; // the shuffle
     case 'frankie': o.pose = Math.floor(t * 2.5) % 2 ? 'punch' : 'cheer'; o.face = Math.floor(t * 1.25) % 2 ? 1 : -1; break; // flexing
@@ -5214,6 +5319,8 @@ function drawDancer(c, id, x, y, t, sc, bike) {
       if (bike) { o.bike = true; o.pose = 'idle'; rot = -0.2 - Math.abs(Math.sin(t * 3)) * 0.15; } // wheelies
       else { o.pose = Math.floor(t * 3) % 2 ? 'kick' : 'idle'; ball = true; } // keepy-uppies
       break;
+    case 'kensey': o.pose = 'play'; dy = -Math.abs(Math.sin(t * 5)) * 8; rot = Math.sin(t * 5) * 0.08; notes = true; break; // a keytar solo
+    case 'yohan': o.pose = Math.floor(t * 2) % 2 ? 'point' : 'cheer'; o.face = Math.floor(t) % 2 ? 1 : -1; dy = -Math.abs(Math.sin(t * 4)) * 5; sums = true; break; // the answer is... a party
   }
   c.save(); c.translate(x + dx * sc, y + dy * sc);
   if (rot) { c.translate(0, -34 * sc); c.rotate(rot); c.translate(0, 34 * sc); }
@@ -5225,6 +5332,16 @@ function drawDancer(c, id, x, y, t, sc, bike) {
     starPath(c, 0, 0, 5 * sc, 2.2 * sc); c.fillStyle = ['#ffe066', '#c9a6ff', '#9fe8ff', '#ff8ad8'][k]; c.fill(); c.restore();
   }
   if (footy) drawFootyBall(c, x + footy.x * sc, y + footy.y * sc, t * 9, sc * 0.95);
+  if (notes) for (let k = 0; k < 3; k++) { // music notes floating up from Kensey's keytar
+    const u = (t * 0.8 + k / 3) % 1;
+    c.save(); c.globalAlpha = 1 - u; c.translate(x + (14 + Math.sin(u * 9 + k) * 10) * sc, y + (dy - 30 - u * 60) * sc); c.fillStyle = NOTE_COLS[k]; notePath(c, k, 0.7 * sc); c.restore();
+  }
+  if (sums) for (let k = 0; k < 3; k++) { // numbers and sums floating round Yohan
+    const u = (t * 0.6 + k / 3) % 1;
+    c.save(); c.globalAlpha = 1 - u; c.font = `${Math.round(16 * sc)}px "Lilita One", sans-serif`; c.textAlign = 'center';
+    c.lineWidth = 3; c.strokeStyle = INK; const s = ['\u03c0', '2+2', 'x\u00b2'][k], px = x + (Math.sin(u * 7 + k * 2) * 26) * sc, py = y + (dy - 80 - u * 40) * sc;
+    c.strokeText(s, px, py); c.fillStyle = '#fff'; c.fillText(s, px, py); c.restore();
+  }
   if (ball) {
     const by = y - (40 + Math.abs(Math.sin(t * 6)) * 46) * sc;
     c.save(); c.translate(x + 14 * sc, by); c.rotate(t * 8); c.beginPath(); c.arc(0, 0, 9 * sc, 0, 7); blob(c, '#fff', 2);
@@ -6305,7 +6422,9 @@ const HOME_LINES = {
   james: ['Who\'s going to help now?!', 'Call me if you need me!'],
   ollie: ['Red card?!', 'See ya, crew!'],
   ben: ['Abraca-OOPS!', 'My spell backfired!'],
-  ryan: ['Free kick, umpire!', 'Back next quarter!']
+  ryan: ['Free kick, umpire!', 'Back next quarter!'],
+  kensey: ['My keyboard!', 'That was the wrong note!'],
+  yohan: ['That doesn\'t add up!', 'I\'ll calculate my way back!']
 };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -6810,6 +6929,10 @@ function bullyHit(p, how) {
   else if (how === 'crew') floatText(cxOf(B), B.y - 10, 'The crew stands up to him!', '#9bff8a', true);
   else if (how === 'ice') floatText(cxOf(B), B.y - 10, 'Crusher is frozen solid!', '#bff6ff', true);
   else if (how === 'frog') floatText(cxOf(B), B.y - 10, 'Crusher is a frog!', '#9bff8a', true);
+  else if (how === 'fruit') floatText(cxOf(B), B.y - 10, 'Crusher is covered in fruit salad!', '#ffd23d', true);
+  else if (how === 'notes') floatText(cxOf(B), B.y - 10, 'Crusher can\'t stand the music!', '#ff8ad8', true);
+  else if (how === 'cheese') floatText(cxOf(B), B.y - 10, 'Squashed by cheese!', '#ffd23d', true);
+  else if (how === 'speed') floatText(cxOf(B), B.y - 10, 'Naseer zoomed right into him!', '#c6ff3d', true);
   say(B, how === 'frog' ? 'RIBBIT?!' : how === 'ice' ? 'B-b-brrr! Not c-cool!' : pick(['OW!', 'Hey, quit it!', 'No fair!']), 1.2);
   if (B.hp <= 0) bullyBeaten(p);
   return true;
@@ -7114,9 +7237,11 @@ const DUEL_MOVES = {
   james: { annoy: 'Yo-yo', kind: 'yoyo', look: 'yoyo', speed: 650, range: 360, dmg: 5, r: 15, reload: 1.0, spd: 255, hit: ['BOING!', 'YOINK!'], sup: 'Copycat', supLine: 'Stop copying me!', tip: 'Your yo-yo can annoy him twice.' },
   ollie: { annoy: 'Bike Bell', kind: 'wave', look: 'bell', speed: 480, range: 410, dmg: 6, r: 24, reload: 1.0, spd: 250, hit: ['DING!', 'RING RING!'], sup: 'Wheelie Dash', supLine: 'Coming through!', tip: 'Ring your bell when he is close.' },
   ryan: { annoy: 'Banana Kick', kind: 'banana', look: 'footy', speed: 600, range: 560, dmg: 7, r: 16, reload: 1.0, spd: 255, hit: ['GOAL!', 'BONK!'], sup: 'Speccy', supLine: 'Mark of the year!', tip: 'Banana kicks curve around to him. And nothing rattles you much.' },
-  ben: { annoy: 'Tickle Spell', kind: 'shot', look: 'tickle', speed: 620, range: 580, dmg: 7, r: 16, bounce: 1, reload: 1.0, spd: 245, hit: ['TEE-HEE!', 'TICKLE!'], sup: 'Frog Voice', supLine: 'Abraca-ribbit!', tip: 'Tickle spells bounce off things.' }
+  ben: { annoy: 'Tickle Spell', kind: 'shot', look: 'tickle', speed: 620, range: 580, dmg: 7, r: 16, bounce: 1, reload: 1.0, spd: 245, hit: ['TEE-HEE!', 'TICKLE!'], sup: 'Frog Voice', supLine: 'Abraca-ribbit!', tip: 'Tickle spells bounce off things.' },
+  kensey: { annoy: 'Off-Key Notes', kind: 'shot', look: 'note', speed: 600, range: 560, dmg: 6.5, r: 15, reload: 1.0, spd: 255, hit: ['PLONK!', 'OFF KEY!'], sup: 'Loud Chord', supLine: 'Turn it up!', tip: 'Wonky notes are SO annoying.' },
+  yohan: { annoy: 'Pop Quiz', kind: 'shot', look: 'sum', speed: 620, range: 560, dmg: 6.5, r: 16, reload: 1.0, spd: 250, hit: ['WHAT?!', 'HOMEWORK?!'], sup: 'Cheese Drop', supLine: 'The answer is cheese!', tip: 'Nobody likes a pop quiz. Especially Crusher.' }
 };
-const DUEL_SFX = { naseer: 'throw', frankie: 'burp', spencer: 'beep', jaxxs: 'squeak', james: 'boing', ollie: 'ding', ben: 'spell', ryan: 'kick' };
+const DUEL_SFX = { naseer: 'throw', frankie: 'burp', spencer: 'beep', jaxxs: 'squeak', james: 'boing', ollie: 'ding', ben: 'spell', ryan: 'kick', kensey: 'plonk', yohan: 'quiz' };
 const CRUSHER_SOCK = { flight: 0.8, range: 480, dmg: 8, splash: 58 };
 const DUEL_LINES = {
   crAnnoyed: ['Quit it!', 'Stop that!', 'So annoying!', 'Grrr!', 'Hey!'],
@@ -7452,6 +7577,8 @@ function duelSuper(f, o) {
     case 'ollie': f.dash = { t: 0.75, a, hit: false }; SND.sfx('dash'); break;
     case 'ben': duelShot(f, a, { look: 'frogbolt', speed: 480, range: 640, dmg: 15, r: 24 }, { frog: true, sup: true }); SND.sfx('spell'); break;
     case 'ryan': f.leap = { t: 0, T: 0.7, x0: f.x, y0: f.y, tx, ty, a: Math.atan2(ty - f.y, tx - f.x), hit: false }; SND.sfx('speccy'); break;
+    case 'kensey': duelShot(f, a, { look: 'chord', speed: 500, range: 640, dmg: 15, r: 26 }, { sup: true, txt: 'TA-DAAA!' }); SND.chord(CHORDS[0], 1); break; // a huge, loud chord
+    case 'yohan': D.shots.push({ k: 'lob', look: 'cheese', own: f, x0: f.x, y0: f.y, x: f.x, y: f.y, z: 40, tx, ty, t: 0, T: 0.7, spin: 0, splash: 70, dmg: 16, txt: ['SQUASH!', 'CHEESED!'], col: '#ffd23d', sup: true }); SND.sfx('whistle'); break;
   }
 }
 function duelLeap(f, o, dt) { // Ryan's Speccy: he leaps up and takes a mark right off Crusher's head
@@ -7574,8 +7701,8 @@ function duelShots(dt, A) {
       if (p >= 1) {
         if (q.trap) { q.k = 'trap'; q.life = 7; q.z = 0; SND.sfx('pop'); continue; }
         const d = floorDist(foe, q.x, q.y);
-        if (d < q.splash + foe.r * 0.5) duelHurt(foe, d < q.splash * 0.5 ? q.dmg : Math.round(q.dmg * 0.7), q.own, pick(['STINKY!', 'PEE-YEW!']));
-        puff(q.x, q.y - 10, 10, '#b6e36a', 160); SND.sfx('splat'); q.dead = true;
+        if (d < q.splash + foe.r * 0.5) duelHurt(foe, d < q.splash * 0.5 ? q.dmg : Math.round(q.dmg * 0.7), q.own, pick(q.txt || ['STINKY!', 'PEE-YEW!']), { sup: !!q.sup });
+        puff(q.x, q.y - 10, 10, q.col || '#b6e36a', 160); SND.sfx(q.look === 'cheese' ? 'cheese' : 'splat'); q.dead = true;
       }
       continue;
     }
@@ -7635,7 +7762,7 @@ function duelShots(dt, A) {
     }
     if (q.cool <= 0 && (!q.yoyo || q.hits < 2) && floorDist(foe, q.x, q.y) < foe.r + q.r + (q.own.cr ? 0 : 6)) {
       const M = q.own.cr ? null : DUEL_MOVES[q.own.id];
-      duelHurt(foe, q.dmg, q.own, q.look === 'nyah' ? 'NYAH!' : q.frog ? 'RIBBIT!' : pick(M ? M.hit : ['HEY!']), { sup: !!q.sup });
+      duelHurt(foe, q.dmg, q.own, q.look === 'nyah' ? 'NYAH!' : q.frog ? 'RIBBIT!' : q.txt || pick(M ? M.hit : ['HEY!']), { sup: !!q.sup });
       sparks(q.x, q.y - q.z * duelK(q.y), 6, q.own.cr ? '#ff8ad8' : '#ffd23d');
       if (q.frog) { foe.croak = 4; SND.sfx('ribbit'); G.parts.push({ x: foe.x, y: foe.y - 110, vx: 60, vy: -160, g: 600, life: 1, max: 1, r: 8, col: '#7fd36b', kind: 'frog' }); }
       if (q.yoyo) { q.hits++; q.cool = 0.3; q.yoyo = 'back'; } // the yo-yo can annoy him again on its way back
@@ -7911,6 +8038,19 @@ function drawDuelShot(c, q, t) {
       c.rotate(-q.spin); c.strokeStyle = '#8bd04a'; c.lineWidth = 2; for (const sx of [-12, 0, 12]) { c.beginPath(); c.moveTo(sx, -22); c.quadraticCurveTo(sx + 5, -28, sx, -34); c.stroke(); }
       break;
     case 'cushion': c.restore(); drawCushion(c, x, y + 8, k, t); return;
+    case 'note': c.rotate(Math.sin(q.t * 12) * 0.35); c.fillStyle = '#ff5fa2'; notePath(c, Math.floor(q.t * 4) % 4, 1.35); break; // Kensey's wonky notes
+    case 'chord': // ...and his big chord: a bunch of notes together, glowing
+      c.rotate(Math.sin(q.t * 8) * 0.2); c.shadowColor = '#ff8ad8'; c.shadowBlur = 16;
+      c.fillStyle = '#ff5fa2'; c.save(); c.translate(-12, 4); notePath(c, 1, 1.3); c.restore();
+      c.fillStyle = '#39d0ff'; c.save(); c.translate(12, -6); notePath(c, 0, 1.2); c.restore();
+      c.fillStyle = '#ffd23d'; c.save(); c.translate(0, -16); notePath(c, 3, 1); c.restore();
+      break;
+    case 'sum': // Yohan's pop quiz: a flash card with a hard sum on it
+      c.rotate(Math.sin(q.t * 9) * 0.25); rrect(c, -22, -13, 44, 26, 4); blob(c, '#fff', 2.2);
+      c.strokeStyle = '#ff9db0'; c.lineWidth = 1; c.beginPath(); c.moveTo(-22, -5); c.lineTo(22, -5); c.stroke();
+      c.font = '700 11px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#1f3aa8'; c.fillText(['7\u00d78=?', '\u221a144?', '12\u00f73?', '9\u00b2=?'][Math.abs(Math.round(q.a * 10)) % 4], 0, 7);
+      break;
+    case 'cheese': c.rotate(q.spin * 0.3); c.translate(0, 14); drawCheeseWedge(c, 46, 32); break; // the Cheese Drop
   }
   if (q.k === 'horn') {
     rrect(c, -16, -8, 32, 16, 6); blob(c, '#c9cfe8', 2.2);
@@ -8048,7 +8188,7 @@ function duelCount(c, W, H) {
 const MINI_KINDS = ['invaders', 'pong', 'maze', 'fighter'];
 const MINI_GAMES = {}; // each boss game adds itself: size, start, update, draw, hud, buttons, help
 const MINI_INFO = {
-  invaders: { title: 'BULLY INVADERS!', goal: 'Throw poo at the bullies before they reach you. Hide behind the walls!', col: '#6a4cff', music: 'chase' },
+  invaders: { title: 'BULLY INVADERS!', goal: 'Throw poo at the bullies before they reach you. Hide behind the walls, but your poo can\'t get through them either!', col: '#6a4cff', music: 'chase' },
   pong: { title: 'BULLY PONG!', goal: 'Bat the poo past the bully with your lunch tray. First to 5 wins!', col: '#22c993', music: 'food' },
   maze: { title: 'BULLY MAZE!', goal: 'Grab the coins and dodge the bullies. A golden toilet roll lets you chase them!', col: '#ff8a1f', music: 'disco' },
   fighter: { title: 'SCHOOLYARD SHOWDOWN!', goal: 'Bonk the big bully until he gives up!', col: '#ff4d4d', music: 'boss' }
@@ -8336,18 +8476,31 @@ function drawToiletRoll(c, x, y, s, t) { // the golden toilet roll power-up
 
 /* ---------- Boss game 1: Bully Invaders (like Space Invaders) ---------- */
 // Rows of bullies march side to side and creep down. Throw poo up at them before they reach you.
-// They throw poo back, and every splat knocks a brick out of your walls.
+// They throw poo back, and every splat knocks a brick out of your walls. Your poo can't get through the walls either:
+// it splats on them and knocks a brick out too (like in Space Invaders), so step out from behind a wall to throw.
 const INV_SKY = { school: ['#1b2a5a', '#46609e'], park: ['#2c5d8f', '#8fd3ff'], zombie: ['#101a28', '#2f4a3a'], treat: ['#140f33', '#43307a'] };
 const INV_GROUND = { school: '#5d6f9e', park: '#5aa84a', zombie: '#3a4a40', treat: '#4e4062' };
 const INV_ROWS = ['#b3261e', '#6a3fc0', '#2f6b4f', '#4b5160'];
 const INV_CELL = 14;
+function invKnock(Wl, r, c2, dr) { // a splat knocks a brick out of a wall, and often the next one along (dr: -1 going up, 1 going down)
+  Wl.cells[r][c2] = false;
+  const nb = [[r + dr, c2], [r, c2 - 1], [r, c2 + 1]].filter(([rr, cc]) => rr >= 0 && rr < 3 && cc >= 0 && cc < Wl.cells[0].length && Wl.cells[rr][cc]);
+  if (nb.length && Math.random() < 0.6) { const [rr, cc] = pick(nb); Wl.cells[rr][cc] = false; }
+}
+function invWallAt(M, x, y) { // the wall brick at a point, if there is one
+  for (const Wl of M.walls) {
+    const c2 = Math.floor((x - Wl.x) / INV_CELL), r = Math.floor((y - Wl.y) / INV_CELL);
+    if (r >= 0 && r < 3 && c2 >= 0 && c2 < Wl.cells[0].length && Wl.cells[r][c2]) return { Wl, r, c2 };
+  }
+  return null;
+}
 MINI_GAMES.invaders = {
   buttons: [{ k: 'throw', label: 'THROW', sub: 'Poo' }],
   help: {
-    touch: 'Move with your left thumb. Hold THROW to throw poo at the bullies. Hide behind the walls!',
-    keys: 'Move with ← → or A D. Hold Space to throw poo at the bullies. Hide behind the walls!',
+    touch: 'Move with your left thumb. Hold THROW to throw poo at the bullies. Hide behind the walls, and step out to throw. Poo can\'t get through them!',
+    keys: 'Move with ← → or A D. Hold Space to throw poo at the bullies. Hide behind the walls, and step out to throw. Poo can\'t get through them!',
     keys2: ['A D move, Space throws.', '← → move, Enter throws.'],
-    pad: (N) => `Move with the stick. Hold ${N.jump} to throw poo at the bullies. Hide behind the walls!`
+    pad: (N) => `Move with the stick. Hold ${N.jump} to throw poo at the bullies. Hide behind the walls, and step out to throw. Poo can't get through them!`
   },
   size(aw, ah) { const h = aw / ah > 1.6 ? 500 : 640; return { w: clamp(Math.round((h * aw) / ah), 520, 900), h }; }, // shorter on wide screens, so it fills them
   start(M) {
@@ -8419,7 +8572,9 @@ MINI_GAMES.invaders = {
     for (const q of M.poos) {
       q.y += q.vy * dt; q.spin += dt * 9;
       if (q.kid) {
-        for (const B of alive) {
+        const hit = invWallAt(M, q.x, q.y - 6); // your poo can't get through your walls: it splats on them and knocks a brick out
+        if (hit) { invKnock(hit.Wl, hit.r, hit.c2, -1); q.dead = true; puff(q.x, q.y, 8, '#c65a3a', 120); SND.sfx('thud'); }
+        if (!q.dead) for (const B of alive) {
           const p = this.bullyPos(M, B);
           if (B.alive && Math.abs(q.x - p.x) < 24 && q.y < p.y && q.y > p.y - 50) {
             B.alive = false; q.dead = true; M.coins += 1;
@@ -8434,15 +8589,8 @@ MINI_GAMES.invaders = {
         if (!q.dead) for (const o of M.poos) if (!o.kid && !o.dead && Math.abs(o.x - q.x) < 16 && Math.abs(o.y - q.y) < 18) { o.dead = q.dead = true; puff(q.x, q.y, 6, '#8b5a2b', 100); SND.sfx('pop'); break; }
         if (q.y < -30) q.dead = true;
       } else {
-        for (const Wl of M.walls) { // bully poo knocks bricks out of your walls
-          const c2 = Math.floor((q.x - Wl.x) / INV_CELL), r = Math.floor((q.y + 6 - Wl.y) / INV_CELL);
-          if (r >= 0 && r < 3 && c2 >= 0 && c2 < Wl.cells[0].length && Wl.cells[r][c2]) {
-            Wl.cells[r][c2] = false; q.dead = true;
-            const nb = [[r + 1, c2], [r, c2 - 1], [r, c2 + 1]].filter(([rr, cc]) => rr < 3 && cc >= 0 && cc < Wl.cells[0].length && Wl.cells[rr][cc]);
-            if (nb.length && Math.random() < 0.6) { const [rr, cc] = pick(nb); Wl.cells[rr][cc] = false; }
-            puff(q.x, q.y, 8, '#c65a3a', 120); SND.sfx('thud'); break;
-          }
-        }
+        const hit = invWallAt(M, q.x, q.y + 6); // bully poo knocks bricks out of your walls
+        if (hit) { invKnock(hit.Wl, hit.r, hit.c2, 1); q.dead = true; puff(q.x, q.y, 8, '#c65a3a', 120); SND.sfx('thud'); }
         if (!q.dead) for (const k of M.kids) {
           if (Math.abs(q.x - k.x) < 22 && q.y > k.y - 72 && q.y < k.y) {
             q.dead = true; puff(q.x, q.y, 10, '#5e4024', 160);
@@ -9722,7 +9870,9 @@ const EVIL_SPECIAL = {
   james: { name: 'Ultimate Help', desc: 'Helps a worn-out friend back up, or every boy gets 25 HP back', kind: 'help', heal: 25, revive: 45 },
   ollie: { name: 'Super Soccer Ball', desc: 'Bounces off every hacker', kind: 'bounce', dmg: 18, splash: 8 },
   ben: { name: 'Frog Blaster', desc: 'Zap! The hacker turns into a frog and misses a turn', kind: 'frog', dmg: 8 },
-  ryan: { name: 'Speccy', desc: 'A flying leap. Huge, but might miss', kind: 'big', dmg: 36, acc: 0.8 }
+  ryan: { name: 'Speccy', desc: 'A flying leap. Huge, but might miss', kind: 'big', dmg: 36, acc: 0.8 },
+  kensey: { name: 'Big Chord', desc: 'A huge chord that hits every hacker', kind: 'bounce', dmg: 17, splash: 9, look: 'notes', pose: 'play' },
+  yohan: { name: 'Cheese Formula', desc: 'A giant cheese drops on the hacker. Huge, but might miss', kind: 'cheese', dmg: 35, acc: 0.82 }
 };
 const evilName = (F) => EVIL_HACKERS[F.i].name;
 const evilA = (s) => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s;
@@ -9924,7 +10074,11 @@ function evilBoyAct(s) {
     } else if (S.kind === 'heal') evilNow({ k: 'heal', T: 1.2, at: 0.45, msg, all: true, pose: 'hack', fx: [{ t: 'healAll', n: S.heal }] });
     else if (S.kind === 'vanish') evilNow(mk({ k: 'shot', from: 'boy', look: 'sticker', T: 0.7, msg, pose: 'punch', fx: [{ t: 'dmgFoe', n: dmg(S.dmg) }, { t: 'vanish' }] }));
     else if (S.kind === 'recoil') evilNow(mk({ k: 'lunge', T: 1.0, at: 0.5, msg, pose: 'dash', fx: [{ t: 'dmgFoe', n: dmg(S.dmg), big: true }, { t: 'self', n: S.self }] }));
-    else if (S.kind === 'bounce') evilNow(mk({ k: 'shot', from: 'boy', item: 'soccer', T: 0.75, msg, pose: 'kick', fx: [{ t: 'dmgFoe', n: dmg(S.dmg) }, { t: 'dmgBench', n: S.splash }] }));
+    else if (S.kind === 'bounce') evilNow(mk({ k: 'shot', from: 'boy', item: 'soccer', look: S.look, T: 0.75, msg, pose: S.pose || 'kick', fx: [{ t: 'dmgFoe', n: dmg(S.dmg) }, { t: 'dmgBench', n: S.splash }] }));
+    else if (S.kind === 'cheese') { // Yohan's formula, and a giant cheese drops on the hacker
+      const ok = hit(S.acc);
+      evilNow(mk({ k: 'shot', from: 'boy', look: 'cheese', txt: pick(FORMULAS), T: 0.9, msg, pose: 'point', fx: ok ? [{ t: 'dmgFoe', n: dmg(S.dmg), big: true }] : [{ t: 'miss', at: 'foe' }] }));
+    }
     else if (S.kind === 'frog') evilNow(mk({ k: 'shot', from: 'boy', look: 'frogray', T: 0.6, msg, pose: 'punch', fx: [{ t: 'dmgFoe', n: dmg(S.dmg) }, { t: 'frog' }] }));
     else if (S.kind === 'bomb') { // a Jax Bomb: an ice bomb, lobbed over, then FREEZE
       const ok = hit(S.acc);
@@ -10013,7 +10167,9 @@ function evilStepStart(s) {
   if (s.sfx) SND.sfx(s.sfx);
   const B = E.boys[E.cur], F = E.foes[E.fi];
   if (s.pose && B) { B.pose = s.pose; B.poseT = s.T; }
-  if (s.k === 'shot' && s.from === 'boy') SND.sfx(s.look === 'spell' ? 'spell' : s.look === 'sticker' ? 'prank' : s.look === 'bomb' ? 'bombfire' : s.look === 'frogray' ? 'frogzap' : throwSfx(s.item));
+  if (s.k === 'shot' && s.from === 'boy' && s.look === 'notes') SND.chord(CHORDS[0]); // Kensey's Big Chord
+  else if (s.k === 'shot' && s.from === 'boy' && s.look === 'cheese') { SND.sfx('chalk'); SND.sfx('whistle'); } // Yohan's Cheese Formula
+  else if (s.k === 'shot' && s.from === 'boy') SND.sfx(s.look === 'spell' ? 'spell' : s.look === 'sticker' ? 'prank' : s.look === 'bomb' ? 'bombfire' : s.look === 'frogray' ? 'frogzap' : throwSfx(s.item));
   else if (s.k === 'shot') { SND.sfx(s.look === 'mega' ? 'laser' : 'virus'); F.typeT = 0.5; }
   else if (s.k === 'lunge') SND.sfx(s.leap ? 'speccy' : 'dash');
   else if (s.k === 'charge') SND.sfx('laserCharge');
@@ -10397,6 +10553,16 @@ function drawEvilShot(c, t, S, st, p) {
     c.globalAlpha = 1; return;
   }
   if (fromBoy && st.look === 'bomb') { drawJaxBomb(c, { x, y, spin: p * 9 }, t); return; } // a Jax Bomb, fuse fizzing
+  if (fromBoy && st.look === 'notes') { // Kensey's Big Chord: a flurry of notes
+    for (let k = 0; k < 4; k++) { const q = clamp(p - k * 0.06, 0, 1); c.save(); c.translate(lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(q * Math.PI) * arc + Math.sin(q * 20 + k) * 8); c.fillStyle = NOTE_COLS[k]; notePath(c, k, 1.3); c.restore(); }
+    return;
+  }
+  if (fromBoy && st.look === 'cheese') { // Yohan's formula appears over the hacker... then a giant cheese drops on it
+    const fx = S.foe[0] - 150, fy = S.foe[1] - 100; // (beside the hacker's head: there's no room above it)
+    if (p < 0.7) drawFormula(c, { x: fx, y: fy, t: p * 1.2, life: p < 0.55 ? 1 : (0.7 - p) / 0.6, txt: st.txt || FORMULAS[0] }); // (it fades as the cheese comes down)
+    if (p >= 0.45) { const k = (p - 0.45) / 0.55; c.save(); c.translate(b[0] + 6, lerp(-80, b[1] + 46, k * k)); drawCheeseWedge(c, 110, 72); c.restore(); } // (the cheese lands on the hacker)
+    return;
+  }
   if (fromBoy && st.look === 'frogray') { const ang = Math.atan2(b[1] - a[1] - Math.cos(p * Math.PI) * Math.PI * arc, b[0] - a[0]); drawFrogRay(c, { x, y, vx: Math.cos(ang), vy: Math.sin(ang) }, t); return; } // Ben's Frog Blaster
   if (fromBoy && st.look === 'sticker') { c.save(); c.translate(x, y); c.rotate(p * 8); rrect(c, -22, -12, 44, 24, 4); blob(c, '#fff36b', 2); c.fillStyle = INK; c.font = '11px "Lilita One", sans-serif'; c.textAlign = 'center'; c.fillText('KICK ME', 0, 4); c.restore(); return; }
   if (fromBoy) { if (st.fast) { c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 50, y); c.lineTo(x - 10, y); c.stroke(); } drawThrowable(c, st.item, x, y, t * 10, 1.6); return; }
@@ -10934,18 +11100,32 @@ function jaxBoom(q) {
   for (const s of L.shutters || []) if (near(s.x + s.w / 2, s.top, GROUND, s.w / 2)) freezeIt('shutter', s);
   for (const O of L.blocks || []) if (O.state === 'block' && near(O.x + O.w / 2, O.y, O.y + O.h, O.w / 2)) freezeIt('block', O);
 }
-function blastGate(g, by) { // the Frog Blaster turns the gate into a frog
+// how a special move gets rid of a gate, a shutter or a heavy thing: the words for it, and the bits that fly off
+const BLAST_WORDS = { notes: ['ROCK ON!', 'shook open', 'shook apart'], cheese: ['SQUASH!', 'squashed', 'squashed'], speed: ['CRASH!', 'burst through', 'knocked over'] };
+function blastBits(x0, y0, w, h, how, cols) {
+  if (how === 'notes') noteBurst(x0 + w / 2, y0 + h / 2, 8);
+  if (how === 'cheese') cheeseCrumbs(x0 + w / 2, y0 + h / 2, 10, w);
+  for (let i = 0; i < 18; i++) G.parts.push({ x: x0 + rand(0, w), y: y0 + rand(0, h), vx: rand(-320, 320), vy: rand(-600, -140), g: 1300, life: rand(0.7, 1.2), max: 1.2, r: rand(4, 9), col: pick(cols), kind: 'spark' });
+  G.shake = Math.max(G.shake, 0.35); SND.sfx('smash');
+}
+function blastGate(g, by, how) { // the Frog Blaster turns the gate into a frog (or fruit salad), notes shake it open, cheese squashes it, Super Speed bursts through it
   if (g.open >= 1 && g.button.hit) return;
   const n = THEMES[G.L.theme].n, nm = heroName(by), cx = g.x + g.w / 2;
   if (g.frozenT > 0) g.frozenT = 0;
-  g.button.hit = true; g.opening = true; g.open = 1; g.gone = 'frog'; meterAdd(10);
+  const hy = g.h * (1 - g.open);
+  g.button.hit = true; g.opening = true; g.open = 1; g.gone = how || 'frog'; meterAdd(10);
+  if (how === 'fruit') { saladBowl(cx, g.y + g.h, 1.5); fruitBits(cx, g.y + g.h - 40, 12); SND.sfx('salad'); banner('FRUIT SALAD!', `${nm} turned ${lowFirst(n.gate)} into fruit salad`); return; }
+  if (BLAST_WORDS[how]) { const W = BLAST_WORDS[how]; blastBits(g.x, g.y, g.w, Math.max(30, hy), how, ['#9aa0c0', '#6b7088', '#c9cde6']); banner(W[0], `${nm} ${W[1]} ${lowFirst(n.gate)}`); return; }
   frogFrom(cx, g.y + g.h, 2, 'gate', by); banner('RIBBIT!', `${nm} turned ${lowFirst(n.gate)} into a frog`);
   if (by && by.ctrl >= 0) say(by, 'Hop along, gate!', 1.6);
 }
-function blastShutter(s, by) { // the Frog Blaster turns a shutter into a frog
+function blastShutter(s, by, how) { // the Frog Blaster turns a shutter into a frog (and the other moves get rid of it their own way)
   const L = G.L, i = (L.shutters || []).indexOf(s); if (i < 0) return;
+  const R = shutterRect(s);
   L.shutters.splice(i, 1); meterAdd(8);
   const nm = heroName(by), what = BLOCKER_WORD[L.blockerKind] || 'a shutter', cx = s.x + s.w / 2;
+  if (how === 'fruit') { saladBowl(cx, GROUND, 1.2); fruitBits(cx, R.y + R.h / 2, 10); SND.sfx('salad'); banner('FRUIT SALAD!', `${nm} turned ${what} into fruit salad`); return; }
+  if (BLAST_WORDS[how]) { const W = BLAST_WORDS[how]; blastBits(R.x, R.y, R.w, R.h, how, ['#8ecae6', '#9aa0c0', '#5b63a0']); banner(W[0], `${nm} ${W[1]} ${what}`); return; }
   frogFrom(cx, GROUND, 1.5, 'shutter', by); banner('RIBBIT!', `${nm} turned ${what} into a frog`);
 }
 
@@ -11330,7 +11510,7 @@ function drawLauncher(c, hand, aa, t, flash) {
   c.restore();
 }
 // the picture on a special-move button: Jaxxs's ice bomb, Ben's Frog Blaster, or James's Help heart
-const MOVE_ICONS = ['jaxxs', 'ben', 'help', 'kiwi', 'zippy']; // (and the kiwi moves: Kiwi's dash and Zippy's egg)
+const MOVE_ICONS = ['jaxxs', 'ben', 'help', 'kiwi', 'zippy', 'kensey', 'yohan', 'droneattack', 'superspeed']; // (and the kiwi moves, and the new moves in zs_newmoves.js)
 function drawMoveIcon(cv, kind) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
   c.save();
@@ -11344,6 +11524,7 @@ function drawMoveIcon(cv, kind) {
     const s = W / 28; c.translate(W / 2, H / 2 + s); c.scale(s, s); heartPath(c, 0, 0, 10); blob(c, '#4f8dff', 2.2);
     c.fillStyle = '#fff'; c.fillRect(-1.5, -5.5, 3, 8.5); c.fillRect(-4.25, -2.75, 8.5, 3);
   } else if (kind === 'kiwi' || kind === 'zippy') drawPetIcon(c, kind, W, H);
+  else if (kind === 'kensey' || kind === 'yohan' || kind === 'droneattack' || kind === 'superspeed') drawSuperIcon(c, kind, W, H);
   else { c.restore(); return false; }
   c.restore(); return true;
 }
@@ -11424,6 +11605,8 @@ function blastBlock(O, by, how) {
   O.state = 'gone'; O.frozenT = 0; meterAdd(10);
   const nm = blockName(O), who = heroName(by), cx = O.x + O.w / 2;
   if (how === 'frog') { frogFrom(cx, O.y + O.h, O.kind === 'heavy' ? 2.4 : 1.9, O.kind === 'heavy' ? 'junk' : 'gate', by); banner('RIBBIT!', `${who} turned ${nm} into a frog`); }
+  else if (how === 'fruit') { saladBowl(cx, O.y + O.h, 1.6); fruitBits(cx, O.y + O.h / 2, 12); SND.sfx('salad'); banner('FRUIT SALAD!', `${who} turned ${nm} into fruit salad`); }
+  else if (BLAST_WORDS[how]) { const W = BLAST_WORDS[how]; blastBits(O.x, O.y, O.w, O.h, how, BLOCK_BITS[O.look] || ['#9aa0c0', '#c8955a']); banner(W[0], `${who} ${W[2]} ${nm}`); }
   else {
     for (let i = 0; i < 24; i++) G.parts.push({ x: O.x + rand(0, O.w), y: O.y + rand(0, O.h), vx: rand(-360, 360), vy: rand(-650, -150), life: rand(0.8, 1.4), max: 1.4, r: rand(5, 11), col: pick(BLOCK_BITS[O.look] || ['#9aa0c0', '#c8955a']), kind: 'chunk', g: 1500, rot: rand(0, 6) });
     banner('KABOOM!', `${who} blew up ${nm}`);
@@ -12803,7 +12986,7 @@ function drawPetIcon(c, key, W, H) { // the Kiwi button's picture: Kiwi on the r
 
 /* ===================== Arcade: Don't Get Caught by the Kiwi ===================== */
 // Kiwi is loose in the school! A bird's-eye view of the whole school: two classrooms, the library, the canteen, the hallway and the
-// playground, with a detention room by the hallway. All eight kids are in there. You run as your own hero (two of you can play as a
+// playground, with a detention room by the hallway. All ten kids are in there. You run as your own hero (two of you can play as a
 // team), and the others run about by themselves. Kiwi chases everyone, and anyone it catches is sent to detention.
 // Touch the detention door to set everyone inside free. You have 3 hearts: when Kiwi catches you, you sit out a short detention
 // (your partner can free you sooner), and the third time, the game's over.
@@ -12829,7 +13012,7 @@ const KG_WIDE = [
 ];
 const KG_TALL = KG_WIDE[0].split('').map((_, c) => KG_WIDE.map((row) => row[c]).join('')); // the same school, turned for an upright screen
 const KG_SOLID = '#xBNTD'; // walls, desks, bookshelves, canteen tables, trees, and the inside of detention
-const KG_AT = { kiwi: [12, 10], players: [[3, 5], [5, 6]], kids: [[1, 1], [11, 3], [4, 8], [16, 12], [21, 1], [13, 6], [20, 12]], door: [14, 4], out: [14, 5] };
+const KG_AT = { kiwi: [12, 10], players: [[3, 5], [5, 6]], kids: [[1, 1], [11, 3], [4, 8], [16, 12], [21, 1], [13, 6], [20, 12], [9, 3], [22, 8]], door: [14, 4], out: [14, 5] };
 const KG_ROOMS = [['ROOM 1', [3, 1], [3, 2]], ['ROOM 2', [9, 1], [9, 2]], ['LIBRARY', [4, 10], [3, 10]], ['CANTEEN', [12.5, 10], [12.5, 10]], ['PLAYGROUND', [20, 6.5], [20, 5.5]]]; // names on the floor: a spot clear of the furniture on a wide screen, and on an upright one
 const KG_LEVEL = 20; // seconds a level
 const KG_RUN = 175; // how fast you run
@@ -13736,11 +13919,550 @@ function drawTongue(c, q) { // a frog's long, sticky tongue, flicking out and ba
   c.beginPath(); c.arc(ex, ey, 4.5, 0, 7); blob(c, '#ff7eb6', 1.8);
 }
 
+/* ===================== New crew moves: Drone Attack, Super Speed, Kensey's Note Blast and Yohan's Cheese Formula ===================== */
+// Spencer's Drone Attack (a second button, G on the keyboard, LT on a controller): his drone flies over the baddies and things in the
+//   way and drops fruit on each one. A baddie or a thing in the way turns into a bowl of fruit salad. Walk over a bowl: yum, coins!
+//   A pushy kid gets covered in it and runs off. A grown-up stops to eat some. A boss or Crusher takes a hit.
+// Naseer's Super Speed (his second button): he charges off super fast. Whatever he hits goes flying backwards into the next thing,
+//   which knocks that over too, and that knocks over the next... a chain reaction. Three or more knocked over: a coin for each.
+// Kensey's Note Blast (his special move): a chord on his keyboard (each press is the next chord of a song), and musical notes fly out
+//   at the baddies and things in the way. One note bops a baddie. Three notes shake a thing in the way apart.
+// Yohan's Cheese Formula (his special move): he writes a maths formula in the air, and a giant chunk of cheese drops out of the sky.
+//   It squashes the baddies and things in the way under it.
+// As friends: Kensey's Dance Party (every baddie on screen stops to dance) and Yohan's Calculator Watch (every coin on screen flies over).
+
+const SUPERS = {
+  spencer: { name: 'Drone Attack', icon: 'droneattack', cd: 8,
+    desc: 'His drone flies over and drops fruit on baddies and things in the way, turning each one into a bowl of fruit salad. Walk over a bowl for coins. Grown-ups stop to eat some.' },
+  naseer: { name: 'Super Speed', icon: 'superspeed', cd: 7,
+    desc: 'He charges off super fast. Whatever he hits goes flying backwards into the next thing and knocks that over too: a chain reaction! Knock over three or more for a coin each.' }
+};
+const superFor = (id) => SUPERS[id] || null;
+const onScreenX = (x) => x > G.cam.x + 10 && x < G.cam.x + VIEW.w - 10;
+
+function updateNewMoves(dt) {
+  for (const p of G.players) {
+    if (p.superWait > 0) p.superWait = Math.max(0, p.superWait - dt); // the second button fills back up
+    const S = superFor(p.id);
+    if (S && !p.superTold && p.ctrl >= 0 && G.t > 4 && !G.scene && !G.over && toastT <= 0 && STATE.screen === 'play' && !G.L.battle) { // a tip, the first couple of times
+      p.superTold = true; const n = (SAVE.superTips || {})[p.id] || 0;
+      if (n < 2) {
+        SAVE.superTips = Object.assign({}, SAVE.superTips, { [p.id]: n + 1 }); writeSave();
+        toast(p.id, `${p.H.name} has a new move: ${S.name}! ${touchOrKey(`Tap the ${S.name} button`, 'Press G', `Press ${(PAD_NAMES[PAD.kind] || PAD_NAMES.xbox).super}`)} to use it.`);
+      }
+    }
+  }
+  if (G.knock || G.bots.some((b) => b.knockN)) updateKnocks(dt); // a Super Speed chain reaction
+  if (G.salads && G.salads.length) updateSalads(dt); // bowls of fruit salad, waiting to be eaten
+}
+
+/* ---------- the second button (Spencer and Naseer) ---------- */
+function superButton(pl) {
+  if (!G || STATE.screen !== 'play' || G.mini || G.duel || G.evil) return;
+  if (netGuest()) { netAsk('super'); return; }
+  const p = G.players[pl || 0];
+  if (p) superMoveNow(p);
+}
+function superMoveNow(p) {
+  const S = p && superFor(p.id);
+  if (!S || p.ctrl < 0 || G.L.battle || G.over || G.lose || G.scene || G.winT > 0 || G.mini || G.duel || p.pull || p.bubble) return false;
+  if (p.superWait > 0) { floatText(cxOf(p), p.y - 18, `${S.name} is ready in ${Math.ceil(p.superWait)}...`, '#e9ff8a'); return false; }
+  if (p.id === 'spencer') droneAttack(p); else superSpeed(p);
+  p.superWait = S.cd;
+  return true;
+}
+function newCallout(txt, col, x, y, n) { G.callouts.push({ txt, col, x, y, t: 0, n: n || 4 }); if (G.callouts.length > 3) G.callouts.shift(); }
+
+/* ---------- Spencer's Drone Attack: fruit salad ---------- */
+const FRUITS = ['apple', 'banana', 'orange', 'strawberry', 'melon', 'grapes'];
+function droneAttack(p) {
+  const list = powerTargets(p, 820).filter((o) => onScreenX(o.x) && (o.k !== 'bully' || p.ctrl >= 0)).slice(0, 4); // the nearest four in front
+  G.proj.push({ kind: 'fruitdrone', x: cxOf(p) - p.face * 8, y: p.y - 16, face: p.face, owner: p, list: list.map((o) => ({ k: o.k, ref: o.ref })), i: 0, phase: 'up', pt: 0, t: 0,
+    life: 12, drops: 0, dropT: 0, aimX: 0, made: 0 });
+  p.tabletT = 0.7; p.inv = Math.max(p.inv, 0.3);
+  newCallout('DRONE ATTACK!', '#ffd23d', cxOf(p), p.y - 60, 5);
+  say(p, list.length ? pick(['Fruit drop incoming!', 'Snack attack!', 'Drone Attack, go!']) : 'Hmm, nothing to hit. Fruit for everyone!', 1.4);
+  SND.sfx('drone');
+}
+function targetTop(k, o) { // the top of something the drone can fly over
+  if (k === 'teacher') return o.y - 128;
+  if (k === 'shutter') return shutterRect(o).y;
+  return o.y;
+}
+function updateFruitDrone(q, dt) {
+  q.t += dt; q.pt += dt; q.life = Math.max(q.life, 0.5);
+  const by = q.owner, home = by && G.crew.includes(by) ? by : leader();
+  let T = q.list[q.i];
+  if (q.phase === 'fly' || q.phase === 'up') while (T && !targetLive(T.k, T.ref)) T = q.list[++q.i]; // (already gone: on to the next one)
+  const fly = (x, y, sp) => {
+    const dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy), st = sp * dt;
+    if (Math.abs(dx) > 4) q.face = sign(dx);
+    if (d <= st) { q.x = x; q.y = y; return true; }
+    q.x += (dx / d) * st; q.y += (dy / d) * st; return false;
+  };
+  if (q.phase === 'up') { // up off his tablet
+    q.y -= 300 * dt;
+    if (q.pt > 0.3) { q.phase = T ? 'fly' : 'show'; q.pt = 0; q.aimX = q.x + q.face * 260; }
+  } else if (q.phase === 'fly') { // over to the next one
+    if (!T) { q.phase = 'home'; q.pt = 0; return; }
+    const P = targetPoint(T.k, T.ref, q.x);
+    if (fly(P[0], Math.max(46, targetTop(T.k, T.ref) - 120), 980)) { q.phase = 'drop'; q.pt = 0; q.drops = 0; q.dropT = 0; }
+  } else if (q.phase === 'drop' || q.phase === 'showdrop') { // fruit away!
+    if (T && q.phase === 'drop' && targetLive(T.k, T.ref)) fly(targetPoint(T.k, T.ref, q.x)[0], q.y, 400); // (it follows a baddie that's moving)
+    q.dropT -= dt;
+    if (q.drops < 6 && q.dropT <= 0) {
+      q.drops++; q.dropT = 0.06;
+      G.proj.push({ kind: 'fruit', f: pick(FRUITS), x: q.x + rand(-10, 10), y: q.y + 14, vx: rand(-28, 28), vy: rand(20, 90), spin: rand(0, 6), vr: rand(-9, 9), owner: by, t: 0, life: 2.5, drone: q });
+    }
+    if (q.pt > 0.62) { if (q.phase === 'drop') { q.i++; q.phase = 'fly'; } else q.phase = 'home'; q.pt = 0; }
+  } else if (q.phase === 'show') { // nothing to aim at: a fruit shower, just in front
+    if (fly(clamp(q.aimX, G.cam.x + 60, G.cam.x + VIEW.w - 60), q.y, 700)) { q.phase = 'showdrop'; q.pt = 0; q.drops = 0; q.dropT = 0; }
+  } else { // back to Spencer
+    if (!home || fly(cxOf(home) - home.face * 8, home.y - 16, 1050) || q.pt > 2.5) {
+      q.life = 0;
+      if (q.made > 1 && by && by.ctrl >= 0) floatText(cxOf(home || by), (home || by).y - 46, `Drone Attack: ${q.made} fruit salads!`, '#ffd23d', true);
+    }
+  }
+}
+function updateFruit(q, dt) {
+  q.t += dt; q.vy += 1800 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.spin += q.vr * dt;
+  const by = q.owner, hit = frogTouch(q.x, q.y, 10, !!(by && by.ctrl >= 0)); // whatever it lands on
+  if (hit) { q.life = 0; fruitBits(q.x, q.y, 4); if (saladify(hit.k, hit.ref, by) && q.drone) q.drone.made++; return; }
+  const gy = solidBelow(q.x, q.y - 14); // (it falls past benches and shelves, onto whatever's under them)
+  if ((gy !== null && q.vy > 0 && q.y + 8 >= gy) || q.y > 1100) { q.life = 0; fruitBits(q.x, gy !== null ? gy - 6 : q.y, 3); if (Math.random() < 0.5) SND.sfx('fruit'); }
+}
+function fruitBits(x, y, n) { for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rand(-160, 160), vy: rand(-320, -90), g: 1100, life: 0.5, max: 0.5, r: rand(2.5, 4.5), col: pick(['#ff4d4d', '#ffd23d', '#ff9f1c', '#7fd36b', '#ff7ab8', '#9b5de5']), kind: 'spark' }); }
+// the fruit turns it into a bowl of fruit salad (or just covers it). True when something changed.
+function saladify(k, o, by) {
+  const mine = !!(by && by.ctrl >= 0), nm = heroName(by), N = THEMES[G.L.theme].n;
+  if (iceBreak(o)) return false; // frozen things just lose their ice
+  SND.sfx('fruit');
+  if (k === 'bot') {
+    if (isPerson(o)) { // a pushy kid gets covered in it and runs off home
+      bop(o, by, true); floatText(cxOf(o), o.y - 28, pick(['Eww, fruit salad!', 'Not the bananas!', 'My hair!']), '#ffd23d');
+      saladBowl(cxOf(o), o.y + o.h, 1); return true;
+    }
+    o.frogged = true; o.salad = true; o.state = 'ko'; o.dead = true; G.bopped++; meterAdd(6);
+    const A = G.L.arena; if (A && A.type === 'food' && A.active && !A.done) A.count = (A.count || 0) + 1;
+    saladBowl(cxOf(o), o.y + o.h, clamp(o.w / 30, 1.25, 2));
+    floatText(cxOf(o), o.y - 8, 'FRUIT SALAD!', '#ffd23d'); SND.sfx('salad');
+    if (mine) chainBop(by, o);
+  } else if (k === 'teacher') { // a grown-up stops to eat some
+    if (o.distract > 0 && o.salad) return false;
+    o.distract = Math.max(o.distract || 0, 6); o.alert = 0; o.salad = true; meterAdd(6);
+    say(o, pick(['Ooh, fruit salad!', 'Mmm! Is that mango?', 'My favourite!']), 2.2);
+    saladBowl(o.x + 26 * (o.dir || 1), o.y, 1); floatText(o.x, o.y - 140, 'YUM!', '#ffd23d', true);
+  } else if (k === 'barrier') smashBarrier(o, by || leader(), `${nm} turned ${lowFirst(N.barrier)} into fruit salad`, 'fruit');
+  else if (k === 'gate') blastGate(o, by, 'fruit');
+  else if (k === 'shutter') blastShutter(o, by, 'fruit');
+  else if (k === 'block') blastBlock(o, by, 'fruit');
+  else if (k === 'boss') { if (!hitBoss(1, by, true)) return false; floatText(cxB(o), o.y - 30, 'FRUIT SALAD!', '#ffd23d', true); fruitBits(cxB(o), o.y + 20, 10); }
+  else if (k === 'bully') { if (!mine || !bullyHit(by, 'fruit')) return false; }
+  return true;
+}
+function saladBowl(x, y, sz) {
+  if (!G.salads) G.salads = [];
+  G.salads.push({ x, y, sz: sz || 1, t: 0, seed: Math.floor(Math.random() * 1000) });
+  if (G.salads.length > 10) G.salads.shift();
+  puff(x, y - 14, 8, '#fff6d8', 140);
+}
+function updateSalads(dt) { // walk over a bowl of fruit salad: yum!
+  for (const S of G.salads) {
+    S.t += dt;
+    if (S.t < 0.5) continue;
+    const e = G.crew.find((m) => !m.pull && Math.abs(cxOf(m) - S.x) < 22 + 14 * S.sz && Math.abs(m.y + m.h - S.y) < 46);
+    if (e) {
+      S.eaten = true; const n = S.sz >= 1.5 ? 3 : 2; G.coins += n; meterAdd(3);
+      floatText(S.x, S.y - 44, `Yum! +${n} coins`, '#ffd23d'); sparks(S.x, S.y - 16, 8, '#ffd23d'); SND.sfx('coin');
+      if (Math.random() < 0.5) say(e, pick(['Yum!', 'Fruit salad!', 'Mmm, strawberries!']), 1.2);
+    } else if (S.t > 20) { S.eaten = true; puff(S.x, S.y - 12, 6, '#fff6d8', 100); }
+  }
+  G.salads = G.salads.filter((S) => !S.eaten);
+}
+
+/* ---------- Naseer's Super Speed: a chain reaction ---------- */
+const SPEED_V = 1500, SPEED_T = 0.62, KNOCK_V = 1750; // (what he hits flies off even faster than he runs, so it reaches the next thing first)
+function superSpeed(p) {
+  p.superT = SPEED_T; p.dashT = 0; p.chargeT = 0; p.speccy = false; p.speccyT = null; p.vy = 0; p.inv = Math.max(p.inv, SPEED_T + 0.4);
+  if (!G.knock) G.knock = { n: 0, top: 0, t: 0, by: p, x: cxOf(p), y: p.y };
+  newCallout('SUPER SPEED!', '#c6ff3d', cxOf(p), p.y - 60, 5);
+  SND.sfx('superspeed'); say(p, pick(['Super speed!', 'Out of my way!', 'Zoom zoom!']), 1.2);
+  puff(cxOf(p) - p.face * 20, p.y + p.h - 6, 10, '#c6ff3d', 220); G.shake = Math.max(G.shake, 0.2);
+}
+function superSpeedStep(p, dt) {
+  p.superT -= dt; p.vx = p.face * SPEED_V; p.vy = 0; p.inv = Math.max(p.inv, 0.25);
+  const ahead = SPEED_V * dt + 26, box = { x: p.face > 0 ? p.x : p.x - ahead, y: p.y + 4, w: p.w + ahead, h: p.h - 8 };
+  speedHits(p, box);
+  if (p.superT > 0) {
+    movePhys(p, dt, solidsFor(p, false), true);
+    if (p.hitWall) { p.superT = 0; p.vx = -p.face * 280; p.vy = -300; p.bonkT = 0.4; floatText(cxOf(p), p.y - 20, 'BONK!', '#fff'); SND.sfx('thud'); G.shake = Math.max(G.shake, 0.3); }
+  }
+  if (Math.random() < 0.9) G.parts.push({ x: cxOf(p) - p.face * rand(4, 20), y: p.y + rand(8, p.h - 6), vx: -p.face * rand(80, 200), vy: rand(-20, 20), life: 0.3, max: 0.3, r: rand(2.5, 4.5), col: pick(['#c6ff3d', '#ffffff', '#2bd66b']), kind: 'puff' });
+  p.ghostN = (p.ghostN || 0) + 1;
+  if (p.ghostN % 2 === 0) G.parts.push({ kind: 'ghost', id: p.id, x: cxOf(p), y: p.y + p.h, face: p.face, life: 0.24, max: 0.24, vx: 0, vy: 0 }); // see-through copies of him, left behind
+  if (p.superT <= 0 && !(p.bonkT > 0)) p.vx = p.face * 330; // he slows down to a run
+  setPose(p, dt);
+}
+function speedHits(p, box) { // everything Naseer runs into goes flying
+  const f = p.face, L = G.L;
+  for (const b of G.bots) if (live(b) && !b.frogged && overlap(box, b)) knock('bot', b, f, 1, p);
+  for (const B of L.barriers) if (!B.broken && overlap(box, B)) knock('barrier', B, f, 1, p);
+  for (const g of L.gates) if (g.open < 1 && overlap(box, { x: g.x, y: g.y, w: g.w, h: g.h * (1 - g.open) })) knock('gate', g, f, 1, p);
+  for (const s of (L.shutters || []).slice()) if (overlap(box, shutterRect(s))) knock('shutter', s, f, 1, p);
+  for (const O of L.blocks || []) if (O.state === 'block' && overlap(box, O)) knock('block', O, f, 1, p);
+  for (const T of G.teachers) if (!T.gone && !(T.distract > 0) && T.state !== 'catch' && T.state !== 'drag' && overlap(box, { x: T.x - 18, y: T.y - 128, w: 36, h: 128 })) knock('teacher', T, f, 1, p);
+  const stop = () => { p.superT = 0; p.vx = -f * 300; p.vy = -320; p.bonkT = 0.4; };
+  if (bossActive() && overlap(box, G.boss)) { knock('boss', G.boss, f, 1, p); stop(); }
+  if (bullyActive() && overlap(box, G.bully)) { knock('bully', G.bully, f, 1, p); stop(); }
+}
+function knockTouch(box, self) { // the first thing a flying thing runs into
+  const L = G.L;
+  for (const b of G.bots) if (b !== self && live(b) && !b.frogged && overlap(box, b)) return { k: 'bot', ref: b };
+  for (const B of L.barriers) if (!B.broken && overlap(box, B)) return { k: 'barrier', ref: B };
+  for (const g of L.gates) if (g.open < 1 && overlap(box, { x: g.x, y: g.y, w: g.w, h: g.h * (1 - g.open) })) return { k: 'gate', ref: g };
+  for (const s of L.shutters || []) if (overlap(box, shutterRect(s))) return { k: 'shutter', ref: s };
+  for (const O of L.blocks || []) if (O.state === 'block' && overlap(box, O)) return { k: 'block', ref: O };
+  for (const T of G.teachers) if (!T.gone && !(T.distract > 0) && T.state !== 'catch' && T.state !== 'drag' && overlap(box, { x: T.x - 18, y: T.y - 128, w: 36, h: 128 })) return { k: 'teacher', ref: T };
+  if (bossActive() && overlap(box, G.boss)) return { k: 'boss', ref: G.boss };
+  if (bullyActive() && overlap(box, G.bully)) return { k: 'bully', ref: G.bully };
+  return null;
+}
+// it goes flying backwards, into the next thing (n: how far along the chain it is)
+function knock(k, o, dir, n, by) {
+  const N = THEMES[G.L.theme].n, nm = heroName(by), sp = KNOCK_V * Math.pow(0.93, n - 1);
+  let x = 0, y = 0;
+  if (k === 'bot') {
+    x = cxOf(o); y = o.y;
+    bop(o, null, true); // (that counts it, and breaks any ice: the chain reaction has its own coins, so no "Double bop!" here)
+    o.vx = dir * sp; o.vy = -220; o.t = 0; o.knockN = n; o.knockDir = dir; o.knockBy = by;
+  } else if (k === 'barrier') { x = o.x + o.w / 2; y = o.y + o.h / 2; smashBarrier(o, by, `${nm} knocked ${lowFirst(N.barrier)} flying`, 'speed'); tumble(x, y, 'junk', dir, n, by, 1.4); }
+  else if (k === 'gate') { x = o.x + o.w / 2; y = o.y + o.h - 46; blastGate(o, by, 'speed'); tumble(x, y, 'gate', dir, n, by, 1.2); }
+  else if (k === 'shutter') { const R = shutterRect(o); x = R.x + R.w / 2; y = R.y + R.h - 30; blastShutter(o, by, 'speed'); tumble(x, y, 'shutter', dir, n, by, 1); }
+  else if (k === 'block') { x = o.x + o.w / 2; y = o.y + o.h / 2; blastBlock(o, by, 'speed'); tumble(x, y, 'block', dir, n, by, 1.3); }
+  else if (k === 'teacher') { // grown-ups don't go flying: they just spin round
+    x = o.x; y = o.y - 128; o.distract = Math.max(o.distract || 0, 4); o.alert = 0;
+    say(o, pick(['Whoa!', 'What was THAT?', 'Slow down!']), 1.8); floatText(x, y - 10, 'SPIN!', '#c6ff3d');
+  } else if (k === 'boss') { x = cxB(o); y = o.y; hitBoss(1, by, true); }
+  else if (k === 'bully') { x = cxOf(o); y = o.y; if (by && by.ctrl >= 0) bullyHit(by, 'speed'); }
+  knockCount(n, x, y, by);
+}
+function knockCount(n, x, y, by) {
+  const K = G.knock || (G.knock = { n: 0, top: 0, t: 0, by, x, y });
+  K.n++; K.top = Math.max(K.top, n); K.t = 0; K.x = x; K.y = y;
+  SND.sfx('knock', K.n); G.shake = Math.max(G.shake, 0.18);
+  if (n >= 2) newCallout(`CHAIN x${n}!`, n >= 5 ? '#ff6150' : n >= 3 ? '#ff8a1f' : '#ffd23d', x, y - 40, Math.min(6, n + 1));
+}
+function tumble(x, y, look, dir, n, by, sz) { // a knocked-over thing, tumbling along
+  G.proj.push({ kind: 'tumble', look, x, y, vx: dir * KNOCK_V * Math.pow(0.93, n - 1), vy: -300, spin: 0, vr: dir * 11, n, dir, owner: by, life: 0.9, sz: sz || 1, t: 0 });
+}
+function updateTumble(q, dt) {
+  q.t += dt; q.vy += 1700 * dt; q.vx *= Math.max(0, 1 - 1.3 * dt); q.x += q.vx * dt; q.y += q.vy * dt; q.spin += q.vr * dt;
+  const r = 17 * q.sz, gy = groundBelow(q.x, q.y - r);
+  if (gy !== null && q.y + r > gy && q.vy > 0) { q.y = gy - r; q.vy = -Math.abs(q.vy) * 0.35 - 40; q.vx *= 0.9; }
+  if (hitsWall(q.x + sign(q.vx) * r, q.y)) { q.life = 0; tumbleBits(q); return; }
+  const hit = knockTouch({ x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r }, null);
+  if (hit) { q.n++; knock(hit.k, hit.ref, q.dir, q.n, q.owner); q.vx *= 0.8; }
+  if (Math.abs(q.vx) < 110 || q.life < 0.08) { q.life = 0; tumbleBits(q); }
+}
+const TUMBLE_COLS = { junk: ['#c8955a', '#a8743f', '#e0b77a'], gate: ['#9aa0c0', '#6b7088', '#c9cde6'], shutter: ['#8ecae6', '#9aa0c0', '#5b63a0'], block: ['#e8432f', '#9aa0b8', '#ffc83d'] };
+function tumbleBits(q) { const cs = TUMBLE_COLS[q.look] || TUMBLE_COLS.junk; for (let i = 0; i < 10; i++) G.parts.push({ x: q.x + rand(-12, 12), y: q.y + rand(-12, 12), vx: rand(-200, 200) + q.vx * 0.2, vy: rand(-420, -120), g: 1300, life: rand(0.5, 0.9), max: 0.9, r: rand(3, 7), col: pick(cs), kind: 'spark' }); }
+function updateKnocks(dt) {
+  for (const b of G.bots) { // flying baddies knock over whatever they hit
+    if (!b.knockN) continue;
+    if (b.state !== 'ko' || b.t > 0.75 || Math.abs(b.vx) < 120) { b.knockN = 0; continue; }
+    b.vx *= Math.max(0, 1 - 1.3 * dt); // (it slows down as it goes)
+    const gy = groundBelow(cxOf(b), b.y + b.h - 30);
+    if (gy !== null && b.y + b.h > gy && b.vy > 0) { b.y = gy - b.h; b.vy = -Math.abs(b.vy) * 0.3 - 60; b.vx *= 0.94; } // it skids and bounces along the ground
+    if (hitsWall(cxOf(b) + sign(b.vx) * b.w / 2, b.y + b.h / 2)) { b.vx = -b.vx * 0.25; b.knockN = 0; puff(cxOf(b), b.y + b.h / 2, 6, '#fff', 120); continue; }
+    const hit = knockTouch({ x: b.x - 4, y: b.y, w: b.w + 8, h: b.h }, b);
+    if (hit) { knock(hit.k, hit.ref, b.knockDir, b.knockN + 1, b.knockBy); b.vx *= 0.82; }
+  }
+  const K = G.knock; if (!K) return;
+  K.t += dt;
+  if (K.t > 0.5 && !G.bots.some((b) => b.knockN) && !G.proj.some((q) => q.kind === 'tumble') && !G.players.some((p) => p.superT > 0)) { // it's all over: coins for a big chain
+    G.knock = null;
+    if (K.n >= 3) {
+      G.coins += K.n; meterAdd(4 + K.n); SND.sfx('salad');
+      floatText(clamp(K.x, G.cam.x + 220, G.cam.x + VIEW.w - 220), K.y - 70, `Chain reaction! ${K.n} knocked over! +${K.n} coins`, '#c6ff3d', true);
+      if (K.by && G.crew.includes(K.by)) say(K.by, pick(['Strike!', 'Did you see that?!', 'Chain reaction!']), 1.6);
+    }
+  }
+}
+
+/* ---------- Kensey's Note Blast, and his Dance Party ---------- */
+const CHORDS = [[261.63, 329.63, 392.0, 523.25], [196.0, 246.94, 293.66, 392.0], [220.0, 261.63, 329.63, 440.0], [174.61, 220.0, 261.63, 349.23]]; // C, G, A minor and F: a song's worth
+const NOTE_COLS = ['#ff5fa2', '#39d0ff', '#ffd23d', '#a66bff', '#3ddc84'];
+function noteBlast(p, aim) { // aim: a friend going for a baddie
+  const i = p.chordI = ((p.chordI == null ? -1 : p.chordI) + 1) % CHORDS.length; // every press: the next chord of the song
+  SND.chord(CHORDS[i]);
+  const list = aim ? [{ k: aim === G.boss ? 'boss' : 'bot', ref: aim }] : powerTargets(p, 720).filter((o) => onScreenX(o.x) && (o.k !== 'bully' || p.ctrl >= 0)).slice(0, 5);
+  const n = aim ? 2 : 5, x = cxOf(p) + p.face * 26, y = p.y + 34;
+  for (let k = 0; k < n; k++) {
+    const T = list.length ? list[k % list.length] : null;
+    G.proj.push({ kind: 'note', look: k % 4, col: NOTE_COLS[(k + i) % NOTE_COLS.length], x, y: y - 8 + k * 4, vx: p.face * rand(380, 520), vy: (k - (n - 1) / 2) * 150 - 60,
+      t: 0, life: 1.5, tk: T ? T.k : '', tgt: T ? T.ref : null, owner: p, wob: rand(0, 6), pitch: k + i, sp: rand(560, 720), wait: k * 0.06 }); // (one after another, like a tune)
+  }
+  p.playT = 0.55;
+  for (let k = 0; k < 4; k++) G.parts.push({ kind: 'notefx', look: k % 4, x: x + rand(-10, 10), y: y - 10, vx: p.face * rand(20, 80), vy: rand(-150, -70), life: 0.8, max: 0.8, col: pick(NOTE_COLS) });
+  if (p.ctrl >= 0 && Math.random() < 0.4) say(p, pick(['Hit it!', 'Feel the beat!', 'Rock on!', 'From the top!']), 1.1);
+}
+function updateNote(q, dt) {
+  if (q.wait > 0) { // still to come out of the keytar
+    q.wait -= dt; const o = q.owner;
+    if (o) { q.x = cxOf(o) + o.face * 26; q.y = o.y + 34; q.vx = o.face * Math.abs(q.vx); }
+    return;
+  }
+  q.t += dt;
+  if (q.tgt && targetLive(q.tk, q.tgt)) { // it curves round to what it was aimed at
+    const P = targetPoint(q.tk, q.tgt, q.x), dx = P[0] - q.x, dy = P[1] - q.y, d = Math.hypot(dx, dy) || 1;
+    const home = Math.min(1, dt * (2 + 10 * Math.min(1, q.t / 0.3))), sp = q.sp || 660; // (they fan out first, then home in)
+    q.vx = lerp(q.vx, (dx / d) * sp, home); q.vy = lerp(q.vy, (dy / d) * sp, home);
+  }
+  q.x += q.vx * dt; q.y += q.vy * dt + Math.cos(q.t * 16 + q.wob) * 70 * dt; // a wiggly line, like music
+  if (Math.random() < 0.3) G.parts.push({ x: q.x, y: q.y, vx: rand(-30, 30), vy: rand(-30, 30), life: 0.3, max: 0.3, r: rand(1.5, 3), col: q.col, kind: 'spark' });
+  const by = q.owner, hit = frogTouch(q.x, q.y, 14, !!(by && by.ctrl >= 0));
+  if (hit) { q.life = 0; noteHit(hit.k, hit.ref, by, q); return; }
+  if (hitsWall(q.x, q.y) || q.y > GROUND + 10) { q.life = 0; puff(q.x, q.y, 4, q.col, 80); }
+}
+function noteHit(k, o, by, q) {
+  const N = THEMES[G.L.theme].n, nm = heroName(by), mine = !!(by && by.ctrl >= 0);
+  SND.sfx('note', q.pitch || 0);
+  for (let i = 0; i < 3; i++) G.parts.push({ kind: 'notefx', look: i, x: q.x, y: q.y, vx: rand(-120, 120), vy: rand(-200, -60), life: 0.6, max: 0.6, col: q.col });
+  if (iceBreak(o)) return; // frozen things just lose their ice
+  if (k === 'bot') { bop(o, by); floatText(cxOf(o), o.y - 26, pick(['PLINK!', 'TA-DA!', 'DOO-WOP!']), q.col); }
+  else if (k === 'teacher') { // grown-ups love a good tune
+    if (!(o.distract > 0)) say(o, pick(['Ooh, catchy!', 'I love this song!', 'Is that a keytar?']), 1.8);
+    o.distract = Math.max(o.distract || 0, 4); o.alert = 0;
+  } else if (k === 'boss') { if (!(o.noteCd > 0)) { o.noteCd = 0.9; hitBoss(1, by, true); } } // (a whole blast of notes is one hit)
+  else if (k === 'bully') { if (mine && !(o.noteCd > 0)) { o.noteCd = 0.9; bullyHit(by, 'notes'); } }
+  else { // things in the way: three notes shake one apart
+    o.notes = (o.notes || 0) + 1;
+    floatText(q.x, q.y - 16, ['♪', '♪♪', '♪♪♪'][Math.min(2, o.notes - 1)], q.col, true);
+    if (o.notes >= 3) {
+      if (k === 'barrier') smashBarrier(o, by || leader(), `${nm}'s notes shook ${lowFirst(N.barrier)} apart`, 'notes');
+      else if (k === 'gate') blastGate(o, by, 'notes');
+      else if (k === 'shutter') blastShutter(o, by, 'notes');
+      else if (k === 'block') blastBlock(o, by, 'notes');
+    }
+  }
+}
+function noteBurst(x, y, n) { for (let i = 0; i < n; i++) G.parts.push({ kind: 'notefx', look: i % 4, x: x + rand(-20, 20), y: y + rand(-20, 20), vx: rand(-220, 220), vy: rand(-320, -80), life: 0.9, max: 0.9, col: pick(NOTE_COLS) }); }
+function danceParty(h, ld) { // Kensey's Dance Party: every baddie on screen stops to dance, and grown-ups stop to listen
+  const bots = botsOnScreen().filter((b) => !(b.frozenT > 0) && b.kind !== 'ghost' && b.kind !== 'bat');
+  const Ts = G.teachers.filter((T) => !T.gone && T.state !== 'catch' && T.state !== 'drag' && Math.abs(T.x - cxOf(ld)) < 820);
+  if (!bots.length && !Ts.length && !bossActive()) { toast('kensey', 'No baddies or grown-ups around to dance.'); return false; }
+  bringOver(h, ld); h.playT = 1.3; say(h, pick(['Dance party!', 'Everybody dance!']), 1.6); newCallout('DANCE PARTY!', '#ff5fa2', cxOf(h), h.y - 60, 4);
+  CHORDS.forEach((ch, i) => ch.forEach((f) => SND.tone(f, 0.3, 'triangle', 0.045, 0, i * 0.22))); // a quick, groovy run through the song
+  for (const b of bots) { b.state = 'dance'; b.danceT = 5; b.vx = 0; noteBurst(cxOf(b), b.y, 2); }
+  for (const T of Ts) { T.distract = Math.max(T.distract || 0, 5); T.alert = 0; say(T, pick(['I love this song!', 'Groovy!', 'Ooh, I can\'t help dancing!']), 2); }
+  if (bossActive() && G.boss.state !== 'intro') { const B = G.boss; B.state = 'stun'; B.stunT = 2.5; B.vx = 0; floatText(cxB(B), B.y - 20, 'Dance!', '#ff8ad8', true); }
+  noteBurst(cxOf(h), h.y + 10, 8);
+  return 13;
+}
+
+/* ---------- Yohan's Cheese Formula, and his Calculator Watch ---------- */
+const FORMULAS = ['½ × b × h =', 'x² + y² =', 'πr² × h =', '7 × 8 ÷ 56 =', 'E = mc² =', '√(cheese)² ='];
+function cheeseFormula(p, aim) { // aim: a friend going for a baddie (a smaller cheese)
+  let x, feet;
+  if (aim) { x = aim === G.boss ? cxB(aim) : cxOf(aim); feet = aim.y + aim.h; }
+  else {
+    const T = powerTargets(p, 660).find((o) => onScreenX(o.x) && (o.k !== 'bully' || p.ctrl >= 0));
+    if (T) { x = T.x; feet = T.feet; }
+    else { x = cxOf(p) + p.face * 230; const gy = groundBelow(x, p.y); feet = gy !== null && gy < p.y + p.h + 220 ? gy : p.y + p.h; }
+  }
+  x = clamp(x, G.cam.x + 70, G.cam.x + VIEW.w - 70);
+  G.proj.push({ kind: 'formula', txt: pick(FORMULAS), x, y: Math.max(66, feet - 250), feet, t: 0, life: 1.3, owner: p, big: !aim, dropped: false }); // (it stays up while the cheese falls, so you can read it)
+  p.pointT = 0.9; SND.sfx('chalk');
+  if (p.ctrl >= 0 && Math.random() < 0.5) say(p, pick(['Let me work this out...', 'Carry the one...', 'The answer is... cheese!']), 1.3);
+}
+function updateFormula(q, dt) {
+  q.t += dt;
+  if (!q.dropped && q.t >= 0.55) { // solved: here comes the cheese
+    q.dropped = true; SND.sfx('whistle');
+    G.proj.push({ kind: 'cheese', x: q.x, y: -90, vy: 300, feet: q.feet, owner: q.owner, w: q.big ? 124 : 78, h: q.big ? 82 : 52, t: 0, life: 3, landed: false, lt: 0, tilt: rand(-0.12, 0.12) });
+  }
+}
+function updateCheese(q, dt) {
+  q.t += dt;
+  if (!q.landed) {
+    q.vy += 2600 * dt; q.y += q.vy * dt;
+    if (q.y + q.h / 2 >= q.feet) { q.y = q.feet - q.h / 2; q.landed = true; q.lt = 0; q.life = 1.5; cheeseLands(q); }
+    return;
+  }
+  q.lt += dt;
+  if (q.life < 0.3 && !q.crumbled) { q.crumbled = true; cheeseCrumbs(q.x, q.feet - q.h / 2, 16, q.w); } // then it crumbles away
+}
+function cheeseCrumbs(x, y, n, w) { for (let i = 0; i < n; i++) G.parts.push({ x: x + rand(-w / 2, w / 2), y: y + rand(-20, 20), vx: rand(-220, 220), vy: rand(-380, -100), g: 1200, life: rand(0.5, 0.9), max: 0.9, r: rand(3, 6.5), col: pick(['#ffd23d', '#f5c542', '#ffe58a', '#e8b030']), kind: 'spark' }); }
+function cheeseLands(q) { // THUD! Everything under it gets squashed
+  const by = q.owner, mine = !!(by && by.ctrl >= 0), L = G.L, nm = heroName(by), N = THEMES[L.theme].n;
+  const box = { x: q.x - q.w / 2 - 8, y: q.feet - 170, w: q.w + 16, h: 176 };
+  SND.sfx('cheese'); G.shake = Math.max(G.shake, 0.45); cheeseCrumbs(q.x, q.feet - 10, 12, q.w);
+  newCallout('SQUASH!', '#ffd23d', q.x, q.feet - q.h - 30, q.w > 100 ? 5 : 3);
+  for (const b of G.bots) if (live(b) && !b.frogged && overlap(box, b)) { if (!iceBreak(b)) { bop(b, by, true); b.vx *= 0.3; b.vy = -220; floatText(cxOf(b), b.y - 16, 'SQUASH!', '#ffd23d'); } }
+  for (const B of L.barriers) if (!B.broken && overlap(box, B)) smashBarrier(B, by || leader(), `${nm}'s cheese squashed ${lowFirst(N.barrier)}`, 'cheese');
+  for (const g of L.gates) if (g.open < 1 && overlap(box, { x: g.x, y: g.y, w: g.w, h: g.h })) blastGate(g, by, 'cheese');
+  for (const s of (L.shutters || []).slice()) if (overlap(box, shutterRect(s))) blastShutter(s, by, 'cheese');
+  for (const O of L.blocks || []) if (O.state === 'block' && overlap(box, O)) blastBlock(O, by, 'cheese');
+  for (const T of G.teachers) if (!T.gone && T.state !== 'catch' && T.state !== 'drag' && Math.abs(T.x - q.x) < q.w / 2 + 60 && Math.abs(T.y - q.feet) < 120) { // grown-ups jump out of the way
+    T.distract = Math.max(T.distract || 0, 4); T.alert = 0; say(T, pick(['Is that... cheese?', 'Where did THAT come from?', 'Smells like cheddar!']), 2);
+  }
+  if (bossActive() && overlap(box, G.boss)) hitBoss(q.w > 100 ? 2 : 1, by, true);
+  if (bullyActive() && overlap(box, G.bully) && mine) bullyHit(by, 'cheese');
+}
+function calculatorWatch(h, ld) { // Yohan's Calculator Watch: he works out where every coin on the screen is, and they all fly over
+  const coins = G.L.coins.filter((c) => !c.got && c.x > G.cam.x - 10 && c.x < G.cam.x + VIEW.w + 10);
+  if (!coins.length) { toast('yohan', 'No coins in sight to count.'); return false; }
+  bringOver(h, ld); h.pointT = 1;
+  say(h, coins.length > 1 ? pick([`${coins.length} coins! I counted.`, 'Calculating... got them all!']) : 'One coin! Counted it.', 1.8); SND.sfx('coinrain');
+  coins.forEach((c, i) => { c.got = true; G.coins++; const life = 0.55 + i * 0.03; G.parts.push({ kind: 'coinfly', x: c.x, y: c.y, x2: cxOf(ld), y2: ld.y + 10, vx: 0, vy: 0, life, max: life }); });
+  floatText(cxOf(ld), ld.y - 40, `+${coins.length} coin${coins.length > 1 ? 's' : ''}!`, '#ffd23d', true); meterAdd(4);
+  return 14;
+}
+
+/* ---------- drawing ---------- */
+function drawFruit(c, f, x, y, rot, s) {
+  c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s || 1, s || 1);
+  if (f === 'apple') {
+    c.beginPath(); c.arc(-3.2, 0, 6.5, 0, 7); c.arc(3.2, 0, 6.5, 0, 7); blob(c, '#ff4d4d', 1.8);
+    c.strokeStyle = '#6b4226'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(0, -5); c.lineTo(1.5, -10); c.stroke();
+    ell(c, 4.5, -8.5, 3.4, 1.7, -0.5); blob(c, '#3ddc84', 1.2);
+  } else if (f === 'banana') {
+    c.beginPath(); c.moveTo(-11, -4); c.quadraticCurveTo(0, 10, 11, -4); c.quadraticCurveTo(0, 4, -11, -4); c.closePath(); blob(c, '#ffd23d', 1.8);
+    c.fillStyle = '#6b4226'; c.fillRect(-12.5, -5.5, 2.5, 2.5);
+  } else if (f === 'orange') {
+    c.beginPath(); c.arc(0, 0, 7, 0, 7); blob(c, '#ff9f1c', 1.8);
+    c.fillStyle = 'rgba(255, 255, 255, 0.5)'; c.beginPath(); c.arc(-2.2, -2.2, 1.6, 0, 7); c.fill();
+    ell(c, 1.5, -7.2, 2.6, 1.3, 0.4); blob(c, '#3ddc84', 1);
+  } else if (f === 'strawberry') {
+    c.beginPath(); c.moveTo(-6.5, -3); c.quadraticCurveTo(-6.5, 6, 0, 8.5); c.quadraticCurveTo(6.5, 6, 6.5, -3); c.quadraticCurveTo(0, -6, -6.5, -3); c.closePath(); blob(c, '#ff3d6e', 1.8);
+    c.fillStyle = '#ffe58a'; for (const [sx, sy] of [[-2.5, 0], [2.5, 0], [0, 3.5], [-2, 5], [2, 5]]) c.fillRect(sx - 0.6, sy - 0.6, 1.2, 1.2);
+    c.beginPath(); c.moveTo(-5, -4); c.lineTo(0, -6.5); c.lineTo(5, -4); c.lineTo(0, -2.5); c.closePath(); blob(c, '#3ddc84', 1.2);
+  } else if (f === 'melon') { // a slice of watermelon
+    c.beginPath(); c.moveTo(-10, -3); c.arc(0, -3, 10, 0, Math.PI); c.closePath(); blob(c, '#3ddc84', 1.8);
+    c.beginPath(); c.moveTo(-8, -3); c.arc(0, -3, 8, 0, Math.PI); c.closePath(); c.fillStyle = '#ff5f6d'; c.fill();
+    c.fillStyle = INK; for (const sx of [-4, 0, 4]) c.fillRect(sx - 0.7, 0, 1.4, 2);
+  } else { // a little bunch of grapes
+    for (const [gx, gy] of [[-4, -3], [0, -3], [4, -3], [-2, 1], [2, 1], [0, 5]]) { c.beginPath(); c.arc(gx, gy, 3, 0, 7); blob(c, '#9b5de5', 1.3); }
+    c.strokeStyle = '#6b4226'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -6); c.lineTo(1, -9); c.stroke();
+  }
+  c.restore();
+}
+const SALAD_BITS = [['apple', '#ff4d4d'], ['orange', '#ff9f1c'], ['banana', '#ffe066'], ['grape', '#9b5de5'], ['kiwi', '#7fd36b'], ['berry', '#ff3d6e'], ['melon', '#ff5f6d']];
+function drawSaladBowl(c, S, t) { // a bowl of fruit salad, heaped up high
+  const s = S.sz * (S.t < 0.25 ? 0.4 + 2.4 * S.t * (1.6 - S.t * 2.2) : 1) * (S.t > 19 ? Math.max(0.2, 20 - S.t) : 1), bob = Math.sin(t * 3 + S.seed) * 0.8;
+  c.save(); c.translate(S.x, S.y); c.scale(s, s);
+  c.fillStyle = 'rgba(29, 27, 58, 0.18)'; c.beginPath(); c.ellipse(0, 0, 27, 5, 0, 0, 7); c.fill();
+  let r = S.seed;
+  const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  for (let i = 0; i < 11; i++) { // the fruit, heaped up
+    const a = Math.PI * (0.12 + 0.76 * rnd()), d = 6 + rnd() * 12, bx = Math.cos(a) * d * 1.5 - 0, by = -20 - Math.sin(a) * d * 0.9 + bob;
+    const [kind, col] = SALAD_BITS[Math.floor(rnd() * SALAD_BITS.length)];
+    c.save(); c.translate(bx * (rnd() < 0.5 ? -1 : 1), by); c.rotate(rnd() * 6);
+    if (kind === 'banana') { ell(c, 0, 0, 4.6, 4.6); blob(c, col, 1.4); c.fillStyle = '#e0b040'; c.beginPath(); c.arc(0, 0, 1.2, 0, 7); c.fill(); }
+    else if (kind === 'kiwi') { ell(c, 0, 0, 5, 4.4); blob(c, col, 1.4); c.fillStyle = INK; for (let k = 0; k < 6; k++) { const q = k * 1.05; c.fillRect(Math.cos(q) * 2.6 - 0.5, Math.sin(q) * 2.2 - 0.5, 1, 1); } }
+    else if (kind === 'melon' || kind === 'apple') { c.beginPath(); c.moveTo(-5, 2.5); c.lineTo(5, 2.5); c.lineTo(0, -5); c.closePath(); blob(c, col, 1.4); }
+    else { c.beginPath(); c.arc(0, 0, kind === 'grape' ? 3.6 : 4.4, 0, 7); blob(c, col, 1.4); }
+    c.restore();
+  }
+  c.beginPath(); c.moveTo(-26, -16); c.quadraticCurveTo(-24, 1, 0, 1); c.quadraticCurveTo(24, 1, 26, -16); c.closePath(); blob(c, '#f4f7ff', 2.2); // the bowl
+  c.fillStyle = '#4fc3f7'; c.fillRect(-24, -13, 48, 2.5); // a blue band round it
+  ell(c, 0, -16, 26, 4); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+  c.restore();
+}
+function drawSalads(c, t) { if (G.salads) for (const S of G.salads) if (S.x > G.cam.x - 60 && S.x < G.cam.x + VIEW.w + 60) drawSaladBowl(c, S, t); }
+function drawFruitDrone(c, q, t) { // Spencer's drone, with a basket of fruit underneath
+  c.save(); c.translate(q.x, q.y + Math.sin(t * 6) * 2); c.rotate(q.phase === 'fly' || q.phase === 'home' ? q.face * 0.12 : 0);
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-9, 4); c.lineTo(-11, 13); c.moveTo(9, 4); c.lineTo(11, 13); c.stroke(); // the basket's ropes
+  rrect(c, -13, 12, 26, 11, 4); blob(c, '#c8955a', 2);
+  c.strokeStyle = '#a8743f'; c.lineWidth = 1.2; c.beginPath(); for (let k = -9; k <= 9; k += 6) { c.moveTo(k, 13); c.lineTo(k, 22); } c.stroke();
+  if (q.drops < 6) { drawFruit(c, 'apple', -6, 10, 0.2, 0.6); drawFruit(c, 'orange', 5, 10, 0, 0.6); drawFruit(c, 'banana', 0, 8, 0.3, 0.55); } // (fruit still in the basket)
+  rrect(c, -15, -4, 30, 9, 4); blob(c, '#c9cde6', 2.2); // the drone
+  c.fillStyle = Math.sin(t * 16) > 0 ? '#ff4d4d' : '#3dff8a'; c.beginPath(); c.arc(0, 0.5, 2.2, 0, 7); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-12, -4); c.lineTo(-12, -9); c.moveTo(12, -4); c.lineTo(12, -9); c.stroke();
+  c.strokeStyle = 'rgba(29, 27, 58, 0.65)'; c.lineWidth = 2.2; const sp = Math.abs(Math.sin(t * 50)) * 9 + 2;
+  c.beginPath(); c.moveTo(-12 - sp, -10); c.lineTo(-12 + sp, -10); c.moveTo(12 - sp, -10); c.lineTo(12 + sp, -10); c.stroke();
+  c.restore();
+}
+const TUMBLE_LOOK = { junk: '#c8955a', gate: '#9aa0c0', shutter: '#8ecae6', block: '#e8432f' };
+function drawTumble(c, q) { // something Naseer knocked flying, tumbling over and over
+  const s = 15 * q.sz;
+  c.save(); c.translate(q.x, q.y); c.rotate(q.spin);
+  rrect(c, -s, -s, 2 * s, 2 * s, 4); blob(c, TUMBLE_LOOK[q.look] || '#c8955a', 2.5);
+  c.strokeStyle = 'rgba(29, 27, 58, 0.45)'; c.lineWidth = 2;
+  if (q.look === 'gate') { c.beginPath(); for (let k = -s + 6; k < s; k += 7) { c.moveTo(k, -s); c.lineTo(k, s); } c.stroke(); }
+  else { c.beginPath(); c.moveTo(-s, -s); c.lineTo(s, s); c.moveTo(s, -s); c.lineTo(-s, s); c.stroke(); }
+  c.restore();
+}
+function notePath(c, look, s) { // a music note: one, a pair joined up, or with two flags
+  const head = (x, y) => { ell(c, x, y, 4.6 * s, 3.5 * s, -0.4); c.fill(); c.stroke(); };
+  c.lineWidth = 2; c.strokeStyle = INK;
+  if (look === 1) { // two notes joined by a beam
+    head(-5 * s, 6 * s); head(6 * s, 4 * s);
+    c.lineWidth = 2.6 * s; c.beginPath(); c.moveTo(-1.5 * s, 5 * s); c.lineTo(-1.5 * s, -9 * s); c.moveTo(9.5 * s, 3 * s); c.lineTo(9.5 * s, -11 * s); c.stroke();
+    c.beginPath(); c.moveTo(-2.5 * s, -9 * s); c.lineTo(10.5 * s, -11 * s); c.lineTo(10.5 * s, -7.5 * s); c.lineTo(-2.5 * s, -5.5 * s); c.closePath(); c.fill(); c.lineWidth = 1.4; c.stroke();
+    return;
+  }
+  head(0, 6 * s);
+  c.lineWidth = 2.6 * s; c.beginPath(); c.moveTo(3.5 * s, 5 * s); c.lineTo(3.5 * s, -10 * s); c.stroke();
+  if (look === 2) return; // a plain one
+  c.beginPath(); c.moveTo(3.5 * s, -10 * s); c.quadraticCurveTo(10 * s, -6 * s, 8.5 * s, 1 * s); c.stroke(); // a flag
+  if (look === 3) { c.beginPath(); c.moveTo(3.5 * s, -5 * s); c.quadraticCurveTo(10 * s, -1 * s, 8.5 * s, 5 * s); c.stroke(); } // ...and another
+}
+function drawNote(c, q, t) {
+  if (q.wait > 0) return;
+  c.save(); c.translate(q.x, q.y); c.rotate(Math.sin(q.t * 10 + q.wob) * 0.3);
+  c.shadowColor = q.col; c.shadowBlur = 12; c.fillStyle = q.col; notePath(c, q.look, 1.6);
+  c.restore();
+}
+function drawNoteFx(c, q) { const a = clamp(q.life / q.max, 0, 1); c.save(); c.globalAlpha = a; c.translate(q.x, q.y); c.rotate(Math.sin(q.life * 9) * 0.3); c.fillStyle = q.col; notePath(c, q.look, 0.95); c.restore(); }
+function drawCheeseWedge(c, w, h) { // a big wedge of holey cheese, from the side, sitting on (0, 0)
+  c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(w / 2, 0); c.lineTo(w / 2, -h * 0.55); c.lineTo(-w / 2, -h); c.closePath(); blob(c, '#ffd23d', 3);
+  c.beginPath(); c.moveTo(-w / 2, -h); c.lineTo(w / 2, -h * 0.55); c.lineTo(w / 2 - w * 0.07, -h * 0.66); c.lineTo(-w / 2 + w * 0.02, -h * 1.08); c.closePath(); blob(c, '#ffe58a', 2.4); // the top
+  c.fillStyle = '#e8b030';
+  for (const [hx, hy, hr] of [[-0.28, 0.5, 0.11], [0.12, 0.32, 0.08], [0.3, 0.2, 0.06], [-0.05, 0.68, 0.07], [0.32, 0.42, 0.05], [-0.36, 0.22, 0.06]]) { c.beginPath(); c.ellipse(hx * w, -hy * h, hr * w, hr * w * 0.85, 0, 0, 7); c.fill(); }
+}
+function drawCheese(c, q) {
+  const sq = q.landed ? Math.max(0, 1 - q.lt * 6) : 0, a = q.life < 0.3 ? clamp(q.life / 0.3, 0, 1) : 1;
+  c.save(); c.globalAlpha *= a; c.translate(q.x, q.y + q.h / 2); c.rotate(q.landed ? 0 : q.tilt); c.scale(1 + sq * 0.12, 1 - sq * 0.15);
+  if (!q.landed) { c.strokeStyle = 'rgba(255, 255, 255, 0.7)'; c.lineWidth = 3; for (const dx of [-0.3, 0, 0.3]) { c.beginPath(); c.moveTo(dx * q.w, -q.h - 16); c.lineTo(dx * q.w, -q.h - 46); c.stroke(); } } // whoosh
+  drawCheeseWedge(c, q.w, q.h);
+  c.restore();
+  if (!q.landed) { const sh = clamp((q.y + q.h / 2) / Math.max(1, q.feet), 0, 1); c.fillStyle = `rgba(29, 27, 58, ${0.08 + 0.18 * sh})`; c.beginPath(); c.ellipse(q.x, q.feet, q.w * 0.5 * (0.4 + 0.6 * sh), 6, 0, 0, 7); c.fill(); } // its shadow, getting bigger
+}
+function drawFormula(c, q) { // Yohan's formula, written in the air in glowing chalk, then the answer: cheese
+  const k = clamp(q.t / 0.45, 0, 1), shown = q.txt.slice(0, Math.ceil(q.txt.length * k)), a = q.life < 0.25 ? q.life / 0.25 : 1;
+  c.save(); c.globalAlpha *= a; c.translate(q.x, q.y);
+  c.font = '26px "Lilita One", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  const w = c.measureText(q.txt).width + 40, x0 = -w / 2;
+  c.shadowColor = '#7fd8ff'; c.shadowBlur = 14; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#1d3a5c'; c.strokeText(shown, x0, 0);
+  c.fillStyle = '#ffffff'; c.fillText(shown, x0, 0); c.shadowBlur = 0;
+  if (k >= 1) { c.save(); c.translate(x0 + w - 18, 9); c.scale(0.3, 0.3); drawCheeseWedge(c, 70, 50); c.restore(); }
+  c.restore();
+}
+function drawCoinFly(c, q) { // a coin flying over to the crew
+  const k = 1 - clamp(q.life / q.max, 0, 1), e = k * k * (3 - 2 * k), x = lerp(q.x, q.x2, e), y = lerp(q.y, q.y2, e) - Math.sin(k * Math.PI) * 70;
+  c.save(); c.translate(x, y); c.scale(Math.cos(k * 18) * 0.5 + 0.6, 1);
+  c.beginPath(); c.arc(0, 0, 9, 0, 7); blob(c, '#ffd23d', 2); c.fillStyle = '#e8a91f'; c.fillRect(-1.5, -5, 3, 10);
+  c.restore();
+}
+function drawGhostRun(c, q) { const a = clamp(q.life / q.max, 0, 1); drawHero(c, q.id, q.x, q.y, { pose: 'dash', face: q.face, alpha: 0.32 * a, t: G.t }); } // Super Speed: see-through copies of Naseer
+function drawSuperIcon(c, kind, W, H) { // the pictures on the new buttons
+  const s = W / 44;
+  c.save(); c.translate(W / 2, H / 2); c.scale(s, s);
+  if (kind === 'droneattack') { drawFruitDrone(c, { x: 0, y: -6, phase: 'drop', face: 1, drops: 0 }, 0.4); drawFruit(c, 'strawberry', -8, 16, 0.4, 0.6); drawFruit(c, 'apple', 8, 18, -0.3, 0.6); }
+  else if (kind === 'superspeed') { // a lightning bolt with speed lines
+    c.strokeStyle = '#2bd66b'; c.lineWidth = 3; c.lineCap = 'round'; for (const [y, l] of [[-8, 12], [0, 16], [8, 10]]) { c.beginPath(); c.moveTo(-18, y); c.lineTo(-18 + l, y); c.stroke(); }
+    c.beginPath(); c.moveTo(4, -17); c.lineTo(-6, 2); c.lineTo(2, 2); c.lineTo(-3, 17); c.lineTo(12, -4); c.lineTo(4, -4); c.lineTo(10, -17); c.closePath(); blob(c, '#c6ff3d', 2.2);
+  } else if (kind === 'kensey') { drawKeytar(c, 0, 6, -0.3, 0.75, 0.3, true); c.fillStyle = '#ff5fa2'; c.save(); c.translate(-8, -12); notePath(c, 0, 0.75); c.restore(); c.fillStyle = '#39d0ff'; c.save(); c.translate(8, -14); notePath(c, 1, 0.6); c.restore(); }
+  else if (kind === 'yohan') { c.save(); c.translate(0, 13); drawCheeseWedge(c, 34, 24); c.restore(); c.font = '11px "Lilita One", sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = INK; c.strokeText('x²+y²', 0, -11); c.fillStyle = '#fff'; c.fillText('x²+y²', 0, -11); }
+  c.restore();
+}
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = '8b0a3c5b61a2'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'c7b27c826a8c'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -14367,6 +15089,7 @@ function netHostAct(m) {
     else if (a === 'snack' && STATE.screen === 'snack' && (SNACKS[m.id] || m.id === 'no')) chooseSnack(String(m.id)); // the friend picked a snack
     else if (a === 'jhelp' && STATE.screen === 'play' && G && G.players[1]) jamesHelpNow(G.players[1]); // the friend is James and pressed Help
     else if (a === 'kiwi' && STATE.screen === 'play' && G && G.players[1]) kiwiMoveNow(G.players[1]); // the friend is James or Naseer and pressed the Kiwi button
+    else if (a === 'super' && STATE.screen === 'play' && G && G.players[1]) superMoveNow(G.players[1]); // ...or Spencer or Naseer, and pressed their second move button
     else if (a === 'evil' && G && G.evil && typeof m.id === 'string' && m.id.length < 32) G.evil.inbox.push({ c: m.id, pl: 1 }); // the friend's choice in the hackers' battle
   } finally { NET.mirror--; }
 }
@@ -14436,13 +15159,13 @@ function netArgs(a) {
   });
 }
 const NET_EV = {
-  sfx: (a) => SND.sfx(...a), tone: (a) => SND.tone(...a), track: (a) => SND.setTrack(...a),
+  sfx: (a) => SND.sfx(...a), tone: (a) => SND.tone(...a), track: (a) => SND.setTrack(...a), chord: (a) => SND.chord(Object.values(a[0] || {}), a[1] ?? undefined), // (Kensey's chords)
   toast: (a) => toast(...a), banner: (a) => banner(...a), hint: (a) => showHint(a[0]), shake: (a) => portraitShake(a[0]),
   crewbar: () => buildCrewBar(), hud: () => buildHUD(),
   minihelp: () => { if (G && G.mini) miniHelpToast(); }, duelhelp: () => { if (G && G.duel) duelHelpToast(); }
 };
 function netInstall() {
-  netHook(SND, 'sfx', 'sfx'); netHook(SND, 'tone', 'tone'); netHook(SND, 'setTrack', 'track');
+  netHook(SND, 'sfx', 'sfx'); netHook(SND, 'tone', 'tone'); netHook(SND, 'setTrack', 'track'); netHook(SND, 'chord', 'chord');
   netHook(window, 'toast', 'toast'); netHook(window, 'banner', 'banner'); netHook(window, 'showHint', 'hint');
   netHook(window, 'portraitShake', 'shake'); netHook(window, 'buildCrewBar', 'crewbar'); netHook(window, 'buildHUD', 'hud');
   netHook(window, 'miniHelpToast', 'minihelp'); netHook(window, 'duelHelpToast', 'duelhelp');
@@ -14758,7 +15481,7 @@ function netPredStep(B, c) { // one step of running and jumping, the same as upd
 function netPredictable(P) { // can this device move its own hero itself right now?
   if (!NET_PREDICT || window.__netNoPredict || !G || STATE.screen !== 'play' || G.duel || G.mini || G.evil || G.over || G.lose || G.trans || G.freeze > 0 || G.party || G.scene || G.battleNext) return false;
   if (G.bully && G.bully.state === 'trouble') return false;
-  return !!(P && P.H && P.ctrl === NET.me && !P.pull && !P.bubble && !(P.dashT > 0) && !(P.chargeT > 0) && !P.pound && !P.speccy && !P.climbing && !P.hacking);
+  return !!(P && P.H && P.ctrl === NET.me && !P.pull && !P.bubble && !(P.dashT > 0) && !(P.chargeT > 0) && !(P.superT > 0) && !P.pound && !P.speccy && !P.climbing && !P.hacking);
 }
 function netAuthOf(P) { const A = {}; for (const k of PRED_KEYS) A[k] = P[k]; return A; }
 function netReconcile(ack) { // line your own hero up with the host's game, then replay the buttons it hasn't used yet
@@ -15196,12 +15919,17 @@ function drawCtlShade(c) { // a dark band behind the touch buttons on an upright
 }
 
 function drawMenuCrew(c, t) {
-  const n = HERO_IDS.length, gap = Math.min(150, (VIEW.w - 120) / n), x0 = VIEW.w / 2 - gap * (n - 1) / 2;
-  HERO_IDS.forEach((id, i) => {
-    const x = x0 + i * gap;
-    c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(x, GROUND, 30, 7, 0, 0, 7); c.fill();
-    drawHero(c, id, x, GROUND, { t: t + i, pose: 'idle', scale: 1.5, face: i < n / 2 ? 1 : -1, bike: id === 'ollie', drone: id === 'spencer', halo: id === 'jaxxs' && Math.sin(t * 0.8) > 0 });
-    if (id === 'james' || id === 'naseer') { const f = i < n / 2 ? 1 : -1, P = petFor(id); drawKiwi(c, x + f * Math.min(34, gap * 0.42), GROUND, f, t, Math.sin(t * 1.1 + i) > 0.75 ? 'peck' : 'idle', 1.1, 0, 0, P.band); } // and their kiwis
+  const n = HERO_IDS.length, two = (VIEW.w - 120) / n < 70; // a narrow screen (a phone held upright): two rows, so nobody gets squashed
+  const rows = two ? [HERO_IDS.filter((_, i) => i % 2), HERO_IDS.filter((_, i) => !(i % 2))] : [HERO_IDS]; // (the back row is drawn first)
+  rows.forEach((ids, r) => {
+    const back = two && r === 0, m = ids.length, gap = Math.min(150, (VIEW.w - 120) / m), x0 = VIEW.w / 2 - gap * (m - 1) / 2 + (two ? (back ? -gap / 4 : gap / 4) : 0);
+    const gy = back ? GROUND - 30 : GROUND, sc = back ? 1.32 : 1.5;
+    ids.forEach((id, j) => {
+      const i = HERO_IDS.indexOf(id), x = x0 + j * gap, f = i < n / 2 ? 1 : -1;
+      c.fillStyle = 'rgba(29,27,58,0.18)'; c.beginPath(); c.ellipse(x, gy, 30 * sc / 1.5, 7, 0, 0, 7); c.fill();
+      drawHero(c, id, x, gy, { t: t + i, pose: 'idle', scale: sc, face: f, bike: id === 'ollie', drone: id === 'spencer', halo: id === 'jaxxs' && Math.sin(t * 0.8) > 0 });
+      if (id === 'james' || id === 'naseer') { const P = petFor(id); drawKiwi(c, x + f * Math.min(34, gap * 0.42), gy, f, t, Math.sin(t * 1.1 + i) > 0.75 ? 'peck' : 'idle', 1.1 * sc / 1.5, 0, 0, P.band); } // and their kiwis
+    });
   });
 }
 
@@ -15294,6 +16022,7 @@ function drawWorld(c, t, camX) {
   if (G.boss) { const B = G.boss, iced = B.frozenT > 0 && B.state !== 'ko'; drawBoss(c, B, iced && B.iceAt != null ? B.iceAt : t); if (iced && !B.frogKO && !(B.frogT > 0)) drawIce(c, 'boss', B, t); }
   if (G.bully) drawBully(c, t);
   for (const q of G.eshots) drawEShot(c, q, t);
+  drawSalads(c, t); // bowls of fruit salad from Spencer's Drone Attack, on the ground
   // crew: followers behind, players in front
   const order = G.crew.slice().sort((a, b) => (a.ctrl >= 0) - (b.ctrl >= 0));
   for (const e of order) if (e.ctrl < 0) drawCrewMember(c, e, t);
@@ -15334,6 +16063,9 @@ function drawParticles(c) {
     if (q.kind === 'slash') { drawSlash(c, q); continue; } // the swoosh of Ninja Zippy's sword
     if (q.kind === 'ninjazip') { drawNinjaZip(c, q); continue; } // ...and Zippy zipping about
     if (q.kind === 'tongue') { drawTongue(c, q); continue; } // a frog friend's tongue
+    if (q.kind === 'ghost') { drawGhostRun(c, q); continue; } // Naseer's Super Speed leaves see-through copies of him behind
+    if (q.kind === 'coinfly') { drawCoinFly(c, q); continue; } // Yohan's Calculator Watch: coins flying over
+    if (q.kind === 'notefx') { drawNoteFx(c, q); continue; } // little music notes
     if (q.kind === 'twinkle') { drawTwinkle(c, q); continue; } // something James threw up and away
     if (q.kind === 'yeet') { drawYeet(c, q); continue; } // something James caught, on its way up and away
     const a = clamp(q.life / q.max, 0, 1);
@@ -15447,6 +16179,12 @@ function drawProj(c, q, t) {
   if (q.kind === 'throw') { c.save(); c.globalAlpha = clamp(q.life / 0.25, 0, 1); drawThrowable(c, q.obj, q.x, q.y, q.spin, 1, q.dir); c.restore(); return; }
   if (q.kind === 'jaxbomb') { drawJaxBomb(c, q, t); return; }
   if (q.kind === 'frogray') { drawFrogRay(c, q, t); return; }
+  if (q.kind === 'fruitdrone') { drawFruitDrone(c, q, t); return; } // Spencer's Drone Attack (zs_newmoves.js)
+  if (q.kind === 'fruit') { drawFruit(c, q.f, q.x, q.y, q.spin, 1.15); return; }
+  if (q.kind === 'tumble') { drawTumble(c, q); return; } // knocked flying by Naseer's Super Speed
+  if (q.kind === 'note') { drawNote(c, q, t); return; } // Kensey's notes
+  if (q.kind === 'formula') { drawFormula(c, q); return; } // Yohan's formula
+  if (q.kind === 'cheese') { drawCheese(c, q); return; } // ...and his cheese
   if (q.kind === 'ball' || q.kind === 'homer' || q.kind === 'super') {
     c.save(); c.translate(q.x, q.y); c.rotate(q.spin || 0);
     if (q.kind === 'super' || q.glow) { c.shadowColor = '#ffd23d'; c.shadowBlur = 16; }
@@ -15603,8 +16341,8 @@ function joyDraw(i) {
 /* ===================== Game controllers ===================== */
 const PAD = { kind: 'xbox', sel: 0, prev: [{}, {}], lastNeed: null, lastScreen: '' };
 const PAD_NAMES = {
-  xbox: { jump: 'A', move: 'X', throw: 'B', call: 'Y', charge: 'RT', pause: 'Menu', back: 'B', pick: 'LB and RB' },
-  ps: { jump: 'Cross', move: 'Square', throw: 'Circle', call: 'Triangle', charge: 'R2', pause: 'Options', back: 'Circle', pick: 'L1 and R1' }
+  xbox: { jump: 'A', move: 'X', throw: 'B', call: 'Y', charge: 'RT', super: 'LT', pause: 'Menu', back: 'B', pick: 'LB and RB' },
+  ps: { jump: 'Cross', move: 'Square', throw: 'Circle', call: 'Triangle', charge: 'R2', super: 'L2', pause: 'Options', back: 'Circle', pick: 'L1 and R1' }
 };
 const padNames = () => PAD_NAMES[PAD.kind];
 function padList() {
@@ -15656,7 +16394,8 @@ function pollPads() {
       if (!G.duel && !G.mini && pressed('rb')) padSelect(1);
       if (pressed('y')) callHelp(HERO_IDS[PAD.sel]);
       if (pressed('kiwi') && !G.duel && !G.mini) kiwiButton(i); // down on the D-pad (or a stick click): James's or Naseer's kiwi move
-      if (pressed('lt') || pressed('rt')) crewCharge();
+      const sup = !G.duel && !G.mini && superFor((G.players[NET.on ? NET.me : i] || {}).id); // Spencer and Naseer: LT is their second move
+      if (pressed('lt') && sup) superButton(i); else if (pressed('lt') || pressed('rt')) crewCharge();
       if (pressed('start') || pressed('select')) showScreen('pause');
     } else if (i === 0 || STATE.screen !== 'play') menuNav(pressed);
   }
@@ -15883,6 +16622,7 @@ function refreshCrewSelect() {
   $('crewDetail').innerHTML = `
     <div><h3>${H.name}: ${H.role}</h3>
       <p><span class="lab">Special move</span><br><b>${H.move}.</b> ${H.moveDesc}</p>
+      ${superFor(id) ? `<p><span class="lab">Second move</span><br><b>${superFor(id).name}.</b> ${superFor(id).desc}</p>` : ''}
       <p><span class="lab">Special object</span><br><b>${H.object}.</b> ${H.objectDesc}</p>
       ${H.power ? `<p><span class="lab">Always on</span><br><b>${H.power}.</b> ${H.powerDesc}</p>` : ''}
       ${H.pet ? `<p><span class="lab">Pet</span><br><b>${H.pet}.</b> ${H.petDesc}</p>` : ''}
@@ -15959,6 +16699,10 @@ function updateHUD() {
     if (cd && cd.dataset.p !== String(pct)) { cd.dataset.p = pct; cd.style.background = pct ? `conic-gradient(rgba(22,24,58,0.55) ${pct}%, transparent 0)` : 'none'; }
     const combo = !!p && kiwiComboReady(p), lb = el.querySelector('.lbl');
     if (el.classList.contains('combo') !== combo) { el.classList.toggle('combo', combo); if (lb) lb.textContent = combo ? 'Kiwi Combo!' : (petFor(p && p.id) || { move: '' }).move; }
+  });
+  document.querySelectorAll('.tb[data-b$=":super"]').forEach((el) => { // ...and Spencer's and Naseer's second move
+    const p = G.players[NET.on ? NET.me : +el.dataset.b[0]], S = p && superFor(p.id), pct = S && p.superWait > 0 ? Math.round((p.superWait / S.cd) * 100) : 0, cd = el.querySelector('.cd');
+    if (cd && cd.dataset.p !== String(pct)) { cd.dataset.p = pct; cd.style.background = pct ? `conic-gradient(rgba(22,24,58,0.55) ${pct}%, transparent 0)` : 'none'; }
   });
   document.querySelectorAll('.por').forEach((el) => {
     const id = el.dataset.por, cd = G.cd[id], max = HELP_CD[id];
@@ -16130,11 +16874,16 @@ function ctlButtons(W, H, two, as) { // as: lay out a boss game ('maze'...) or t
     add(0, 'jump', W - r - sj, H - b - sj, sj); add(0, 'action', ax, H - b - s - sj * 0.3, s);
     add(0, 'throw', W - r - sj + (sj - s * 0.9) / 2, H - b - sj - s * 0.9 - 42, s * 0.9);
     if (!as && jamesAt(0)) add(0, 'help', ax + s * 0.1, H - b - s - sj * 0.3 - s * 0.8 - 30, s * 0.8); // playing as James: his Help button
+    if (!as && superAt(0)) add(0, 'super', ax + s * 0.1, H - b - s - sj * 0.3 - s * 0.8 - 30, s * 0.8); // ...or Spencer or Naseer: their second move, in the same spot
     if (!as && kiwiAt(0)) add(0, 'kiwi', W - r - sj + (sj - s * 0.8) / 2, H - b - sj - s * 0.9 - 42 - s * 0.8 - 26, s * 0.8); // James or Naseer: their kiwi's move
     joyX = [Math.min(W * 0.5, ax - 8), W];
   } else if (H > W * 1.05) { // two players sharing a phone held upright: a column of buttons each, joysticks on the outside
     const s = clamp(W * 0.14, 46, 64), g = 28, x1 = W / 2 - g / 2 - s, x2 = W / 2 + g / 2, dy = s + 24;
-    for (const [pl, x] of [[0, x1], [1, x2]]) { add(pl, 'jump', x, H - b - s, s); add(pl, 'action', x, H - b - s - dy, s); add(pl, 'throw', x, H - b - s - 2 * dy, s); if (!as && kiwiAt(pl)) add(pl, 'kiwi', x, H - b - s - 3 * dy, s); }
+    for (const [pl, x] of [[0, x1], [1, x2]]) {
+      add(pl, 'jump', x, H - b - s, s); add(pl, 'action', x, H - b - s - dy, s); add(pl, 'throw', x, H - b - s - 2 * dy, s);
+      if (!as && kiwiAt(pl)) add(pl, 'kiwi', x, H - b - s - 3 * dy, s);
+      if (!as && superAt(pl)) add(pl, 'super', x, H - b - s - (kiwiAt(pl) ? 4 : 3) * dy, s);
+    }
     joyX = [x1 - 10, x2 + s + 10];
   } else {
     const s = clamp(Math.min(W, H) * 0.14, 52, 80), g = 10, edge = W * 0.3;
@@ -16143,6 +16892,8 @@ function ctlButtons(W, H, two, as) { // as: lay out a boss game ('maze'...) or t
     add(0, 'throw', edge + 6, H - b - 2 * s - 46, s); add(1, 'throw', W - edge - 6 - s, H - b - 2 * s - 46, s);
     if (!as && jamesAt(0)) add(0, 'help', edge + 6 + s + g, H - b - 2 * s - 46, s);
     if (!as && jamesAt(1)) add(1, 'help', W - edge - 6 - 2 * s - g, H - b - 2 * s - 46, s);
+    if (!as && superAt(0)) add(0, 'super', edge + 6 + s + g, H - b - 2 * s - 46, s); // (in James's Help spot)
+    if (!as && superAt(1)) add(1, 'super', W - edge - 6 - 2 * s - g, H - b - 2 * s - 46, s);
     if (!as && kiwiAt(0)) add(0, 'kiwi', edge + 6, H - b - 3 * s - 76, s);
     if (!as && kiwiAt(1)) add(1, 'kiwi', W - edge - 6 - s, H - b - 3 * s - 76, s);
     joyX = [W * 0.3, W * 0.7];
@@ -16157,14 +16908,14 @@ function layoutControls() {
   const { btns, joyX } = ctlButtons(W, H, two);
   const duel = G && G.duel, mini = G && G.mini, mb = (q) => MINI_GAMES[mini.kind].buttons.find((x) => x.k === q.k) || { label: '' };
   const gp = (q) => G.players[NET.on ? NET.me : q.pl] || G.players[0]; // online, this device's hero
-  const label = (q) => !G ? '' : mini ? mb(q).sub || '' : duel ? (q.k === 'throw' ? DUEL_MOVES[duel.me.id].annoy : DUEL_MOVES[duel.me.id].sup) : q.k === 'action' ? gp(q).H.move : q.k === 'throw' ? THROWS[heroThrow(gp(q).id)].name : q.k === 'help' ? 'Help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { move: 'Kiwi' }).move : '';
+  const label = (q) => !G ? '' : mini ? mb(q).sub || '' : duel ? (q.k === 'throw' ? DUEL_MOVES[duel.me.id].annoy : DUEL_MOVES[duel.me.id].sup) : q.k === 'action' ? gp(q).H.move : q.k === 'throw' ? THROWS[heroThrow(gp(q).id)].name : q.k === 'help' ? 'Help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { move: 'Kiwi' }).move : q.k === 'super' ? (superFor(gp(q).id) || { name: '' }).name : '';
   btns.forEach((q) => { q.label = label(q); });
   VIEW.joyX = joyX;
   VIEW.ctlSide = Math.max(two ? 0 : 170, ...btns.map((q) => Math.min(q.x + q.s, W - q.x))) + 4;
   VIEW.toastTop = two && !duel;
   const joys = mini && MINI_GAMES[mini.kind].follow ? [] : duel ? (NET.on ? (duel.pl === NET.me ? [0] : []) : [duel.pl]) : two ? [0, 1] : [0]; // (Poo Pong's bats follow your finger: no joystick)
-  const mv = (q) => (q.k === 'help' ? 'help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { key: 'kiwi' }).key : q.k === 'action' && G && MOVE_ICONS.includes(gp(q).id) ? gp(q).id : ''); // Jaxxs's ice bomb, Ben's Frog Blaster, James's Help and the kiwis have their own pictures
-  const face = (q) => mini ? `<span class="big">${mb(q).label}<small>${q.label}</small></span>` : duel ? `<span class="big">${q.k === 'throw' ? 'ANNOY' : 'SUPER'}<small>${q.label}</small></span>` : q.k === 'throw' ? `<canvas width="96" height="96" data-obj="${heroThrow(G ? gp(q).id : 'naseer')}"></canvas>` : mv(q) ? `<canvas width="96" height="96" data-move="${mv(q)}"></canvas>${q.k === 'help' || q.k === 'kiwi' ? '<span class="cd"></span>' : ''}` : ICON[q.k];
+  const mv = (q) => (q.k === 'help' ? 'help' : q.k === 'kiwi' ? (petFor(gp(q).id) || { key: 'kiwi' }).key : q.k === 'super' ? (superFor(gp(q).id) || { icon: '' }).icon : q.k === 'action' && G && MOVE_ICONS.includes(gp(q).id) ? gp(q).id : ''); // Jaxxs's ice bomb, Ben's Frog Blaster, James's Help and the kiwis have their own pictures
+  const face = (q) => mini ? `<span class="big">${mb(q).label}<small>${q.label}</small></span>` : duel ? `<span class="big">${q.k === 'throw' ? 'ANNOY' : 'SUPER'}<small>${q.label}</small></span>` : q.k === 'throw' ? `<canvas width="96" height="96" data-obj="${heroThrow(G ? gp(q).id : 'naseer')}"></canvas>` : mv(q) ? `<canvas width="96" height="96" data-move="${mv(q)}"></canvas>${q.k === 'help' || q.k === 'kiwi' || q.k === 'super' ? '<span class="cd"></span>' : ''}` : ICON[q.k];
   box.innerHTML = btns.map((q) => `<div class="tb ${two && !duel ? 'p' + (q.pl + 1) : ''} ${duel ? (q.k === 'throw' ? 'duelann' : 'duelsup') : mini ? 'duelann' : ''}" data-b="${q.pl}:${q.k}" style="left:${q.x}px;top:${q.y}px;width:${q.s}px;height:${q.s}px">${face(q)}${q.label && !duel && !mini ? `<span class="lbl">${q.label}</span>` : ''}</div>`).join('') +
     joys.map((i) => `<div class="joy ghost ${two && !duel ? 'p' + (i + 1) : ''}" id="joy${i}"><i></i><span class="lbl">Move</span></div>`).join('');
   joys.forEach((i) => joyDraw(i));
@@ -16174,6 +16925,7 @@ function layoutControls() {
 }
 const jamesAt = (pl) => !!(G && !G.duel && !G.mini && (G.players[NET.on ? NET.me : pl] || {}).id === 'james'); // is that player's hero James?
 const kiwiAt = (pl) => !!(G && !G.duel && !G.mini && !(G.L && G.L.battle) && petFor((G.players[NET.on ? NET.me : pl] || {}).id)); // ...or James or Naseer, with a kiwi
+const superAt = (pl) => !!(G && !G.duel && !G.mini && !(G.L && G.L.battle) && superFor((G.players[NET.on ? NET.me : pl] || {}).id)); // ...or Spencer or Naseer, with a second move
 // with a keyboard and mouse: each player's special move as a button, bottom left (and bottom right for player 2), plus James's Help
 function powerBarOn() { return !!(G && !STATE.touch && !STATE.pad && !G.duel && !G.mini && !G.evil && !G.L.battle); }
 function buildPowerBar() {
@@ -16185,6 +16937,7 @@ function buildPowerBar() {
     const pl = NET.on ? 0 : i, key = two ? (i ? '↓' : 'S') : 'S', pic = (k) => MOVE_ICONS.includes(k) ? `<canvas width="96" height="96" data-move="${k}"></canvas>` : ICON.action;
     return `<div class="pwset ${i ? 'r' : 'l'}"><div class="tb pwb ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:action">${pic(p.id)}<span class="lbl">${p.H.move}</span><kbd>${key}</kbd></div>` +
       (p.id === 'james' ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:help">${pic('help')}<span class="cd"></span><span class="lbl">Help</span><kbd>H</kbd></div>` : '') +
+      (superFor(p.id) ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:super">${pic(superFor(p.id).icon)}<span class="cd"></span><span class="lbl">${superFor(p.id).name}</span><kbd>${two && i ? "'" : 'G'}</kbd></div>` : '') +
       (petFor(p.id) ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:kiwi">${pic(petFor(p.id).key)}<span class="cd"></span><span class="lbl">${petFor(p.id).move}</span><kbd>${two && i ? ',' : 'R'}</kbd></div>` : '') + '</div>';
   }).join('');
   bar.querySelectorAll('canvas[data-move]').forEach((cv) => drawMoveIcon(cv, cv.dataset.move));
@@ -16208,6 +16961,7 @@ window.addEventListener('pointerdown', (e) => {
   const b = btnAt(e.clientX, e.clientY);
   if (b && b.endsWith(':help')) { e.preventDefault(); jamesButton(+b.split(':')[0]); return; } // James's Help button
   if (b && b.endsWith(':kiwi')) { e.preventDefault(); kiwiButton(+b.split(':')[0]); return; } // the Kiwi button
+  if (b && b.endsWith(':super')) { e.preventDefault(); superButton(+b.split(':')[0]); return; } // Spencer's or Naseer's second move
   if (b) { pointers.set(e.pointerId, b); Input.tapped.add(b); refreshHeld(); e.preventDefault(); }
   else if (joyStart(e)) e.preventDefault();
 }, { passive: false });
@@ -16230,6 +16984,8 @@ window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyH') jamesButton(null); // playing as James: help right now
       if (e.code === 'KeyR') kiwiButton(0); // playing as James or Naseer: your kiwi's move
       if (e.code === 'Comma' && STATE.players === 2 && !NET.on) kiwiButton(1); // (player 2)
+      if (e.code === 'KeyG') superButton(0); // playing as Spencer or Naseer: your second move
+      if (e.code === 'Quote' && STATE.players === 2 && !NET.on) superButton(1); // (player 2)
       if (e.code === 'KeyP' || e.code === 'Escape') { showScreen('pause'); return; }
     }
     if (STATE.touch && ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(e.code)) { STATE.touch = false; $('controls').hidden = true; buildHUD(); resize(); }
