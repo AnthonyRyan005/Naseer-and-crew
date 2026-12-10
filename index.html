@@ -348,10 +348,11 @@ h2.title {
 #powerBar .pwset.l { left: 20px; }
 #powerBar .pwset.r { right: 20px; }
 #powerBar .tb { position: relative; width: 78px; height: 78px; cursor: pointer; background: rgba(255, 255, 255, 0.82); }
-#powerBar .tb.help { width: 66px; height: 66px; }
+#powerBar .tb.help, #powerBar .tb.thw { width: 66px; height: 66px; }
 #powerBar .tb.on { background: rgba(255, 200, 61, 0.95); }
 #powerBar .tb canvas { width: 76%; height: 76%; }
 #powerBar .tb .lbl { bottom: -21px; font-size: 13px; }
+#powerBar .tb.thw .lbl { top: calc(100% + 5px); bottom: auto; left: 50%; transform: translateX(-50%); width: 88px; white-space: normal; text-align: center; line-height: 1.05; } /* (long names, like Foam Ninja Star, go on two lines) */
 #powerBar kbd { position: absolute; top: -9px; right: -9px; font-family: var(--font-body); font-weight: 700; font-size: 13px; line-height: 1.3; color: var(--ink);
   background: #fff; border: 2px solid var(--ink); border-radius: 7px; padding: 0 6px; }
 .tb .cd { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
@@ -972,8 +973,8 @@ h2.title {
         <div class="keys">
           <span><b>Touch</b></span><span>Slide your thumb on the left side to run, the up arrow to jump, the star for your special move, and the button above jump to throw. James and Naseer have a kiwi button too.</span>
           <span><b>Controller</b></span><span>Left stick or D-pad to run, A or Cross to jump, X or Square for your special move, B or Circle to throw. LB and RB (L1 and R1) pick a friend, then Y or Triangle calls them. RT or R2 for Crew Charge. Down on the D-pad for James's or Naseer's kiwi move. LT or L2 for Spencer's or Naseer's second move.</span>
-          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw, <kbd>R</kbd> kiwi move (James and Naseer), <kbd>G</kbd> second move (Spencer and Naseer)</span>
-          <span><b>Crew</b></span><span><kbd>1</kbd> to <kbd>6</kbd> call a friend, <kbd>E</kbd> Crew Charge, <kbd>P</kbd> pause</span>
+          <span><b>Keyboard</b></span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> jump, <kbd>↓</kbd> <kbd>S</kbd> or <kbd>X</kbd> special move, <kbd>Q</kbd> or <kbd>C</kbd> throw, <kbd>R</kbd> kiwi move (James and Naseer), <kbd>G</kbd> second move (Spencer and Naseer). You can also click the buttons at the bottom of the screen, including the one for your throw.</span>
+          <span><b>Crew</b></span><span><kbd>1</kbd> to <kbd>9</kbd> call a friend, <kbd>E</kbd> Crew Charge, <kbd>P</kbd> pause</span>
           <span><b>2 players</b></span><span>Player 1 uses <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> and <kbd>Q</kbd> to throw. Player 2 uses the arrow keys and <kbd>Enter</kbd> to throw. Kiwi moves: <kbd>R</kbd> for player 1, <kbd>,</kbd> for player 2. Second moves: <kbd>G</kbd> for player 1, <kbd>'</kbd> for player 2.</span>
         </div>
         <div class="row stick"><button class="btn go" id="helpClose">Got it</button></div>
@@ -14462,7 +14463,7 @@ function drawSuperIcon(c, kind, W, H) { // the pictures on the new buttons
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'c7b27c826a8c'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'dfdd01a63626'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -14728,10 +14729,12 @@ function netStop() { // closes everything, without changing the screen
   netRoleUi();
 }
 function netLeave() { // you chose to stop playing online
-  const wasGuest = NET.role === 'guest', c = NET.conn;
+  const wasGuest = NET.role === 'guest', c = NET.conn, peer = NET.peer;
   if (wasGuest) netClearSave();
-  if (c) { netSend({ t: 'bye', why: 'left' }); NET.conn = null; setTimeout(() => { try { c.close(); } catch (e) { /* ignore */ } }, 300); }
+  if (c) netSend({ t: 'bye', why: 'left' });
+  NET.conn = null; NET.peer = null; // (they close a moment later, so the goodbye gets there first: closing the connection straight away can lose it)
   netStop();
+  setTimeout(() => { try { if (c) c.close(); } catch (e) { /* ignore */ } try { if (peer) peer.destroy(); } catch (e) { /* ignore */ } }, 400);
   if (wasGuest) { G = null; showScreen('title'); return; }
   if (['net', 'title'].includes(STATE.screen)) showScreen('title');
   else if (G) { buildHUD(); resize(); } // player 2's buttons come back on this device
@@ -15026,7 +15029,7 @@ function netHostMsg(m) {
     NET.iq.push({ q: m.q | 0, k: m.k | 0, p: m.p | 0, x: clamp(+m.x || 0, -100, 100) / 100, y: clamp(+m.y || 0, -100, 100) / 100 });
   } else if (m.t === 'act') netHostAct(m);
   else if (m.t === 'pick') netHostPick(m.id, m.th);
-  else if (m.t === 'throw' && THROWS[m.k]) { NET.p2throw = m.k; netSendCrew(); }
+  else if (m.t === 'throw' && THROWS[m.k]) { NET.p2throw = m.k; if (STATE.screen === 'crew') refreshCrewSelect(); else netSendCrew(); } // (refreshing the crew screen sends it too)
   else if (m.t === 'view') { NET.peerW = +m.w || 0; if (m.a) NET.peerAreas = netCleanAreas(m.a); }
   else if (m.t === 'bye') netDropped(m.why === 'gone' ? 'gone' : 'left');
 }
@@ -16618,7 +16621,7 @@ function refreshCrewSelect() {
   $('allBtn').textContent = friends.length >= free && free > 0 ? 'Clear all' : 'Bring everyone';
   $('allBtn').disabled = free === 0;
   $('startBtn').textContent = step === 'hero' ? 'Next' : 'Start!';
-  const id = STATE.focus, H = HEROES[id], cur = heroThrow(id);
+  const id = STATE.focus, H = HEROES[id], cur = heroThrow(id), theirs = netHost() && id === STATE.picks[1]; // (online, your friend picks what their own hero throws)
   $('crewDetail').innerHTML = `
     <div><h3>${H.name}: ${H.role}</h3>
       <p><span class="lab">Special move</span><br><b>${H.move}.</b> ${H.moveDesc}</p>
@@ -16627,9 +16630,9 @@ function refreshCrewSelect() {
       ${H.power ? `<p><span class="lab">Always on</span><br><b>${H.power}.</b> ${H.powerDesc}</p>` : ''}
       ${H.pet ? `<p><span class="lab">Pet</span><br><b>${H.pet}.</b> ${H.petDesc}</p>` : ''}
       <p><span class="lab">Says</span><br>"${H.lines[0]}"</p></div>
-    <div><span class="lab">Pick what ${H.name} throws</span>
-      <div class="throws">${THROW_IDS.map((k) => `<button class="thr ${k === cur ? 'on' : ''}" data-throw="${k}" aria-label="${THROWS[k].name}"><canvas width="88" height="88"></canvas><b>${THROWS[k].name}</b></button>`).join('')}</div>
-      <p class="throw-desc"><b>${THROWS[cur].name}.</b> ${THROWS[cur].desc}</p></div>`;
+    <div><span class="lab">${theirs ? 'What' : 'Pick what'} ${H.name} throws</span>
+      ${theirs ? `<p class="throw-desc">Your friend picks this on their own device. ${H.name} throws the <b>${THROWS[cur].name}.</b> ${THROWS[cur].desc}</p>` : `<div class="throws">${THROW_IDS.map((k) => `<button class="thr ${k === cur ? 'on' : ''}" data-throw="${k}" aria-label="${THROWS[k].name}"><canvas width="88" height="88"></canvas><b>${THROWS[k].name}</b></button>`).join('')}</div>
+      <p class="throw-desc"><b>${THROWS[cur].name}.</b> ${THROWS[cur].desc}</p>`}</div>`;
   $('crewDetail').querySelectorAll('.thr').forEach((b) => {
     const c = b.querySelector('canvas').getContext('2d'); drawThrowable(c, b.dataset.throw, 44, 44, 0.6, 2.2);
     b.addEventListener('click', () => { SAVE.throws[id] = b.dataset.throw; writeSave(); SND.sfx(throwSfx(b.dataset.throw)); refreshCrewSelect(); if (STATE.pad) focusPad($('crewDetail').querySelector('.thr.on')); });
@@ -16935,12 +16938,15 @@ function buildPowerBar() {
   const two = G.players.length === 2 && !NET.on, list = NET.on ? [G.players[NET.me] || G.players[0]] : G.players;
   bar.innerHTML = list.map((p, i) => {
     const pl = NET.on ? 0 : i, key = two ? (i ? '↓' : 'S') : 'S', pic = (k) => MOVE_ICONS.includes(k) ? `<canvas width="96" height="96" data-move="${k}"></canvas>` : ICON.action;
+    const th = heroThrow(p.id); // the object this player picked to throw: a button for it too (Q, or Enter for player 2)
     return `<div class="pwset ${i ? 'r' : 'l'}"><div class="tb pwb ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:action">${pic(p.id)}<span class="lbl">${p.H.move}</span><kbd>${key}</kbd></div>` +
+      `<div class="tb pwb thw ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:throw"><canvas width="96" height="96" data-obj="${th}"></canvas><span class="lbl">${THROWS[th].name}</span><kbd>${two && i ? 'Enter' : 'Q'}</kbd></div>` +
       (p.id === 'james' ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:help">${pic('help')}<span class="cd"></span><span class="lbl">Help</span><kbd>H</kbd></div>` : '') +
       (superFor(p.id) ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:super">${pic(superFor(p.id).icon)}<span class="cd"></span><span class="lbl">${superFor(p.id).name}</span><kbd>${two && i ? "'" : 'G'}</kbd></div>` : '') +
       (petFor(p.id) ? `<div class="tb pwb help ${two ? 'p' + (i + 1) : ''}" data-b="${pl}:kiwi">${pic(petFor(p.id).key)}<span class="cd"></span><span class="lbl">${petFor(p.id).move}</span><kbd>${two && i ? ',' : 'R'}</kbd></div>` : '') + '</div>';
   }).join('');
   bar.querySelectorAll('canvas[data-move]').forEach((cv) => drawMoveIcon(cv, cv.dataset.move));
+  bar.querySelectorAll('canvas[data-obj]').forEach((cv) => drawThrowable(cv.getContext('2d'), cv.dataset.obj, 48, 48, 0.6, 2.4));
 }
 function powerBarSide() { // how much room the buttons take at each side, so the tip messages stay clear of them
   const bar = $('powerBar'); if (!bar || bar.hidden) return 0;
