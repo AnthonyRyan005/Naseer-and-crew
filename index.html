@@ -649,6 +649,56 @@ h2.title {
   .arclist { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; } .arcgame small { display: none; } .arcgame b { font-size: 15px; } .arcgame span { padding: 5px 7px 6px; }
   #arcSetup { gap: 8px; } #arcEnd .pongres { font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { .arcbtn { animation: none; } }
+/* Beat Crew: picking a song, and how it went */
+#arcBeats { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bxstyle { margin: 0; max-width: 600px; text-align: center; font-weight: 600; line-height: 1.35; }
+.bxstyle .pwho { font-size: 13px; padding: 2px 5px; margin-right: 2px; vertical-align: 1px; }
+.pwho.cpu { background: #6b6890; }
+.pk.on.cpu { background: #eeeaf8; outline: 4px solid #6b6890; outline-offset: 2px; }
+.bxrow { display: flex; align-items: center; justify-content: center; gap: 8px 10px; flex-wrap: wrap; }
+.bxrow > b { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.bxh { margin: 4px 0 -2px; font-family: var(--font-display); font-weight: 400; font-size: 21px; text-align: center; }
+.bxh small { font-family: var(--font-body); font-weight: 600; font-size: 13px; color: var(--muted); }
+.bxsongs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; width: 100%; }
+.bxsong { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 30px 6px 6px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px;
+  box-shadow: 0 3px 0 var(--ink); cursor: pointer; color: var(--ink); font-family: var(--font-body); touch-action: manipulation; border-left: 9px solid var(--sc); }
+.bxsong:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.bxsong.on { background: #fff6cc; outline: 4px solid var(--sun); outline-offset: 1px; }
+.bxsong canvas { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2.5px solid var(--ink); }
+.bxsong span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.bxsong b { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.05; }
+.bxsong small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.bxsong small .lv { display: inline; color: var(--sc); letter-spacing: 1px; }
+.bxsong i { font-style: normal; font-size: 12.5px; font-weight: 700; color: #6a4cff; }
+.bxsong em { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 15px; color: var(--muted); }
+.bxsong.playing em { color: var(--sc); animation: need 0.6s ease-in-out infinite; }
+.st { color: #f5a300; letter-spacing: 1px; }
+.bxtime #bxOff { min-width: 62px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bxtime .pka { width: 34px; height: 34px; font-size: 20px; font-weight: 700; color: var(--ink); }
+#bxCal.bxtap { background: var(--coral); color: #fff; min-width: 120px; font-size: 22px; }
+#bxCal.bxtap.hit { animation: bxhit 0.15s ease-out; }
+@keyframes bxhit { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
+#arcStats { width: 100%; display: flex; justify-content: center; margin-top: 6px; }
+.bxres { border-collapse: separate; border-spacing: 0; background: #fff; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; font-variant-numeric: tabular-nums; min-width: 240px; }
+.bxres th, .bxres td { padding: 4px 12px; text-align: center; font-weight: 700; }
+.bxres th { background: #f1edff; border-bottom: 2px solid var(--ink); font-size: 13px; }
+.bxres th canvas { display: block; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; border: 2.5px solid var(--ink); }
+.bxres td:first-child { text-align: left; color: var(--muted); font-size: 14px; }
+.bxres tr + tr td { border-top: 1px solid #e6e2f4; }
+.bxres td.win { color: #22a06b; }
+.bxres small { color: var(--muted); font-size: 11px; }
+@media (max-width: 400px) { .bxsongs { grid-template-columns: 1fr; } .bxsong b { font-size: 16px; } }
+@media (max-height: 460px) { .bxsongs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; } .bxsong canvas { width: 36px; height: 36px; } .bxh { font-size: 18px; } }
+/* Beat Crew on a touch screen: tap anywhere in an arrow's column (the arrows along the bottom light up) */
+.tb.lane { border: 0; border-radius: 0; background: transparent; box-shadow: none; display: block; }
+.tb.lane i { position: absolute; border-radius: 28%; border: 3px solid var(--ink); display: grid; place-items: center; box-sizing: border-box;
+  box-shadow: 0 4px 0 rgba(29, 27, 58, 0.55); opacity: 0.82; pointer-events: none; }
+.tb.lane i svg { width: 66%; height: 66%; }
+.tb.lane.on { background: linear-gradient(to top, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 80%); transform: none; box-shadow: none; }
+.tb.lane.on i { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 27, 58, 0.55); opacity: 1; filter: brightness(1.2); }
+.tb.lane.p1 i { border-color: var(--p1); } .tb.lane.p2 i { border-color: var(--p2); }
+.tb.bxpow .big { font-size: 15px; }
+.tb.bxpow.using { background: conic-gradient(rgba(255, 122, 217, 0.95) var(--chg, 0%), rgba(255, 255, 255, 0.45) 0); }
 
 /* ---------- Team Evil Hackers: picking the team, and the buttons under the battle ---------- */
 #evil { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
@@ -933,10 +983,11 @@ h2.title {
           <div class="seg" id="arcSeg"><button id="arc1">1 Player</button><button id="arc2">2 Players</button></div>
           <div class="pongsides" id="arcSides"></div>
           <div id="arcTeams" hidden></div>
+          <div id="arcBeats" hidden></div>
           <div class="arcdiff"><b>How hard?</b><div class="seg" id="arcDiff"></div></div>
         </div>
-        <div id="arcEnd" hidden><p class="pongres" id="arcEndTitle"></p><p class="pongline" id="arcEndLine"></p></div>
-        <div class="row">
+        <div id="arcEnd" hidden><p class="pongres" id="arcEndTitle"></p><p class="pongline" id="arcEndLine"></p><div id="arcStats" hidden></div></div>
+        <div class="row stick">
           <button class="btn alt small" id="arcBack">Main menu</button>
           <button class="btn alt" id="arcOther" hidden>Pick another game</button>
           <button class="btn go" id="arcGo" hidden>Play!</button>
@@ -960,6 +1011,7 @@ h2.title {
           <li>Tap <b>Can you beat Paul at Poo Pong?</b> on the main menu to play Poo Pong on its own. Play against Paul by yourself, or with 2 players each play your hero or Paul. Beat Paul and he goes up a level.</li>
           <li>Now and then a balloon from Team Evil Hackers floats down. Throw something at it or jump into it to battle them. Pick 3 boys, then take turns: throw your things at the hackers, use specials, eat fairy bread to get HP back, or swap boys. Win and you're straight back in the level.</li>
           <li>Tap <b>Arcade</b> on the main menu to play any of the bonus games on their own, with 1 or 2 players, as easy or as hard as you like.</li>
+          <li>In the Arcade, <b>Beat Crew</b> is a music game with 10 songs. Hit each arrow as it reaches the targets, in time with the music. Every friend hits the arrows their own way and has their own power for when the power meter fills up. Play on your own, against the computer or against a friend.</li>
           <li>Watch out for Crusher the bully! Stop him with special moves before a grown-up comes, or take him on one on one in an Annoy-Off. Annoy him until his keeping cool bar hits 100%. If yours gets there first, everyone gets sent home.</li>
           <li>If a grown-up catches you, they march a friend home. Win them back in a promise battle at the end of a level.</li>
           <li>Teachers can't be fought. Stand still in an open locker to hide, sneak behind them, or get Jaxxs to distract them.</li>
@@ -1214,7 +1266,7 @@ const SND = {
      swell and a riser builds up... then the drop hits again). All the tunes are our own. */
   track: 'menu',
   setTrack(name) {
-    if (!TRACKS[name]) name = 'menu';
+    if (!TRACKS[name] && name !== 'quiet') name = 'menu'; // ('quiet': a game that plays its own music, like Beat Crew)
     if (this.track === name) return;
     this.track = name; this.step = 0;
   },
@@ -1230,10 +1282,10 @@ const SND = {
     this.schedule(this.ctx.currentTime + 0.3);
   },
   schedule(until) { // plays every sixteenth note up to this time
-    const T = TRACKS[this.track] || TRACKS.menu, st = 15 / T.bpm;
-    if (this.echoSt !== st && this.echo) { this.echo.delayTime.setValueAtTime(st * 3, Math.max(0, this.next)); this.echoSt = st; } // the echo keeps time: a dotted eighth
+    const quiet = this.track === 'quiet', T = TRACKS[this.track] || TRACKS.menu, st = 15 / T.bpm;
+    if (!quiet && this.echoSt !== st && this.echo) { this.echo.delayTime.setValueAtTime(st * 3, Math.max(0, this.next)); this.echoSt = st; } // the echo keeps time: a dotted eighth
     while (this.next < until) {
-      if (SAVE.sound) this.playStep(T, this.step, this.next, st);
+      if (SAVE.sound && !quiet) this.playStep(T, this.step, this.next, st);
       this.next += st; this.step++;
     }
   },
@@ -8322,6 +8374,8 @@ function miniArea(kind) { // the part of the screen a boss game can use, in CSS 
   let top = SAFE.top + 8 + MINI_HUD_H + 8, bottom = H - SAFE.bottom - 6;
   if (touch && game && game.follow) { // no buttons, just fingers: on an upright screen, a strip to slide your finger along
     if (VIEW.portrait) { bottom -= 96; if (twoPlayers()) top += 70; }
+  } else if (touch && game && game.lanes) { // Beat Crew: upright, the arrow buttons sit under the game (on its side, they're in the corners, clear of the highway)
+    if (VIEW.portrait) bottom = Math.min(bottom, ctlButtons(W, H, twoPlayers(), kind).top - 8);
   } else if (touch && (VIEW.portrait || twoPlayers())) bottom = Math.min(bottom, ctlButtons(W, H, twoPlayers(), kind).top - 12); // keep the game clear of the buttons
   else if (touch) bottom -= 8;
   const left = SAFE.left + 6, right = W - SAFE.right - 6;
@@ -10783,6 +10837,7 @@ function drawVirus(c, x, y, s, look, t) {
 // boss games, the Annoy-Off with Crusher, the battle with Team Evil Hackers, and Poo Pong with Paul. Like Poo Pong, the game runs
 // inside a level nobody sees, so everything it needs is there. For Laser Tag, you also pick who's on which team.
 const ARC_GAMES = [
+  { id: 'beats', name: 'Beat Crew', desc: 'Hit the arrows in time with the music. 10 songs, and every friend plays their own way!', two: true, col: '#b42fd6' },
   { id: 'lasertag', name: 'Laser Tag', desc: 'Split the boys into two teams, then tag the other team with your laser!', two: true, col: '#7b2ff7' },
   { id: 'kiwi', name: 'Don\'t Get Caught by the Kiwi', desc: 'Kiwi chases everyone around the school. If it catches you, it\'s detention!', two: true, col: '#5f9e4a' },
   { id: 'evil', name: 'Team Evil Hackers', desc: 'Pick 3 boys and battle the hackers, turn by turn.', two: true, col: '#3b2370' },
@@ -10794,7 +10849,7 @@ const ARC_GAMES = [
   { id: 'paul', name: 'Poo Pong with Paul', desc: 'Can you beat Paul at Poo Pong?', two: true, col: '#ff3d8b' }
 ];
 const ARC_DIFF = [['Easy', 0.1], ['Normal', 0.4], ['Hard', 0.75]];
-const ARC = { game: null, two: false, hero: [null, null], diff: 1, view: 'list', last: null, teams: null };
+const ARC = { game: null, two: false, hero: [null, null], diff: 1, view: 'list', last: null, teams: null, song: null, vs: false, rival: null }; // (song, vs and rival: Beat Crew)
 const arcGame = (id) => ARC_GAMES.find((g) => g.id === id) || ARC_GAMES[0];
 
 function openArcade(view) {
@@ -10834,7 +10889,12 @@ function arcadeStart() {
     startLevel();
   } finally { Object.assign(STATE, keep); }
   G.bullyPlan = null; G.evilPlan = null;
-  G.arcade = { kind: g, two, diff: ARC_DIFF[ARC.diff][1], sides: [{ who: h0, pl: 0 }].concat(two ? [{ who: h1, pl: 1 }] : []), teams: g === 'lasertag' ? Object.assign({}, arcTagTeams()) : null };
+  G.arcade = { kind: g, two, diff: ARC_DIFF[ARC.diff][1], level: ARC.diff, sides: [{ who: h0, pl: 0 }].concat(two ? [{ who: h1, pl: 1 }] : []), teams: g === 'lasertag' ? Object.assign({}, arcTagTeams()) : null };
+  if (g === 'beats') { // the song, and a computer friend to battle (pl -1)
+    bxPreviewStop(); bxCalStop();
+    G.arcade.beats = { song: bxSongDef(ARC.song).id };
+    if (!two && ARC.vs) G.arcade.sides.push({ who: HEROES[ARC.rival] && ARC.rival !== h0 ? ARC.rival : HERO_IDS.find((h) => h !== h0), pl: -1 });
+  }
   if (g === 'duel') startDuel(0);
   else if (g === 'evil') startEvil();
   else startMini();
@@ -10854,6 +10914,9 @@ function buildArcade() {
   $('arcList').hidden = v !== 'list'; $('arcSetup').hidden = v !== 'setup'; $('arcEnd').hidden = v !== 'end';
   $('arcGo').hidden = v !== 'setup'; $('arcAgain').hidden = v !== 'end'; $('arcOther').hidden = v !== 'end';
   $('arcBack').textContent = v === 'list' ? 'Main menu' : v === 'setup' ? 'Back' : 'Main menu';
+  $('arcOther').textContent = g && g.id === 'beats' ? 'Pick another song' : 'Pick another game';
+  $('arcBeats').hidden = !(v === 'setup' && g && g.id === 'beats'); $('arcStats').hidden = true;
+  if (!(v === 'setup' && g && g.id === 'beats')) { bxPreviewStop(); bxCalStop(); }
   if (v === 'list') {
     $('arcTitle').textContent = 'Arcade'; $('arcSub').textContent = 'Play any of the bonus games, any time.';
     $('arcList').innerHTML = ARC_GAMES.map((q) => `<button class="arcgame" data-game="${q.id}"><canvas width="240" height="150" data-thumb="${q.id}"></canvas>` +
@@ -10882,6 +10945,7 @@ function buildArcade() {
         if (STATE.pad) focusPad($('arcSides').querySelector(`.pka[data-pl="${i}"][data-d="${b.dataset.d}"]`));
       }));
       $('arcSides').querySelectorAll('.pkh').forEach((b) => (b.onclick = () => SND.sfx('help')));
+      if (g.id === 'beats') bxSetup(two); // the songs, a computer friend to battle, and the timing
     }
     $('arcTeams').hidden = g.id !== 'lasertag';
     if (g.id === 'lasertag') { // who's on which team: tap a kid to swap them over
@@ -10912,6 +10976,7 @@ function buildArcade() {
       $('arcEndTitle').textContent = title; $('arcEndTitle').classList.toggle('lost', !R.won && !R.draw && !R.versus);
       $('arcEndLine').textContent = line;
     }
+    if (q.id === 'beats' && R.beats) bxEndView(R); // the score, and how many you hit
     if (q.id === 'kiwi' && R.time != null) { // how long you lasted
       $('arcEndTitle').textContent = R.newBest ? 'New best time!' : 'Detention!'; $('arcEndTitle').classList.toggle('lost', !R.newBest);
       $('arcEndLine').textContent = `You lasted ${kgTime(R.time)} and reached level ${R.level}.${R.freed ? ` You freed ${R.freed} friend${R.freed > 1 ? 's' : ''} from detention.` : ''} ${R.newBest ? 'That\'s your best yet!' : `Your best is ${kgTime(R.best)}.`}`;
@@ -10953,6 +11018,7 @@ function arcThumb(cv, id, round) { // a little picture for each game
   else if (id === 'fighter') { drawMiniBully(c, 50, 62, 1.5, { col: '#b3261e' }); drawHero(c, 'frankie', -60, 62, { pose: 'punch', scale: 1.05, face: 1, t: 0.3 }); }
   else if (id === 'duel') { c.drawImage(bigPortrait('crusher'), -70, -70, 140, 140); }
   else if (id === 'paul') { drawPaulFace(c, 0, -8, 0.95, { mood: 'laugh', bust: 90 }); }
+  else if (id === 'beats') bxThumb(c);
   else { drawPoo(c, -38, 20, 1.8, { face: true }); drawVirus(c, 40, -8, 2.2, 'bug', 0.2); } // the Arcade itself
   c.restore();
 }
@@ -14459,11 +14525,1569 @@ function drawSuperIcon(c, kind, W, H) { // the pictures on the new buttons
   c.restore();
 }
 
+/* ===================== Arcade: Beat Crew, a rhythm game ===================== */
+// Pick a friend and one of ten songs (all our own), then hit each arrow as it reaches the targets, in time with the music.
+// The arrows follow the song: the beat at the start and the end, the arpeggio in the build-up, the tune in the drops (the
+// higher the note, the further right its arrow) and the big chords in the break, as long arrows to hold. Every friend plays
+// their own way, with their own power for when the power meter fills up. Play a song on your own, or have a showdown against a
+// friend (or the computer), and the winner drops the mic. The music is played on the audio clock, and the arrows and your
+// presses are timed against what you hear (and "Check timing" fixes it for slow speakers and headphones).
+
+const BX_LANE_COL = ['#c86bff', '#2fb6ff', '#3ddc6b', '#ff9a1f']; // left, down, up, right
+const BX_LANE_ROT = [Math.PI, Math.PI / 2, -Math.PI / 2, 0]; // which way each lane's arrow points
+const BX_LANE_NAME = ['left', 'down', 'up', 'right'];
+const BX_DIFF = [ // how long an arrow takes to fall, and how close to the beat you have to be
+  { name: 'Easy', fall: 1.75, win: 1.3 },
+  { name: 'Normal', fall: 1.45, win: 1 },
+  { name: 'Hard', fall: 1.2, win: 0.9 }
+];
+const BX_WIN = { perfect: 0.05, great: 0.095, good: 0.14 }; // seconds either side of the beat (times the level's "win")
+const BX_PTS = { perfect: 300, great: 200, good: 100 };
+const BX_POW = { perfect: 0.045, great: 0.032, good: 0.014 }; // how much a hit fills the power meter (1 is full)
+const BX_HYPE = { perfect: 0.03, great: 0.02, good: 0.006, miss: -0.08 }; // ...and the crowd meter
+const BX_CPU = [[0.42, 0.32, 0.14, 0.12], [0.56, 0.29, 0.1, 0.05], [0.7, 0.22, 0.06, 0.02]]; // the computer's perfect, great, good and miss
+const BX_KEYS1 = [['ArrowLeft', 'KeyA'], ['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW'], ['ArrowRight', 'KeyD']];
+const BX_POWKEYS1 = ['Space', 'Enter', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE'];
+const BX_KEYS2 = [[['KeyA'], ['KeyS'], ['KeyW'], ['KeyD']], [['ArrowLeft'], ['ArrowDown'], ['ArrowUp'], ['ArrowRight']]];
+const BX_POWKEYS2 = [['KeyQ', 'KeyE', 'Space'], ['Enter', 'ShiftRight', 'Slash']];
+
+// Every friend plays their own way: how they hit the arrows, and their power
+const BX_STYLE = {
+  naseer: { how: 'Naseer and Zippy, his ninja kiwi, slice the arrows in half.', power: 'Ninja Focus', pdesc: 'for 8 seconds, nearly every hit counts as Perfect', fx: 'slash', pose: 'dash' },
+  frankie: { how: 'Frankie smashes the arrows to bits.', power: 'Ground Pound', pdesc: 'smashes every arrow on the screen at once', fx: 'smash', pose: 'punch' },
+  spencer: { how: 'Spencer\'s drone zaps the arrows.', power: 'Drone Attack', pdesc: 'his drone hits the next 12 arrows for you', fx: 'zap', pose: 'hack', drone: true },
+  jaxxs: { how: 'Jaxxs freezes the arrows, and they shatter.', power: 'Ice Shield', pdesc: 'your next 3 misses don\'t break your combo', fx: 'ice', pose: 'punch', launcher: true },
+  james: { how: 'James charges straight through the arrows.', power: 'Helping Hand', pdesc: 'brings back the combo you lost, and fills the crowd meter', fx: 'charge', pose: 'charge' },
+  ollie: { how: 'Ollie kicks the arrows away like soccer balls.', power: 'Super Kick', pdesc: 'your next 8 hits score triple', fx: 'kick', pose: 'kick' },
+  ben: { how: 'Ben turns the arrows into frogs.', power: 'Frog Rain', pdesc: 'for 10 seconds, bonus frogs fall too: catch them for extra points', fx: 'frog', pose: 'punch', blaster: true },
+  ryan: { how: 'Ryan takes a speccy mark on every arrow.', power: 'Speccy', pdesc: 'your multiplier leaps to x8 for 8 seconds', fx: 'mark', pose: 'mark' },
+  kensey: { how: 'Kensey plays the tune on his keytar: every arrow is a note.', power: 'Encore', pdesc: 'double points for 10 seconds, with big chords', fx: 'note', pose: 'play' },
+  yohan: { how: 'Yohan works each arrow out like a sum, and a chunk of cheese squashes it.', power: 'Simplify', pdesc: 'for 10 seconds, any arrow button hits any arrow', fx: 'cheese', pose: 'point' }
+};
+
+/* ---------- the ten songs: our own tunes, each in the style of one of the crew ----------
+   Two tunes each (a and b), four bars of eighth notes: a note, - to hold it, . for a rest. The rest is like the game's
+   other music: the chords, the beat, the bass line and the arpeggio. A song plays in parts: I the intro (the beat and the
+   bass), L the build-up (the chords, the claps and the arpeggio come in), A and B the drops (the tunes), K the break (no beat,
+   big chords) and O the ending. */
+const BX_SONGS = [
+  { id: 'frogpond', name: 'Frog Pond Jam', by: 'ben', bpm: 96, level: 1, chords: 'F Dm Bb C', beat: 'house', bass: 'bounce', arp: 'skip', arpWave: 'triangle', arpVol: 1.7, arpLen: 2.4, leadWaves: ['triangle', 'square'], leadVol: 1.1, col: '#3ddc6b',
+    a: 'A5 . F5 . A5 C6 - . | D6 . A5 . F5 A5 - . | Bb5 . D6 . Bb5 F5 . G5 | G5 . E5 . C5 - - .',
+    b: 'C6 - A5 - F5 - A5 . | D6 - C6 - A5 - F5 . | D6 . C6 . Bb5 . A5 . | G5 - - - E5 - G5 .' },
+  { id: 'cheese', name: 'Cheese Formula Funk', by: 'yohan', bpm: 104, level: 2, chords: 'Em G D A', beat: 'disco', bass: 'acid', bassTone: 'acid', bassVol: 0.85, arp: 'funky', arpWave: 'square', arpVol: 0.8, leadWaves: ['square', 'sawtooth'], leadBright: 2600, col: '#ffd23d',
+    a: 'E5 . . G5 . E5 D5 E5 | . B5 . G5 D5 . E5 . | F#5 . . A5 . F#5 E5 D5 | E5 - . C#5 . E5 - .',
+    b: 'B5 . B5 . A5 G5 . E5 | G5 . A5 B5 . D6 - . | A5 . A5 . F#5 A5 . D6 | C#6 - - . A5 . E5 .' },
+  { id: 'stomp', name: 'Strongman Stomp', by: 'frankie', bpm: 108, level: 2, chords: 'Dm Bb C A', beat: 'hard', bass: 'drive', arp: null, punch: 1.12, leadWaves: ['sawtooth', 'square'], col: '#ff4d6d',
+    a: 'D5 . D5 . F5 . A5 . | Bb5 - A5 - F5 - D5 . | C5 . E5 . G5 . C6 . | C#6 - - - A5 - E5 .',
+    b: 'A5 . A5 . A5 F5 D6 . | D6 . C6 . Bb5 . F5 . | G5 . G5 . G5 E5 C6 . | A5 - C#6 - E6 - - .' },
+  { id: 'kiwidisco', name: 'Kiwi Dash Disco', by: 'james', bpm: 116, level: 3, chords: 'Am Dm G C', beat: 'disco', bass: 'octave', arp: 'funky', arpWave: 'square', arpVol: 0.8, col: '#ff7ad9',
+    a: 'E5 . A5 . C6 . B5 A5 | F5 . A5 . D6 - C6 . | B5 . G5 . D6 . B5 G5 | C6 - - . E6 . C6 .',
+    b: 'A5 A5 . E6 . C6 A5 . | D6 D6 . F6 . D6 A5 . | G5 G5 . D6 . B5 G5 . | E6 - D6 - C6 - B5 .' },
+  { id: 'ninja', name: 'Ninja Night', by: 'naseer', bpm: 120, level: 3, chords: 'Em C D B', beat: 'techno', bass: 'roll', arp: 'trance', arpWave: 'triangle', arpVol: 1.4, leadWaves: ['square', 'square'], leadVol: 0.95, col: '#e63946',
+    a: 'E5 . G5 A5 . B5 . A5 | G5 . E5 - . G5 . E5 | D5 . F#5 A5 . D6 . A5 | B5 - - . D#6 . F#6 .',
+    b: 'B5 . . E6 . D6 B5 . | C6 . . G5 . E5 G5 . | A5 . . D6 . F#6 D6 . | D#6 - B5 - F#5 - B5 .' },
+  { id: 'goal', name: 'Golden Goal', by: 'ollie', bpm: 124, level: 3, chords: 'G D Em C', beat: 'house', bass: 'gallop', arp: 'trance', col: '#ffb02e',
+    a: 'B5 . B5 . D6 . B5 . | A5 . A5 . F#5 - D5 . | G5 . G5 . B5 . E6 . | D6 - C6 - B5 - A5 .',
+    b: 'D6 - - B5 D6 - G6 . | F#6 - - D6 A5 - . . | E6 - - B5 G5 - B5 . | C6 - E6 - D6 - - .' },
+  { id: 'drone', name: 'Drone Zone', by: 'spencer', bpm: 126, level: 4, chords: 'Cm Ab Bb G', beat: 'electro', bass: 'bleep', bassTone: 'square', bassVol: 0.75, arp: 'bleep', arpWave: 'square', arpVol: 0.9, leadWaves: ['square', 'sawtooth'], col: '#2fb6ff',
+    a: 'G5 . C6 . Eb6 . C6 G5 | Ab5 . C6 . Eb6 - C6 . | Bb5 . D6 . F6 . D6 Bb5 | B5 - D6 - G6 - - .',
+    b: 'C6 C6 . G5 . C6 Eb6 . | Eb6 Eb6 . C6 . Ab5 C6 . | D6 D6 . Bb5 . F6 D6 . | D6 - B5 - G5 - B5 .' },
+  { id: 'keytar', name: 'Keytar Party', by: 'kensey', bpm: 128, level: 4, chords: 'Bb F Gm Eb', beat: 'techno', bass: 'offbeat', arp: 'rise', col: '#e0428f',
+    a: 'F5 . Bb5 . D6 . C6 Bb5 | A5 . C6 . F6 - C6 . | Bb5 . D6 . G6 . F6 D6 | Eb6 - D6 - Bb5 - G5 .',
+    b: 'D6 . D6 C6 . Bb5 . F5 | C6 . C6 Bb5 . A5 . F5 | Bb5 . Bb5 A5 . G5 . D6 | Eb6 - - - G6 - F6 .' },
+  { id: 'icebomb', name: 'Ice Bomb Breakdown', by: 'jaxxs', bpm: 134, level: 5, chords: 'F#m D A E', beat: 'hard', bass: 'roll', arp: 'box', arpWave: 'sine', arpVol: 1.8, arpBreak: true, padBright: 0.8, col: '#8fe3ff',
+    a: 'C#6 . A5 . F#5 . A5 C#6 | D6 . A5 . F#5 - A5 . | E6 . C#6 . A5 . C#6 E6 | G#5 - B5 - E6 - - .',
+    b: 'F#6 . E6 . C#6 . A5 . | F#6 . E6 . D6 . A5 . | E6 . E6 . C#6 E6 A6 . | G#6 - - - E6 - B5 .' },
+  { id: 'speccy', name: 'Speccy Leap', by: 'ryan', bpm: 140, level: 5, chords: 'D A Bm G', beat: 'hard', bass: 'drive', arp: 'rise', punch: 1.1, col: '#b06bff',
+    a: 'F#5 A5 D6 . A5 . D6 . | E6 . C#6 . A5 . E5 . | F#5 B5 D6 . B5 . F#6 . | G6 - F#6 - D6 - B5 .',
+    b: 'A5 . A5 . D6 . F#6 . | E6 . C#6 . E6 . A6 . | F#6 . D6 . B5 . D6 . | D6 - B5 - G5 - A5 .' }
+];
+const bxSongDef = (id) => BX_SONGS.find((s) => s.id === id) || BX_SONGS[0];
+
+function bxNoteNum(s) { // "C#6" → 85 (MIDI)
+  const m = /^([A-G])([#b]?)(\d)$/.exec(s);
+  if (!m) throw new Error('Beat Crew: not a note: ' + s);
+  return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+}
+function bxLead(str) { // four bars of a tune → 32 eighth notes: { n, len } where a note starts (len: eighths, until the next note or rest)
+  const raw = str.replace(/\|/g, ' ').trim().split(/\s+/).map((x) => (x === '-' ? 0 : x === '.' ? -1 : bxNoteNum(x)));
+  if (raw.length !== 32) throw new Error('Beat Crew: a tune needs 32 eighth notes, not ' + raw.length);
+  return raw.map((n, i) => { if (!(n > 0)) return null; let len = 1; while (len < 6 && raw[(i + len) % 32] === 0) len++; return { n, len }; });
+}
+function bxForm(bpm) { return bpm < 110 ? 'I4 L4 A8 K4 B8 O2' : bpm < 130 ? 'I4 L4 A8 K4 B8 A4 O2' : 'I4 L4 A8 K4 B8 A8 O2'; } // about a minute and a bit each
+const BX_SONG_CACHE = {};
+function bxSong(id) { // everything about a song that the music and the arrows need
+  if (BX_SONG_CACHE[id]) return BX_SONG_CACHE[id];
+  const def = bxSongDef(id), T = Object.assign({}, def);
+  T.prog = def.chords.split(' ').map(chordFor);
+  T.arpVol = (def.arpVol || 1) * 0.85; // (a little quieter, so the tune the arrows follow stands out)
+  const bars = [];
+  (def.form || bxForm(def.bpm)).split(' ').forEach((tok) => { const part = tok[0], n = +tok.slice(1); for (let i = 0; i < n; i++) bars.push({ part, i, n, chord: part === 'O' ? 0 : i % 4 }); });
+  const S = { id: def.id, def, T, st: 15 / def.bpm, beat: 60 / def.bpm, a: bxLead(def.a), b: bxLead(def.b), bars };
+  S.steps = bars.length * 16; S.len = S.steps * S.st;
+  return (BX_SONG_CACHE[id] = S);
+}
+
+/* ---------- the arrows for a song: built from the very same parts the music plays ---------- */
+function bxRanks(pitches) { // spreads a phrase's notes over the four lanes, lowest on the left, highest on the right
+  const u = [...new Set(pitches)].sort((a, b) => a - b), n = u.length;
+  return (p) => { const i = u.indexOf(p); return n <= 1 ? 1 : n <= 4 ? Math.round((i * 3) / (n - 1)) : Math.min(3, Math.floor((i * 4) / n)); };
+}
+const BX_BEATLANES = [0, 3, 1, 2, 3, 0, 2, 1]; // the beat's arrows: left, right, down, up...
+function bxChart(S, level) {
+  const T = S.T, st = S.st, out = [], D = BEATS[T.beat], hard = level === 2, easy = level === 0;
+  const add = (step, lane, o) => out.push(Object.assign({ step, t: step * st, lane, len: 0, pitch: null, src: 'beat' }, o || {}));
+  let beatN = 0;
+  const beatNote = (step, accent) => { add(step, BX_BEATLANES[beatN++ % BX_BEATLANES.length], { pitch: T.prog[S.bars[Math.floor(step / 16)].chord].bass + 24, src: accent ? 'kick' : 'hat' }); };
+  S.bars.forEach((bar, bi) => {
+    const s0 = bi * 16, C = T.prog[bar.chord];
+    if (bar.part === 'I' || (bar.part === 'O' && bar.i < bar.n - 1)) { // the beat
+      const full = bar.part === 'O' || bar.i >= 2;
+      for (let k = 0; k < 16; k++) {
+        const kick = D.k[k] && k % 2 === 0;
+        if (easy ? kick && k % 8 === 0 : kick && (full || hard || k % 8 === 0)) beatNote(s0 + k, true);
+        else if (hard && full && k % 4 === 2 && (D.h[k] || D.o[k])) beatNote(s0 + k, false); // the off-beat hi-hats
+      }
+    } else if (bar.part === 'O') { // the last bar: one big hit on the first beat, held as the last chord rings out
+      const lane = 1, len = st * 12;
+      add(s0, lane, { pitch: C.pad[0] + 12, len, src: 'end' });
+      if (hard) add(s0, 2, { pitch: C.pad[2] + 12, len, src: 'end' });
+    } else if (bar.part === 'L') { // the build-up: the arpeggio (or the beat, for a song without one)
+      const A = T.arp && ARPS[T.arp], group = S.bars.slice(bi - bar.i, bi - bar.i + bar.n), pitches = [];
+      if (A) group.forEach((g) => { const CC = T.prog[g.chord]; for (let k = 0; k < 16; k++) if (A[k] >= 0) pitches.push(CC.arp[A[k] % 3] + 12 * Math.floor(A[k] / 3)); });
+      const lane = bxRanks(pitches);
+      for (let k = 0; k < 16; k++) {
+        const on = easy ? k % 8 === 0 : hard ? k % 2 === 0 : k % 4 === 0;
+        if (!on) continue;
+        if (A && A[k] >= 0) { const p = C.arp[A[k] % 3] + 12 * Math.floor(A[k] / 3); add(s0 + k, lane(p), { pitch: p, src: 'arp' }); }
+        else if (!A && (D.k[k] || D.c[k])) beatNote(s0 + k, !!D.k[k]);
+      }
+    } else if (bar.part === 'A' || bar.part === 'B') { // the drops: the tune
+      const lead = bar.part === 'A' ? S.a : S.b, lane = bxRanks(lead.filter(Boolean).map((e) => e.n)), q = bar.i % 4;
+      if (hard) { // Hard: every note of the tune
+        for (let j = 0; j < 8; j++) {
+          const ev = lead[q * 8 + j], k = j * 2;
+          if (!ev) continue;
+          const len = ev.len >= 2 ? ev.len * st * 2 * 0.8 : 0, l = lane(ev.n);
+          add(s0 + k, l, { pitch: ev.n, len, src: 'lead' });
+          if (q === 0 && j === 0) add(s0, 3 - l, { pitch: ev.n, len, src: 'lead' }); // (two at once, at the start of every tune)
+        }
+      } else { // Easy and Normal: right on the beat (every beat on Normal, every other beat on Easy): the tune's note when it has one there, or the drum
+        for (let j = 0; j < 8; j += easy ? 4 : 2) {
+          const ev = lead[q * 8 + j], k = j * 2, at = (s0 + k) * st;
+          if (out.some((n) => n.len && at > n.t - 1e-6 && at < n.t + n.len + st * 0.5)) continue; // (a long arrow is still going)
+          if (ev) add(s0 + k, lane(ev.n), { pitch: ev.n, len: ev.len >= (easy ? 4 : 3) ? ev.len * st * 2 * 0.8 : 0, src: 'lead' });
+          else beatNote(s0 + k, true);
+        }
+      }
+    } else if (bar.part === 'K') { // the break: hold the big chords
+      const roots = S.bars.slice(bi - bar.i, bi - bar.i + bar.n).map((g) => T.prog[g.chord].pad[0]), lane = bxRanks(roots);
+      if (hard) { add(s0, lane(C.pad[0]), { pitch: C.pad[0] + 12, len: st * 6.5, src: 'chord' }); add(s0 + 8, 3 - lane(C.pad[0]), { pitch: C.pad[1] + 12, len: st * 6.5, src: 'chord' }); }
+      else add(s0, lane(C.pad[0]), { pitch: C.pad[0] + 12, len: st * 13, src: 'chord' });
+    }
+  });
+  out.sort((a, b) => a.t - b.t || a.lane - b.lane);
+  // Easy: never two arrows closer than a beat. Everywhere: no two arrows on the same lane at once, and no hold running into the next arrow on its lane
+  const keep = [];
+  for (const n of out) {
+    if (easy && keep.length && n.t - keep[keep.length - 1].t < S.beat * 0.99) continue;
+    if (keep.some((m) => m.lane === n.lane && Math.abs(m.t - n.t) < 1e-6)) continue;
+    keep.push(n);
+  }
+  keep.forEach((n, i) => {
+    if (!n.len) return;
+    const next = keep.slice(i + 1).find((m) => m.lane === n.lane);
+    if (next && n.t + n.len > next.t - st * 1.5) n.len = Math.max(0, next.t - st * 1.5 - n.t);
+    if (n.len < st * 3) n.len = 0; // (too short to be worth holding)
+  });
+  return keep;
+}
+
+/* ---------- the music, played on the audio clock ---------- */
+const BX = { M: null, timer: 0 }; // the song that's playing (just on this device)
+const BX_VOL = 0.5; // (the song is the game: louder than the usual music, which is MUSIC_VOL)
+const BXC = { ct: -1, pt: 0 };
+function bxAudioOn() { return !!(SND.ctx && SAVE.sound && SND.ctx.state === 'running'); }
+function bxCtxNow() { // the audio clock, smoothed between its little jumps
+  const ctx = SND.ctx, ct = ctx.currentTime, pn = performance.now();
+  if (ct !== BXC.ct) { BXC.ct = ct; BXC.pt = pn; }
+  return ct + (ctx.state === 'running' ? clamp((pn - BXC.pt) / 1000, 0, 0.05) : 0);
+}
+function bxHeard() { // the audio clock as you hear it: the time of the sound coming out of the speakers right now
+  const ctx = SND.ctx;
+  let h = bxCtxNow() - (ctx.baseLatency || 0) - (ctx.outputLatency || 0);
+  if (ctx.state === 'running' && ctx.getOutputTimestamp) { // (the browser can say exactly, on most computers and phones)
+    try { const ts = ctx.getOutputTimestamp(); if (ts && ts.contextTime > 0 && ts.performanceTime > 0) { const o = ts.contextTime + clamp((performance.now() - ts.performanceTime) / 1000, 0, 0.1); if (Math.abs(o - h) < 0.4) h = o; } } catch (e) { /* ignore */ }
+  }
+  return h - (SAVE.beatsOffset || 0) / 1000; // (and "Check timing" can move it, for slow speakers and headphones)
+}
+function bxSongTime(M) { // seconds since the song's first beat
+  if (M.clock === 'audio' && SND.ctx) return bxHeard() - M.t0;
+  return M.raw + (M.paused || !M.rawAt ? 0 : clamp((performance.now() - M.rawAt) / 1000, 0, 0.1));
+}
+function bxAt(M, stamp) { // the song's time when something happened (stamp: like performance.now())
+  return bxSongTime(M) - (stamp != null ? clamp((performance.now() - stamp) / 1000, 0, 0.25) : 0);
+}
+function bxPlayStep(M, s, t) { // one sixteenth of the song
+  const S = M.song, bar = S.bars[Math.floor(s / 16)];
+  if (!bar) return;
+  const k = s % 16, st = S.st, T = S.T, C = T.prog[bar.chord], D = BEATS[T.beat], p = bar.part, last = p === 'O' && bar.i === bar.n - 1;
+  const drums = p !== 'K' && !(last && k > 0), lift = p === 'L', open = lift ? (bar.i + k / 16) / bar.n : 1;
+  if (drums) {
+    if (D.k[k]) { SND.kick(t, T.punch || 1); SND.pump(t, st); }
+    if (p !== 'I' && D.c[k]) SND.clap(t, lift ? 0.5 + 0.4 * open : 0.85);
+    if (D.h[k]) SND.hat(t, D.h[k], false);
+    if (p !== 'I' && D.o[k]) SND.hat(t, 1, true);
+  }
+  if (p === 'K' && bar.i === bar.n - 1 && k % (k < 8 ? 4 : k < 12 ? 2 : 1) === 0) SND.clap(t, 0.25 + 0.6 * k / 16); // a clap roll into the drop
+  if (p !== 'K' && !(p === 'I' && bar.i < 2) && !(last && k > 0)) { const b = BASSES[T.bass][k]; if (b) SND.bass(C.bass + b - 1, t, st, T, k % 4 === 2); }
+  if (p !== 'I' && (k === 0 || M.padNow)) SND.pad(C.pad, t, st * (last ? 24 : 16 - k), T, p === 'K' ? 1 : lift ? 0.35 + 0.65 * open : 1, false);
+  M.padNow = false; // (after a pause, the chord comes straight back in)
+  if (p === 'K' && (k === 0 || (k === 8 && M.level === 2))) { // the break: each long arrow starts with a chord you can hear (and a soft thump)
+    SND.pluck(C.arp[k ? 1 : 0], t, st * 2, T, 0.8); SND.pluck(C.arp[2] + (k ? 0 : 12), t, st * 2, T, 0.8);
+    if (!k) SND.kick(t, 0.45);
+  }
+  if (T.arp && (lift || p === 'A' || p === 'B' || (p === 'K' && T.arpBreak)) && !last) {
+    const a = ARPS[T.arp][k];
+    if (a >= 0) SND.pluck(C.arp[a % 3] + 12 * Math.floor(a / 3), t, st, T, lift ? 0.25 + 0.75 * open : p === 'K' ? 0.5 : 1);
+  }
+  if ((p === 'A' || p === 'B') && k % 2 === 0) {
+    const ev = (p === 'A' ? S.a : S.b)[(bar.i % 4) * 8 + k / 2];
+    if (ev) SND.lead(ev.n, t, ev.len * st * 2, T, M.quietLead ? 0.42 : 1.2); // (louder than in the levels, so you can hear the notes the arrows follow. Kensey plays the tune himself, so it's softer for him)
+  }
+  if (k === 0 && (((p === 'A' || p === 'B') && bar.i === 0) || last)) SND.crash(t); // the drop!
+  if (p === 'K' && bar.i === bar.n - 1 && k === 0) SND.riser(t, st * 16);
+}
+function bxClick(t, accent) { // the count-in: sticks, clicking in time
+  const c = SND.ctx; if (!c || !SAVE.sound) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(accent ? 2100 : 1600, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.002); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  o.connect(g); g.connect(SND.master); o.start(t); o.stop(t + 0.06);
+  SND.burst(t, 0.03, 0.12, 3800, 'bandpass', 2, SND.master);
+}
+function bxPump() { // queues the song up a little way ahead (every frame, and on a timer in case the frames are slow)
+  const M = BX.M;
+  if (!M || !G || G.mini !== M) { bxStopAudio(); return; }
+  if (M.paused || !M.started) return;
+  if (M.clock === 'step') { if (!M.over && bxAudioOn()) bxSwitch(M, 'audio'); return; } // (the sound has started up: on to the audio clock)
+  if (!SND.ctx || SND.ctx.state !== 'running' || !SAVE.sound) return;
+  const ctx = SND.ctx, now = ctx.currentTime, until = now + 0.3, S = M.song;
+  while (M.cnext < 0 && M.t0 + M.cnext * S.beat < until) { const t = M.t0 + M.cnext * S.beat; if (t > now - 0.02) bxClick(t, M.cnext === -4); M.cnext++; }
+  while (M.next < S.steps && M.t0 + M.next * S.st < until) {
+    const t = M.t0 + M.next * S.st;
+    if (t > now - 0.04) bxPlayStep(M, M.next, Math.max(t, now)); // (anything it missed while the page was asleep is skipped)
+    M.next++;
+  }
+}
+function bxStartAudio(M) {
+  BX.M = M; clearInterval(BX.timer); BX.timer = setInterval(bxPump, 40);
+  if (!SND.ctx) return;
+  const t = SND.ctx.currentTime;
+  if (SND.echo) { SND.echo.delayTime.setValueAtTime(M.song.st * 3, t); SND.echoSt = -1; } // the echo keeps the song's time
+  if (SND.musicGain) { const g = SND.musicGain.gain; g.cancelScheduledValues(t); g.setValueAtTime(BX_VOL, t); }
+}
+function bxStopAudio() {
+  clearInterval(BX.timer); BX.timer = 0; BX.M = null;
+  if (SND.musicGain && SND.ctx) { const g = SND.musicGain.gain, t = SND.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(MUSIC_VOL, t + 0.4); }
+}
+function bxMute(on) { // pausing: the song goes quiet at once
+  if (!SND.musicGain || !SND.ctx) return;
+  const g = SND.musicGain.gain, t = SND.ctx.currentTime;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 0 : BX_VOL, t + 0.03);
+}
+function bxSwitch(M, want) { // the sound came on (or went off): carry on from the same spot on the other clock
+  const at = bxSongTime(M);
+  if (want === 'audio' && SND.ctx) {
+    M.clock = 'audio'; M.t0 = bxHeard() - at;
+    M.next = Math.max(0, Math.ceil((at + 0.05) / M.song.st)); M.cnext = Math.min(0, Math.ceil((at + 0.05) / M.song.beat)); M.padNow = true;
+    bxStartAudio(M);
+  } else { M.clock = 'step'; M.raw = at; M.rawAt = performance.now(); }
+}
+
+/* ---------- the sounds of each friend hitting the arrows (in tune with the song) ---------- */
+function bxHitSound(fx, pitch, j) {
+  const c = SND.ctx; if (!c || !SAVE.sound) return;
+  const t = c.currentTime, f = mtof(pitch || 72), vol = j === 'perfect' ? 1 : j === 'great' ? 0.85 : 0.7;
+  const tone = (fr, d, type, v, slide, at) => SND.tone(fr, d, type, v * vol, slide || 0, at || 0);
+  switch (fx) {
+    case 'slash': SND.burst(t, 0.12, 0.22 * vol, 3600, 'bandpass', 1.4, SND.master); tone(f * 2, 0.06, 'triangle', 0.05); break;
+    case 'smash': tone(150, 0.14, 'sine', 0.3, -80); SND.burst(t, 0.07, 0.2 * vol, 900, 'lowpass', 1, SND.master); break;
+    case 'zap': tone(f * 2, 0.09, 'square', 0.05, -f); break;
+    case 'ice': tone(f * 4, 0.16, 'sine', 0.09); SND.burst(t, 0.05, 0.1 * vol, 7000, 'highpass', 1, SND.master); break;
+    case 'charge': [0, 0.018, 0.036].forEach((d) => SND.burst(t + d, 0.05, 0.14 * vol, 8000, 'highpass', 2, SND.master)); break; // a tambourine
+    case 'kick': tone(110, 0.1, 'sine', 0.3, -60); break;
+    case 'frog': tone(260, 0.05, 'square', 0.05, -60); tone(230, 0.06, 'square', 0.05, -70, 0.06); break; // ribbit
+    case 'mark': SND.burst(t, 0.06, 0.24 * vol, 600, 'lowpass', 1.5, SND.master); tone(f, 0.05, 'triangle', 0.06); break;
+    case 'note': tone(f, 0.24, 'triangle', 0.11); tone(f * 2, 0.12, 'square', 0.022); break; // Kensey's keytar plays the tune
+    case 'cheese': tone(f * 2, 0.08, 'sine', 0.1); break; // a calculator beep, in tune
+    default: tone(f, 0.08, 'triangle', 0.06);
+  }
+}
+
+/* ---------- the game ---------- */
+MINI_INFO.beats = { title: 'BEAT CREW!', goal: 'Hit each arrow as it reaches the targets, in time with the music.', col: '#b42fd6', music: 'quiet' };
+MINI_GAMES.beats = {
+  lanes: true, // (a column of the screen for each arrow on a touch screen, and no joystick)
+  buttons: [],
+  noPoo: true,
+  zone() { return { x0: 0, x1: 0, y0: 0, y1: 0 }; },
+  help: {
+    touch: 'Tap the arrow columns as the arrows reach the targets, in time with the music. Keep holding for long arrows. When your power meter is full, tap POWER!',
+    keys: 'Press ← ↓ ↑ → (or A S W D) as the arrows reach the targets, in time with the music. Hold for long arrows. Space uses your power when it\'s full.',
+    keys2: ['A S W D hit the arrows, Q is your power.', 'The arrow keys hit the arrows, Enter is your power.'],
+    touch2: 'Tap your arrow columns as the arrows reach the targets. Hold for long arrows. Tap POWER when it\'s full!',
+    pad: (N) => `Press the D-pad or the four buttons as the arrows reach the targets. Hold for long arrows. ${N.charge} or a shoulder button uses your power.`
+  },
+  size(aw, ah) {
+    if (ah > aw * 1.1) return { w: 540, h: Math.round(clamp((540 * ah) / aw, 720, 1100)), vert: true };
+    const h = Math.round(clamp((1180 * ah) / aw, 420, 540)); // (a little shorter on a phone on its side, so it fills the screen)
+    return { w: Math.round(clamp((h * aw) / ah, 760, 1180)), h, vert: false };
+  },
+  faces(M) { return M.sides.length > 1 ? [M.sides[0].who, M.sides[1].who] : null; },
+  rival(c, x, S, t) { bxRivalArt(c, x, S, t, G.mini); }, // just you: the song's record, spinning
+  kicker(M) { return `${BX_DIFF[M.level].name.toUpperCase()}: ${M.song.def.name.toUpperCase()}${M.sides.length > 1 ? ' SHOWDOWN' : ''}`; },
+  start(M) {
+    const A = G.arcade || {}, B = A.beats || {}, S = bxSong(B.song || 'frogpond');
+    M.song = S; M.level = clamp(A.level != null ? A.level : 1, 0, 2); M.fall = BX_DIFF[M.level].fall;
+    M.chart = bxChart(S, M.level);
+    const sides = (A.sides || [{ who: M.kids[0].id, pl: 0 }]).slice(0, 2);
+    M.sides = sides.map((s, i) => bxSide(M, s.who, s.pl, i));
+    M.quietLead = M.sides.some((s) => s.who === 'kensey' && !s.cpu);
+    M.started = false; M.over = false; M.paused = false; M.resumeAt = null; M.raw = -9; M.rawAt = 0; M.pos = -9; M.clock = 'step'; M.t0 = 0; M.next = 0; M.cnext = -4;
+    M.pre = Math.ceil(Math.max(4 * S.beat, M.fall + 0.6) / S.beat - 1e-6) * S.beat; // the count-in: at least four beats, and long enough for the first arrows to fall in
+    M.end = Math.max(S.len, ...M.chart.map((n) => n.t + n.len)) + 0.6; M.finT = 0; M.result = null; M.drop = null;
+    const st = BX_STYLE[M.sides[0].who] || BX_STYLE.naseer;
+    M.goalText = M.sides.length > 1
+      ? `${M.song.def.name}. Hit each arrow as it reaches the targets, in time with the music. The most points wins, and the winner drops the mic!`
+      : `${M.song.def.name}. Hit each arrow as it reaches the targets, in time with the music. ${st.how} Fill the power meter for ${st.power}!`;
+  },
+  update(M, dt) { bxUpdate(M, dt); },
+  draw(c, t, M, Ly) { bxDraw(c, t, M, Ly); },
+  hud(c, t, M) { bxHud(c, t, M); }
+};
+function bxSide(M, who, pl, i) { // one player (or the computer) and their copy of the arrows
+  const cpu = pl < 0, skill = BX_CPU[M.level];
+  const notes = M.chart.map((n) => {
+    const o = Object.assign({}, n, { j: null });
+    if (cpu) { // how the computer will do on this one
+      const r = Math.random();
+      o.cpuJ = r < skill[0] ? 'perfect' : r < skill[0] + skill[1] ? 'great' : r < skill[0] + skill[1] + skill[2] ? 'good' : 'miss';
+      o.cpuD = (o.cpuJ === 'perfect' ? rand(-0.03, 0.03) : o.cpuJ === 'great' ? pick([-1, 1]) * rand(0.06, 0.085) : pick([-1, 1]) * rand(0.1, 0.125)) * BX_DIFF[M.level].win;
+      o.cpuDrop = Math.random() < 0.1; // (lets go of a long arrow too early)
+    }
+    return o;
+  });
+  return { who, pl, cpu, i, notes, score: 0, combo: 0, maxCombo: 0, lostCombo: 0, hype: 0.5, power: 0, counts: { perfect: 0, great: 0, good: 0, miss: 0, saved: 0 }, holdPts: 0, bonus: 0, powers: 0,
+    focusT: 0, autoN: 0, shield: 0, shieldT: 0, tripleN: 0, tripleT: 0, frogT: 0, speccyT: 0, encoreT: 0, anyT: 0, flash: [0, 0, 0, 0], down: [false, false, false, false], padPrev: [false, false, false, false, false],
+    fx: [], jTxt: '', jCol: INK, jT: 0, poseT: 0, poseLane: 0, oopsT: 0, powT: 0, powName: '', next: 0 };
+}
+const bxWin = (M, S) => { const k = BX_DIFF[M.level].win; return S.focusT > 0 ? { perfect: BX_WIN.good * k, great: BX_WIN.good * k, good: BX_WIN.good * k * 1.1 } : { perfect: BX_WIN.perfect * k, great: BX_WIN.great * k, good: BX_WIN.good * k }; };
+const bxMult = (S) => (S.speccyT > 0 ? 8 : 1 + Math.floor(Math.min(S.combo, 30) / 10));
+const bxPowerOn = (S) => S.focusT > 0 || S.autoN > 0 || S.shield > 0 || S.tripleN > 0 || S.frogT > 0 || S.speccyT > 0 || S.encoreT > 0 || S.anyT > 0;
+
+function bxBegin(M) { // the title card's done: the count-in clicks, and then the song
+  M.started = true; M.phase = 'play'; M.t = 0;
+  SND.init(); SND.wake();
+  M.raw = -M.pre - 0.08; M.rawAt = performance.now(); M.pos = M.raw; M.cnext = -4; M.next = 0;
+  if (bxAudioOn()) { M.clock = 'audio'; M.t0 = SND.ctx.currentTime + 0.08 + M.pre; bxStartAudio(M); }
+  else { M.clock = 'step'; BX.M = M; clearInterval(BX.timer); BX.timer = setInterval(bxPump, 40); }
+  miniHelpToast(); toastT = Math.max(4, M.pre + 1.5); // (gone soon after the song starts, so it doesn't hide the arrows)
+}
+function bxUpdate(M, dt) {
+  if (!M.started) { if (M.phase === 'intro' && M.t <= 2.5) return; bxBegin(M); } // (no 3, 2, 1: the song has its own count-in)
+  if (M.paused) return;
+  if (M.clock === 'step') { M.raw += dt; M.rawAt = performance.now(); }
+  bxPump();
+  const now = bxSongTime(M), guess = M.pos + dt;
+  M.pos = Math.abs(now - guess) > 0.04 ? now : guess + (now - guess) * 0.3; // (smoothed for drawing: the audio clock moves in little steps)
+  M.now = now;
+  for (const S of M.sides) bxSideUpdate(M, S, now, dt);
+  bxPadLanes(M);
+  if (!M.over && now > M.end && M.sides.every((S) => S.notes.every((n) => n.j))) bxFinish(M);
+  if (M.over) M.finT += dt;
+  M.cheerT = Math.max(0, (M.cheerT || 0) - dt);
+  if (M.drop) {
+    const D = M.drop; D.t += dt;
+    if (D.hold > 0) D.hold -= dt; // (held up high for a moment...)
+    else if (!D.rest) {
+      D.vy += 1500 * dt; D.y += D.vy * dt; D.rot += D.vr * dt;
+      if (D.y > D.floor) { D.y = D.floor; if (!D.landed) { D.landed = true; D.landT = D.t; SND.sfx('thud'); SND.sfx('crowd'); G.shake = 0.35; } D.vy = -D.vy * 0.3; D.vr *= 0.5; if (Math.abs(D.vy) < 60) D.rest = true; }
+    }
+  }
+}
+function bxSideUpdate(M, S, now, dt) {
+  const W = bxWin(M, S);
+  for (const k of ['focusT', 'frogT', 'speccyT', 'encoreT', 'anyT', 'jT', 'poseT', 'oopsT', 'powT', 'shieldT', 'tripleT', 'streakT']) S[k] = Math.max(0, (S[k] || 0) - dt);
+  if (S.streakT > 0) bxStreakBeats(M, S, 1 - S.streakT / BX_STREAK_T);
+  if (S.shieldT <= 0) S.shield = 0;
+  if (S.tripleT <= 0) S.tripleN = 0;
+  for (let l = 0; l < 4; l++) S.flash[l] = Math.max(0, S.flash[l] - dt);
+  for (let l = 0; l < 4; l++) S.down[l] = S.cpu ? S.notes.some((n) => n.holding && n.lane === l) : bxHeldLane(M, S, l);
+  // the computer plays (and uses its power as soon as it's worth it)
+  if (S.cpu && !M.over) {
+    for (const n of S.notes) { if (n.t > now + 0.2) break; if (!n.j && !n.bonus && n.cpuJ !== 'miss' && now >= n.t + n.cpuD) bxHit(M, S, n, n.cpuD, n.lane); }
+    if (S.power >= 1 && !bxPowerOn(S) && (S.who !== 'james' || S.lostCombo > S.combo) && (S.who !== 'frankie' || S.notes.filter((n) => !n.j && n.t > now && n.t - now < M.fall * 0.8).length >= 4)) bxPower(M, S);
+  }
+  // Spencer's drone hits arrows by itself
+  if (S.autoN > 0) for (const n of S.notes) { if (n.t > now) break; if (!n.j && !n.bonus && S.autoN > 0) { bxHit(M, S, n, 0, n.lane, true); n.auto = true; S.autoN--; } }
+  // long arrows: keep holding to the end
+  for (const n of S.notes) {
+    if (!n.holding) continue;
+    const end = n.t + n.len, held = n.auto || (S.cpu ? !n.cpuDrop || now < n.t + n.len * 0.5 : S.down[n.lane] || (S.anyT > 0 && S.down.some(Boolean)));
+    if (now >= end) { n.holding = false; n.held = 'ok'; const pts = Math.round(120 * bxMult(S)); S.score += pts; S.holdPts += pts; bxFx(M, S, n.lane, 'held'); }
+    else if (!held && now < end - 0.12) { n.holding = false; n.held = 'drop'; S.jTxt = 'LET GO!'; S.jCol = '#9a97b8'; S.jT = 0.5; }
+    else { const pts = 260 * dt * bxMult(S); S.score += pts; S.holdPts += pts; } // points for every moment you hold on
+  }
+  // arrows that went past: missed
+  for (let i = S.next; i < S.notes.length; i++) {
+    const n = S.notes[i];
+    if (n.t > now - W.good) break;
+    if (!n.j) { if (n.bonus) n.j = 'gone'; else bxMiss(M, S, n); }
+  }
+  while (S.next < S.notes.length && S.notes[S.next].j) S.next++;
+  for (const f of S.fx) f.life -= dt;
+  S.fx = S.fx.filter((f) => f.life > 0);
+}
+function bxHit(M, S, n, d, lane, auto) {
+  if (n.bonus) { n.j = 'got'; const pts = 500 * bxMult(S); S.score += pts; S.bonus += pts; bxFx(M, S, n.lane, 'frogbonus'); if (!S.cpu) SND.sfx('ribbit'); return; }
+  const W = bxWin(M, S), a = Math.abs(d);
+  const j = auto || a <= W.perfect ? 'perfect' : a <= W.great ? 'great' : 'good';
+  n.j = j; n.d = d; S.counts[j]++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
+  S.hype = clamp(S.hype + BX_HYPE[j], 0, 1);
+  if (!bxPowerOn(S) && !auto) S.power = Math.min(1, S.power + BX_POW[j]); // (a power's own hits don't fill the meter back up)
+  let pts = BX_PTS[j] * bxMult(S);
+  if (S.tripleN > 0) { pts *= 3; S.tripleN--; bxFx(M, S, n.lane, 'goal'); }
+  if (S.encoreT > 0) pts *= 2;
+  S.score += pts;
+  if (n.len > 0) n.holding = true;
+  S.jTxt = j === 'perfect' ? 'PERFECT!' : j === 'great' ? 'GREAT!' : 'GOOD'; S.jCol = j === 'perfect' ? '#ffd23d' : j === 'great' ? '#3ddc6b' : '#2fb6ff'; S.jT = 0.5;
+  S.poseT = 0.22; S.poseLane = n.lane; S.flash[n.lane] = Math.max(S.flash[n.lane], 0.12);
+  bxFx(M, S, n.lane, auto ? 'zap' : (BX_STYLE[S.who] || {}).fx, j);
+  if (!S.cpu) {
+    bxHitSound(auto ? 'zap' : (BX_STYLE[S.who] || {}).fx, n.pitch, j);
+    if (S.encoreT > 0 && SND.ctx) { const bar = M.song.bars[Math.floor(n.step / 16)]; if (bar) SND.chord(M.song.T.prog[bar.chord].pad.map((m) => mtof(m + 12)), 0.3); }
+  }
+  if (S.combo % 25 === 0) bxStreak(M, S);
+}
+// Every 25 in a row: your hero's own special move, and bonus points (and the crew on the dance floor go wild)
+const BX_STREAK_T = 2.4;
+const BX_STREAK = {
+  naseer: { name: 'NINJA KIWI STRIKE', sfx: ['smoke', 'ninja'] }, frankie: { name: 'MEGA SMASH', sfx: ['smash'] }, spencer: { name: 'DRONE SHOW', sfx: ['drone', 'laser'] },
+  jaxxs: { name: 'ICE BLAST', sfx: ['bombfire'] }, james: { name: 'KIWI DASH', sfx: ['kiwi', 'whoosh'] }, ollie: { name: 'GOLDEN GOAL', sfx: ['kick'] },
+  ben: { name: 'FROG CHOIR', sfx: ['ribbit', 'frogzap'] }, ryan: { name: 'MEGA SPECCY', sfx: ['speccy'] }, kensey: { name: 'KEYTAR SOLO', sfx: ['note'] }, yohan: { name: 'BIG CHEESE', sfx: ['chalk'] }
+};
+function bxStreak(M, S) {
+  const b = S.combo * 40;
+  S.score += b; S.bonus += b; S.streaks = (S.streaks || 0) + 1;
+  S.streakT = BX_STREAK_T; S.streakN = S.combo; S.streakB = b; S.streakDone = 0;
+  S.jTxt = `${S.combo} IN A ROW!`; S.jCol = '#ff7ad9'; S.jT = 1;
+  M.cheerT = Math.max(M.cheerT || 0, 1.8); // (the crew on the dance floor go wild)
+  if (!S.cpu) { (BX_STREAK[S.who] || { sfx: ['star'] }).sfx.forEach((n) => SND.sfx(n)); SND.sfx('crowd'); if (S.who === 'kensey' && SND.ctx) { const bar = M.song.bars[Math.floor(Math.max(0, M.now || 0) / M.song.st / 16)]; if (bar) SND.chord(M.song.T.prog[bar.chord].pad.map((m) => mtof(m + 12)), 0.9); } }
+}
+function bxMiss(M, S, n) {
+  if (S.shield > 0) { S.shield--; n.j = 'saved'; S.counts.saved++; S.jTxt = 'SAVED!'; S.jCol = '#8fe3ff'; S.jT = 0.5; bxFx(M, S, n.lane, 'shield'); if (!S.cpu) SND.sfx('freeze'); return; }
+  n.j = 'miss'; S.counts.miss++;
+  if (S.combo > 0) S.lostCombo = Math.max(S.lostCombo, S.combo);
+  if (S.combo >= 20 && !S.cpu) SND.tone(220, 0.25, 'sawtooth', 0.06, -120); // (a sad little slide when a big combo breaks)
+  S.combo = 0; S.hype = clamp(S.hype + BX_HYPE.miss, 0, 1);
+  S.jTxt = 'MISS'; S.jCol = '#9a97b8'; S.jT = 0.5; S.oopsT = 0.3;
+}
+function bxPress(M, si, lane, at) { // a lane button: hits the closest arrow on it (or on any lane, with Yohan's Simplify)
+  const S = M.sides[si]; if (!S || S.cpu) return;
+  S.flash[lane] = 0.14;
+  if (!M.started || M.over || M.paused) return;
+  const W = bxWin(M, S), any = S.anyT > 0;
+  let best = null;
+  for (let i = S.next; i < S.notes.length; i++) {
+    const n = S.notes[i], d = at - n.t;
+    if (d < -W.good) break; // (they're in time order: the rest are further away)
+    if (n.j || d > W.good || (n.lane !== lane && !any)) continue;
+    if (!best || Math.abs(d) < Math.abs(at - best.t)) best = n;
+  }
+  if (best) bxHit(M, S, best, at - best.t, lane);
+  if (!any) { // (for the timing: how far off this tap was from the nearest arrow on its lane, even one already gone)
+    let near = null;
+    for (let i = Math.max(0, S.next - 10); i < S.notes.length; i++) { const n = S.notes[i], d = at - n.t; if (d < -0.4) break; if (n.bonus || n.lane !== lane || n.auto || d > 0.4) continue; if (near === null || Math.abs(d) < Math.abs(near)) near = d; }
+    if (near !== null) (S.offs = S.offs || []).push(near);
+  }
+  return best;
+}
+function bxPower(M, S) { // the power meter's full: each friend's own power
+  if (!S || S.power < 1 || bxPowerOn(S) || !M.started || M.over || M.paused) return false;
+  const st = BX_STYLE[S.who] || BX_STYLE.naseer, now = M.now != null ? M.now : bxSongTime(M);
+  S.power = 0; S.powT = 1.6; S.powName = st.power.toUpperCase() + '!'; S.powers++;
+  switch (S.who) {
+    case 'naseer': S.focusT = 8; break;
+    case 'frankie': for (const n of S.notes) { if (n.t > now + M.fall) break; if (!n.j && !n.bonus && n.t > now - 0.2) { bxHit(M, S, n, 0, n.lane, true); n.auto = true; bxFx(M, S, n.lane, 'smash', 'perfect'); } } G.shake = 0.5; break;
+    case 'spencer': S.autoN = 12; break;
+    case 'jaxxs': S.shield = 3; S.shieldT = 15; break;
+    case 'james': if (S.lostCombo > S.combo) { S.combo += S.lostCombo; S.maxCombo = Math.max(S.maxCombo, S.combo); S.lostCombo = 0; S.jTxt = 'COMBO BACK!'; S.jCol = '#7ff3a0'; S.jT = 0.9; } else { const b = 1000 * bxMult(S); S.score += b; S.bonus += b; } S.hype = 1; break;
+    case 'ollie': S.tripleN = 8; S.tripleT = 15; break;
+    case 'ben': S.frogT = 10; bxFrogs(M, S, now); break;
+    case 'ryan': S.speccyT = 8; break;
+    case 'kensey': S.encoreT = 10; break;
+    case 'yohan': S.anyT = 10; break;
+  }
+  bxFx(M, S, 1.5, 'power');
+  if (!S.cpu) SND.sfx({ naseer: 'ninja', frankie: 'smash', spencer: 'drone', jaxxs: 'freeze', james: 'heal', ollie: 'kick', ben: 'ribbit', ryan: 'speccy', kensey: 'note', yohan: 'chalk' }[S.who] || 'power');
+  SND.sfx('airhorn');
+  return true;
+}
+function bxStreakBeats(M, S, k) { // the big moments inside a streak special (sounds, a shake, fireworks...), once each
+  const at = (x, i, f) => { if (k >= x && !(S.streakDone & (1 << i))) { S.streakDone |= 1 << i; f(); } }, me = !S.cpu;
+  const P = bxLay(M).sides[S.i], s = P.hs / 2.05, hx = P.hx, hy = P.hy, fx = P.face;
+  switch (S.who) {
+    case 'naseer': [0.14, 0.27, 0.4, 0.53].forEach((x, i) => at(x, i, () => { sparks(bxLaneX(P, i), P.ty, 6, '#ffffff'); if (me && SND.ctx && SAVE.sound) SND.burst(SND.ctx.currentTime, 0.1, 0.16, 3600, 'bandpass', 1.4, SND.master); })); break;
+    case 'frankie': at(0.45, 0, () => { G.shake = Math.max(G.shake, 0.45); puff(hx, hy - 6, 16, '#d9c8a8', 300); sparks(hx, hy - 10, 12, '#ffd23d'); if (me) SND.sfx('thud'); }); break;
+    case 'spencer': [0.3, 0.55, 0.8].forEach((x, i) => at(x, i, () => { const fx2 = M.w * (0.2 + 0.3 * i) + rand(-40, 40), fy = P.top + rand(70, 170); sparks(fx2, fy, 28, BX_LANE_COL[i + 1]); G.parts.push({ kind: 'ring', x: fx2, y: fy, r: 10, life: 0.5, max: 0.5, col: BX_LANE_COL[i] }); if (me) SND.sfx('pop'); })); break;
+    case 'jaxxs': at(0.4, 0, () => { for (let i = 0; i < 40; i++) G.parts.push({ kind: 'flake', x: M.w * Math.random(), y: P.top + rand(40, 200), vx: rand(-30, 30), vy: rand(50, 150), g: 30, life: rand(1.2, 1.6), max: 1.6, r: rand(5, 9), col: '#e6f8ff', rot: rand(0, 6) }); if (me) SND.sfx('iceboom'); }); break;
+    case 'james': [0.3, 0.5, 0.7].forEach((x, i) => at(x, i, () => { puff(lerp(-60, M.w + 60, x), P.hy - 6, 5, '#e8dcc4', 140); if (me) SND.sfx('peck'); })); break;
+    case 'ollie': at(0.55, 0, () => { confetti(hx + bxAway(P) * 150 * s, P.hy - 80 * s, 26); if (me) { SND.sfx('crowd'); SND.sfx('airhorn'); } }); break;
+    case 'ben': at(0.3, 0, () => { if (me) SND.sfx('ribbit'); }); break;
+    case 'ryan': at(0.42, 0, () => { sparks(hx, hy - bxLeap(M, 'ryan') * P.hs * 0.5 - 50 * s, 18, '#ffd23d'); if (me) SND.sfx('mark'); }); break;
+    case 'kensey': if (k < 0.85 && Math.random() < 0.6) G.parts.push({ kind: 'notefx', look: (Math.random() * 4) | 0, x: hx + fx * 14 * s, y: hy - 52 * s, vx: rand(-160, 160), vy: rand(-260, -120), life: 1, max: 1, col: pick(NOTE_COLS) }); break;
+    case 'yohan': at(0.36, 0, () => { G.shake = Math.max(G.shake, 0.25); puff(hx + bxAway(P) * 85 * s, hy - 4, 12, '#ffe58a', 220); if (me) SND.sfx('cheese'); }); break;
+  }
+}
+function bxFrogs(M, S, now) { // Ben's Frog Rain: bonus frogs on the off-beats, where there's room
+  const st = M.song.st, from = now + M.fall * 0.5 + 0.2, to = from + 10;
+  for (let s = Math.ceil(from / st); s * st < to && s < M.song.steps; s++) {
+    if (s % 8 !== 6) continue; // (on the "and" after beats 2 and 4)
+    const t = s * st;
+    if (S.notes.some((n) => (!n.j || n.holding) && (Math.abs(n.t - t) < st * 1.5 || (n.len && t > n.t - st && t < n.t + n.len + st)))) continue;
+    S.notes.push({ step: s, t, lane: Math.floor(Math.random() * 4), len: 0, pitch: null, src: 'frog', bonus: true, j: null });
+  }
+  S.notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
+  S.next = 0; while (S.next < S.notes.length && S.notes[S.next].j) S.next++;
+}
+function bxFx(M, S, lane, kind, j) { // a little burst where an arrow was hit (drawn in bxDrawFx)
+  S.fx.push({ kind, lane, j, life: kind === 'power' ? 1.2 : 0.55, max: kind === 'power' ? 1.2 : 0.55, seed: Math.random() * 100 });
+  if (S.fx.length > 40) S.fx.shift();
+}
+function bxFinish(M) { // the song's over: how did everyone do?
+  M.over = true; M.finT = 0;
+  const S = M.song, lvl = M.level;
+  const res = M.sides.map((s) => {
+    const n = s.notes.filter((x) => !x.bonus).length, c = s.counts, acc = n ? Math.round(((c.perfect + c.great * 0.7 + (c.good + c.saved) * 0.4) / n) * 1000) / 10 : 0;
+    const stars = acc >= 92 ? 3 : acc >= 80 ? 2 : acc >= 60 ? 1 : 0, grade = acc >= 97 ? 'S' : acc >= 90 ? 'A' : acc >= 80 ? 'B' : acc >= 65 ? 'C' : 'D';
+    return { who: s.who, pl: s.pl, cpu: s.cpu, score: Math.round(s.score), acc, stars, grade, maxCombo: s.maxCombo, counts: Object.assign({}, c), notes: n, full: c.miss === 0, powers: s.powers };
+  });
+  SAVE.beats = SAVE.beats || {};
+  const key = `${S.id}:${lvl}`;
+  res.forEach((r) => {
+    if (r.cpu) return;
+    const old = SAVE.beats[key];
+    r.best = old ? old.score : 0;
+    if (!old || r.score > old.score) { SAVE.beats[key] = { score: r.score, stars: Math.max(r.stars, old ? old.stars : 0), acc: r.acc, who: r.who }; r.newBest = r.score > 0; }
+    else if (r.stars > old.stars) SAVE.beats[key].stars = r.stars;
+  });
+  M.timing = bxTimingTip(M);
+  SAVE.beatsLast = S.id; writeSave();
+  const show = res.length > 1, two = show && !res[1].cpu, win = show ? (res[0].score === res[1].score ? -1 : res[0].score > res[1].score ? 0 : 1) : 0;
+  const happy = show ? two || win !== 1 : res[0].stars >= 1;
+  M.result = { beats: true, song: S.id, level: lvl, show, sides: res, winner: win, two, won: happy, timing: M.timing };
+  const name = (r) => (r.cpu ? HEROES[r.who].name : two ? `Player ${r.pl + 1}` : 'You');
+  if (show && win < 0) banner('IT\'S A DRAW!', `${res[0].score.toLocaleString()} each!`, { huge: true, dur: 3.2 });
+  else if (show) banner('MIC DROP!', `${name(res[win])} win${name(res[win]) === 'You' ? '' : 's'} the showdown!`, { huge: true, dur: 3.2 });
+  else banner(res[0].stars >= 2 ? 'MIC DROP!' : res[0].stars ? 'SONG COMPLETE!' : 'KEEP PRACTISING!', `${'★'.repeat(res[0].stars)}${'☆'.repeat(3 - res[0].stars)} ${res[0].acc}%`, { huge: true, dur: 3.2 });
+  const dropper = show ? win : res[0].stars >= 2 ? 0 : -1;
+  if (dropper >= 0) { // the winner holds the mic up... and drops it
+    const P = bxLay(M).sides[dropper], s = P.hs * 0.95, ms = 0.62 * s; // (in their hand, held out in front)
+    M.drop = { side: dropper, x: P.hx + P.face * 18.3 * s, y: P.hy - 42.5 * s - 16 * ms, s: ms, vy: 0, vr: rand(4, 8) * P.face, rot: 0, floor: P.hy - 8 * ms, t: 0, hold: 0.7, landed: false, landT: 0, rest: false };
+  }
+  SND.sfx(happy ? 'win' : 'sad'); SND.sfx('crowd');
+  M.phase = happy ? 'won' : 'lost';
+  M.t = -1.8; // (a moment longer, to see the mic hit the floor)
+  M.coins = 0;
+}
+
+// If your taps were all well late (or early) with the sound on, your speakers or headphones are probably slow: a tip to check the timing.
+// (It doesn't change the timing by itself: someone who taps a moment after seeing each arrow would keep pushing it further.)
+function bxTimingTip(M) {
+  if (M.clock !== 'audio') return null; // (no sound, so nothing to line up with)
+  const offs = [].concat(...M.sides.filter((s) => !s.cpu).map((s) => s.offs || [])).sort((a, b) => a - b);
+  if (offs.length < 24) return null;
+  const at = (q) => offs[Math.min(offs.length - 1, Math.floor(q * offs.length))], med = at(0.5), iqr = at(0.75) - at(0.25);
+  if (Math.abs(med) < 0.06 || iqr > 0.12) return null; // (close enough, or the taps were all over the place)
+  return { late: Math.round(med * 1000) };
+}
+
+/* ---------- pausing: the song stops with the game, and comes back in with a run-up ---------- */
+function bxScreen(from, to) {
+  if (to !== 'arcade') bxPreviewStop();
+  const M = G && G.mini; if (!M || M.kind !== 'beats' || !M.started) return;
+  if (from === 'play' && to !== 'play' && !M.paused) bxPause(M);
+  else if (to === 'play' && from !== 'play' && M.paused) bxResume(M);
+}
+function bxPause(M) {
+  M.pausedAt = bxSongTime(M); M.paused = true;
+  if (M.clock === 'audio') bxMute(true);
+  for (const S of M.sides) { S.down = [false, false, false, false]; if (!S.cpu) for (const n of S.notes) if (n.holding) { n.holding = false; n.held = 'ok'; } }
+}
+function bxResume(M) {
+  M.paused = false;
+  const at = M.pausedAt != null ? M.pausedAt : M.raw, beat = M.song.beat;
+  const from = M.over ? at : at < 0 ? at - 2 * beat : Math.floor((at - 2 * beat) / beat) * beat; // back to a beat at least two beats before, so you can find the rhythm again
+  M.resumeAt = !M.over && at > 0 ? at : null;
+  if (bxAudioOn()) {
+    M.clock = 'audio'; M.t0 = SND.ctx.currentTime + 0.1 - from;
+    M.next = Math.max(0, Math.ceil(from / M.song.st - 1e-6)); M.cnext = from < 0 ? Math.max(-4, Math.ceil(from / beat - 1e-6)) : 0; M.padNow = true;
+    bxStartAudio(M);
+  } else { M.clock = 'step'; M.raw = from - 0.1; M.rawAt = performance.now(); if (BX.M !== M) { BX.M = M; clearInterval(BX.timer); BX.timer = setInterval(bxPump, 40); } }
+  M.pos = bxSongTime(M);
+}
+
+/* ---------- the controls: keys, touch and controllers ---------- */
+function bxActive() { return !!(G && G.mini && G.mini.kind === 'beats' && STATE.screen === 'play'); }
+const bxTwo = (M) => M.sides.length > 1 && M.sides.every((s) => !s.cpu);
+function bxKeydown(e) { // the keyboard while the song's playing
+  if (GAME_KEYS.includes(e.code) || ['Enter', 'ShiftLeft', 'ShiftRight', 'Slash', 'Tab'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') { showScreen('pause'); return; }
+  if (STATE.touch && BX_KEYS1.some((ks) => ks.includes(e.code))) { STATE.touch = false; $('controls').hidden = true; buildHUD(); resize(); }
+  Input.keys.add(e.code);
+  bxWake();
+  bxKey(e.code, e.timeStamp);
+}
+function bxWake() { // a key or a tap can always get the sound going again (phones sometimes stop it until you touch the screen)
+  if (SAVE.sound && SND.ctx && SND.ctx.state !== 'running') SND.wake();
+}
+function bxKey(code, stamp) { // a key went down
+  const M = G.mini, two = bxTwo(M);
+  for (const S of M.sides) {
+    if (S.cpu) continue;
+    const lanes = two ? BX_KEYS2[S.pl] : BX_KEYS1, pow = two ? BX_POWKEYS2[S.pl] : BX_POWKEYS1;
+    const lane = lanes.findIndex((ks) => ks.includes(code));
+    if (lane >= 0) bxPress(M, S.i, lane, bxAt(M, stamp));
+    if (pow.includes(code)) bxPower(M, S);
+  }
+}
+function bxTouch(b, stamp) { // a touch button: "0:l2" (player 1's up arrow) or "1:pow" (player 2's power)
+  bxWake();
+  const M = G.mini, [pl, k] = b.split(':'), S = M.sides.find((s) => s.pl === +pl && !s.cpu);
+  if (!S) return;
+  if (k === 'pow') bxPower(M, S);
+  else if (/^l[0-3]$/.test(k)) bxPress(M, S.i, +k[1], bxAt(M, stamp));
+}
+function bxHeldLane(M, S, lane) { // is this lane's button still down? (for the long arrows)
+  const keys = (bxTwo(M) ? BX_KEYS2[S.pl] : BX_KEYS1)[lane];
+  if (keys.some((k) => Input.keys.has(k))) return true;
+  if (Input.held.has(`${S.pl}:l${lane}`)) return true;
+  const P = Input.pad[S.pl];
+  return !!(P && bxPadLane(P, lane));
+}
+function bxPadLane(P, lane) { return [P.dl || P.bx, P.dd || P.ba, P.du || P.by, P.dr || P.bb][lane]; }
+function bxPadLanes(M) { // controllers: the D-pad or the four face buttons (they sit where the arrows point), and a shoulder button for your power
+  for (const S of M.sides) {
+    if (S.cpu) continue;
+    const P = Input.pad[S.pl]; if (!P) continue;
+    for (let l = 0; l < 4; l++) { const on = !!bxPadLane(P, l); if (on && !S.padPrev[l]) bxPress(M, S.i, l, bxAt(M)); S.padPrev[l] = on; }
+    const pw = !!(P.rt || P.lb); if (pw && !S.padPrev[4]) bxPower(M, S); S.padPrev[4] = pw;
+  }
+}
+
+/* ---------- hearing a song before you pick it ---------- */
+const BXP = { timer: 0, M: null, id: null };
+function bxPreview(id) { // a few seconds of the song's drop
+  bxPreviewStop();
+  SND.init(); SND.wake();
+  if (!SND.ctx || !SAVE.sound) return false;
+  const S = bxSong(id), first = Math.max(0, S.bars.findIndex((b) => b.part === 'A')), from = first * 16, ctx = SND.ctx;
+  const M = { song: S, quietLead: false, t0: ctx.currentTime + 0.12 - from * S.st, next: from, end: from + 32, padNow: false };
+  BXP.M = M; BXP.id = id; SND.setTrack('quiet');
+  if (SND.echo) { SND.echo.delayTime.setValueAtTime(S.st * 3, ctx.currentTime); SND.echoSt = -1; }
+  const pump = () => {
+    if (BXP.M !== M) return;
+    const now = ctx.currentTime;
+    while (M.next < M.end && M.t0 + M.next * S.st < now + 0.3) { const t = M.t0 + M.next * S.st; if (t > now - 0.04) bxPlayStep(M, M.next, Math.max(t, now)); M.next++; }
+    if (M.next >= M.end && now > M.t0 + M.end * S.st + 0.6) bxPreviewStop();
+  };
+  BXP.timer = setInterval(pump, 40); pump();
+  return true;
+}
+function bxPreviewStop() {
+  clearInterval(BXP.timer); BXP.timer = 0;
+  if (!BXP.M) return;
+  BXP.M = null; BXP.id = null;
+  if (STATE.screen === 'arcade' && SND.track === 'quiet') SND.setTrack('menu');
+  if (typeof bxPreviewDone === 'function') bxPreviewDone();
+}
+
+/* ---------- checking the timing: tap along with a beat, and the game learns how late your speakers are ---------- */
+const BXCAL = { on: false, clicks: [], taps: [], n: 12, gap: 0.6, done: null, timer: 0 };
+function bxCalStart(onDone) {
+  bxPreviewStop();
+  SND.init(); SND.wake();
+  if (!SND.ctx || !SAVE.sound) { onDone({ err: 'Turn the sound on first, so you can hear the beat.' }); return; }
+  Object.assign(BXCAL, { on: true, clicks: [], taps: [], done: onDone });
+  SND.setTrack('quiet');
+  const run = () => {
+    const t0 = SND.ctx.currentTime + 0.8;
+    for (let i = 0; i < BXCAL.n; i++) { const t = t0 + i * BXCAL.gap; bxClick(t, i % 4 === 0); BXCAL.clicks.push(t); }
+    clearTimeout(BXCAL.timer); BXCAL.timer = setTimeout(bxCalEnd, (0.8 + BXCAL.n * BXCAL.gap + 0.4) * 1000);
+  };
+  if (SND.ctx.state === 'running') run(); else SND.ctx.resume().then(run, () => { BXCAL.on = false; onDone({ err: 'The sound didn\'t start. Tap again.' }); });
+}
+function bxCalTap(stamp) { // a tap or a key, at this time stamp
+  if (!BXCAL.on || !SND.ctx) return;
+  const h = bxHeard() + (SAVE.beatsOffset || 0) / 1000 - clamp((performance.now() - (stamp != null ? stamp : performance.now())) / 1000, 0, 0.25);
+  if (BXCAL.taps.length && h - BXCAL.taps[BXCAL.taps.length - 1] < 0.12) return; // (one tap can arrive twice: as a touch and as a click)
+  BXCAL.taps.push(h);
+}
+function bxCalStop() { if (BXCAL.on) { BXCAL.on = false; clearTimeout(BXCAL.timer); if (STATE.screen === 'arcade' && SND.track === 'quiet') SND.setTrack('menu'); } }
+function bxCalEnd() {
+  if (!BXCAL.on) return;
+  BXCAL.on = false;
+  if (STATE.screen === 'arcade' && SND.track === 'quiet') SND.setTrack('menu');
+  const offs = [];
+  for (const tp of BXCAL.taps) { let best = null; for (const c of BXCAL.clicks.slice(2)) { const d = tp - c; if (Math.abs(d) < 0.28 && (best === null || Math.abs(d) < Math.abs(best))) best = d; } if (best !== null) offs.push(best); }
+  if (offs.length < 6) { BXCAL.done({ err: 'Tap along with every click, then it can work out the timing. Have another go.' }); return; }
+  offs.sort((a, b) => a - b);
+  const med = offs[Math.floor(offs.length / 2)], ms = Math.round(clamp(med * 1000, -150, 450) / 5) * 5;
+  SAVE.beatsOffset = ms; writeSave();
+  BXCAL.done({ ms });
+}
+
+/* ===================== Beat Crew: the stage, the arrows and the top bar ===================== */
+// Each player has a highway of four lanes. Arrows fall down it and reach the targets right on the beat. The heroes play on
+// the stage below (or beside) it, with the crowd in front, lights that swing in time and an equaliser wall at the back.
+
+const BX_ARROW = [[1, 0], [0.06, -0.94], [0.06, -0.44], [-0.92, -0.44], [-0.92, 0.44], [0.06, 0.44], [0.06, 0.94]];
+function bxArrowPath(c, x, y, r, lane) {
+  const a = BX_LANE_ROT[lane], ca = Math.cos(a), sa = Math.sin(a);
+  c.beginPath();
+  BX_ARROW.forEach(([px, py], i) => { const X = x + (px * ca - py * sa) * r, Y = y + (px * sa + py * ca) * r; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
+  c.closePath();
+}
+function bxArrowArt(c, r, lane, col) { // one arrow, at (0, 0)
+  c.lineJoin = 'round';
+  bxArrowPath(c, 0, r * 0.1, r, lane); c.fillStyle = 'rgba(0, 0, 0, 0.35)'; c.fill();
+  bxArrowPath(c, 0, 0, r, lane); c.fillStyle = col; c.fill();
+  c.save(); c.clip(); c.fillStyle = 'rgba(255, 255, 255, 0.38)'; c.beginPath(); c.ellipse(-r * 0.25, -r * 0.5, r * 0.95, r * 0.42, -0.35, 0, 7); c.fill(); c.restore();
+  bxArrowPath(c, 0, 0, r, lane); c.lineWidth = Math.max(2, r * 0.13); c.strokeStyle = INK; c.stroke();
+}
+function bxTargetArt(c, r, lane, col) { // an empty target, waiting for its arrow
+  c.lineJoin = 'round';
+  bxArrowPath(c, 0, 0, r, lane); c.fillStyle = 'rgba(12, 10, 34, 0.55)'; c.fill();
+  c.lineWidth = Math.max(2.5, r * 0.17); c.strokeStyle = 'rgba(255, 255, 255, 0.85)'; c.stroke();
+  c.lineWidth = Math.max(1.2, r * 0.07); c.strokeStyle = col; c.stroke();
+}
+const BX_SPR = { key: '', s: null };
+function bxSprites(r, k) { // the arrows and targets, drawn once at the size they're shown (lots of arrows, so this keeps it smooth)
+  const key = Math.round(r * k * 4) + ':' + k.toFixed(2);
+  if (BX_SPR.key === key) return BX_SPR.s;
+  const make = (draw) => {
+    const cv = document.createElement('canvas'), n = Math.max(8, Math.ceil(r * 2.6 * k));
+    cv.width = cv.height = n;
+    const c = cv.getContext('2d'); c.setTransform(n / (r * 2.6), 0, 0, n / (r * 2.6), n / 2, n / 2); draw(c); return cv;
+  };
+  const s = { arrow: [], target: [], gold: [], grey: [], ice: [] };
+  for (let l = 0; l < 4; l++) {
+    s.arrow.push(make((c) => bxArrowArt(c, r, l, BX_LANE_COL[l])));
+    s.target.push(make((c) => bxTargetArt(c, r, l, BX_LANE_COL[l])));
+    s.gold.push(make((c) => bxArrowArt(c, r, l, '#ffd23d')));
+    s.grey.push(make((c) => bxArrowArt(c, r, l, '#7d7a99')));
+    s.ice.push(make((c) => bxArrowArt(c, r, l, '#bfefff')));
+  }
+  BX_SPR.key = key; BX_SPR.s = s;
+  return s;
+}
+const bxSpr = (c, cv, x, y, r, sc) => { const h = r * 1.3 * (sc || 1); c.drawImage(cv, x - h, y - h, h * 2, h * 2); };
+
+/* ---------- where everything goes ---------- */
+function bxLay(M) {
+  const key = [M.w, M.h, M.sides.length, touchControlsOn()].join();
+  if (M.lay && M.layKey === key) return M.lay;
+  const W = M.w, H = M.h, two = M.sides.length > 1, L = { sides: [], vert: M.vert };
+  if (M.vert) { // a phone held upright: the highway on top, the stage underneath (with the power button beside your hero, on a touch screen)
+    const lw = two ? 62 : 112, df = 112, floor = H - df - 6, ty = floor - (two ? 210 : 232); // (df: the dance floor along the bottom)
+    const xs = two ? [W / 2 - 8 - 4 * lw, W / 2 + 8] : [(W - 4 * lw) / 2];
+    xs.forEach((x0, i) => L.sides.push({ x0, lw, top: 0, ty, hx: two ? x0 + (i ? 1.4 : 2.6) * lw : W * 0.36, hy: floor, hs: two ? 1.55 : 2.05, face: two && i ? -1 : 1,
+      meter: { x: x0, y: ty + lw * 0.6, w: 4 * lw, h: 12, flat: true, lab: 0 }, pow: two ? { x: x0 + (i ? 3.3 : 0.7) * lw, y: floor - 58 } : { x: W * 0.8, y: floor - 66 } }));
+    L.floor = floor; L.dj = two || touchControlsOn() ? null : { x: W * 0.8, y: floor };
+    L.dance = { y0: H - df, feet: H - 16, sc: 1.12, rows: 1 };
+  } else { // on its side (or a computer): the stage either side of the highway
+    const ty = H - 150, floor = H - 104, mh = Math.min(230, ty - 60);
+    L.dance = { y0: H - 92, feet: H - 12, sc: 1.2, rows: 1 };
+    if (two) {
+      const lw = clamp((W - 290) / 8, 56, 82), x1 = W - 24 - 4 * lw;
+      L.sides.push({ x0: 24, lw, top: 0, ty, hx: W / 2 - 58, hy: floor, hs: 1.75, face: 1, meter: { x: 24 + 4 * lw + 8, y: ty - mh, w: 14, h: mh, lab: 22 } });
+      L.sides.push({ x0: x1, lw, top: 0, ty, hx: W / 2 + 58, hy: floor, hs: 1.75, face: -1, meter: { x: x1 - 22, y: ty - mh, w: 14, h: mh, lab: -22 } });
+    } else {
+      const lw = 84, x0 = Math.max(250, W / 2 - 150);
+      L.sides.push({ x0, lw, top: 0, ty, hx: x0 - 125, hy: floor, hs: 2.2, face: 1, meter: { x: x0 + 4 * lw + 12, y: ty - mh, w: 16, h: mh, lab: 14 } });
+      const r0 = x0 + 4 * lw + 40; L.dj = { x: r0 + Math.max(60, (W - r0) / 2), y: floor };
+    }
+    L.floor = floor;
+  }
+  L.sides.forEach((P) => { P.cx = P.x0 + 2 * P.lw; P.r = P.lw * 0.39; P.speed = (P.ty - P.top) / M.fall; P.jy = P.ty - (P.ty - P.top) * 0.42; if (!P.pow) P.pow = { x: P.hx, y: P.hy - 90 }; });
+  const by = M.song.def.by, dj = L.dj && !M.sides.some((x) => x.who === by) ? by : null; // (the friend at the decks)
+  L.crew = HERO_IDS.filter((id) => id !== dj && !M.sides.some((x) => x.who === id)); // everyone else is on the dance floor
+  M.lay = L; M.layKey = key;
+  return L;
+}
+const bxLaneX = (P, l) => P.x0 + (l + 0.5) * P.lw;
+
+/* ---------- every frame ---------- */
+function bxDraw(c, t, M, Ly) {
+  const L = bxLay(M), now = M.started ? M.pos : -9, S = M.song, beat = S.beat;
+  const ph = M.started ? ((now / beat) % 1 + 1) % 1 : (t * 1.6) % 1, pulse = Math.pow(1 - ph, 3); // a flash on every beat
+  const k = VIEW.dpr * Ly.s, sp = bxSprites(L.sides[0].r, k);
+  bxStage(c, t, M, Ly, L, now, pulse);
+  // the stage first (heroes behind the crowd), then the highways on top
+  bxDj(c, t, M, L, now, pulse);
+  M.sides.forEach((Sd, i) => bxHero(c, t, M, Sd, L.sides[i], now, pulse));
+  bxDanceFloor(c, t, M, Ly, L, now, ph, pulse);
+  M.sides.forEach((Sd, i) => bxHighway(c, t, M, Sd, L.sides[i], now, sp, pulse));
+  M.sides.forEach((Sd, i) => bxDrawFx(c, t, M, Sd, L.sides[i], sp));
+  M.sides.forEach((Sd, i) => bxStreakFx(c, t, M, Sd, L.sides[i], L, Ly, now));
+  M.sides.forEach((Sd, i) => bxJudge(c, t, M, Sd, L.sides[i]));
+  if (M.drop) bxMicDrop(c, M);
+  bxCounts(c, t, M, now);
+}
+function bxStage(c, t, M, Ly, L, now, pulse) {
+  const x0 = Ly.vx0, x1 = Ly.vx1, y0 = Ly.vy0, y1 = Ly.vy1, col = M.song.def.col, W = M.w, H = M.h;
+  const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#120b2e'); g.addColorStop(0.6, '#24124f'); g.addColorStop(1, '#3a1b5c');
+  c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  // the equaliser wall at the back, bouncing with the music
+  const n = 22, bw = (x1 - x0) / n, hype = Math.max(...M.sides.map((s) => s.hype));
+  for (let i = 0; i < n; i++) {
+    const v = 0.25 + 0.55 * Math.abs(Math.sin(i * 1.7 + Math.floor((now + 9) / (M.song.st * 2)) * 2.3)) * (0.5 + 0.5 * pulse) + 0.2 * hype;
+    const h = (L.floor - 40) * 0.55 * v;
+    c.fillStyle = `rgba(${i % 2 ? '120, 80, 255' : '255, 90, 170'}, ${0.1 + 0.08 * pulse})`;
+    c.fillRect(x0 + i * bw + 3, L.floor - 30 - h, bw - 6, h);
+  }
+  // spotlights, swinging in time
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const beams = 4;
+  for (let i = 0; i < beams; i++) {
+    const bx = lerp(x0 + 40, x1 - 40, i / (beams - 1)), sw = Math.sin((now + 9) * Math.PI / (M.song.beat * 4) * (i % 2 ? 1 : -1) + i) * 0.42;
+    const tx = bx + Math.sin(sw) * (L.floor - y0) * 1.1, gl = c.createLinearGradient(bx, y0, tx, L.floor);
+    const bc = i % 2 ? col : BX_LANE_COL[i];
+    gl.addColorStop(0, hexA(bc, 0.34 + 0.2 * pulse)); gl.addColorStop(1, hexA(bc, 0));
+    c.fillStyle = gl; c.beginPath(); c.moveTo(bx - 8, y0); c.lineTo(bx + 8, y0); c.lineTo(tx + 90, L.floor); c.lineTo(tx - 90, L.floor); c.closePath(); c.fill();
+  }
+  c.restore();
+  // the stage floor
+  c.fillStyle = '#1a0f36'; c.fillRect(x0, L.floor, x1 - x0, y1 - L.floor);
+  c.fillStyle = hexA(col, 0.55 + 0.35 * pulse); c.fillRect(x0, L.floor - 3, x1 - x0, 5);
+  c.fillStyle = 'rgba(255, 255, 255, 0.06)'; for (let x = Math.floor(x0 / 60) * 60; x < x1; x += 60) c.fillRect(x, L.floor + 2, 2, y1 - L.floor);
+  // speakers at the sides
+  if (!M.vert) for (const sx of [Math.max(x0 + 8, -40), Math.min(x1 - 78, W + 40 - 70)]) bxSpeaker(c, sx, L.floor, 70, 120, pulse);
+}
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${clamp(a, 0, 1)})`; }
+function bxSpeaker(c, x, floor, w, h, pulse) {
+  rrect(c, x, floor - h, w, h, 8); blob(c, '#241c40', 2.5);
+  for (const [cy, r] of [[floor - h * 0.72, w * 0.22], [floor - h * 0.3, w * 0.33]]) {
+    const rr = r * (1 + pulse * 0.08);
+    c.beginPath(); c.arc(x + w / 2, cy, rr, 0, 7); blob(c, '#3a3060', 2.2);
+    c.beginPath(); c.arc(x + w / 2, cy, rr * 0.45, 0, 7); c.fillStyle = '#14102a'; c.fill();
+  }
+}
+function bxCrowd(c, t, M, Ly, L, now, ph) { // the crowd in front of the stage, jumping in time (more of them with their hands up when it's going well)
+  const x0 = Ly.vx0, x1 = Ly.vx1, y1 = Ly.vy1, hype = Math.max(...M.sides.map((s) => s.hype)), base = Math.min(y1, M.h) + 6 - (L.dance.rows > 1 ? 30 : 16);
+  const n = Math.ceil((x1 - x0) / 46) + 1;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * 46 + ((i * 37) % 17), seed = (i * 7919) % 100 / 100, jump = M.started && hype > 0.35 + seed * 0.4 ? Math.abs(Math.sin((ph + seed * 0.3) * Math.PI)) * 9 * hype : 0;
+    const y = base - 26 - jump + seed * 10, col = seed > 0.5 ? '#0d0822' : '#160d33';
+    if (hype > 0.55 + seed * 0.4) { // hands (and glow sticks) up
+      c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 10, y + 6); c.lineTo(x - 18, y - 26); c.moveTo(x + 10, y + 6); c.lineTo(x + 16, y - 24); c.stroke();
+      c.strokeStyle = BX_LANE_COL[i % 4]; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 16, y - 24); c.lineTo(x + 19, y - 38); c.stroke();
+    }
+    c.fillStyle = col; c.beginPath(); c.arc(x, y - 6, 15, 0, 7); c.fill();
+    rrect(c, x - 22, y + 6, 44, 40, 16); c.fill();
+  }
+}
+function bxDj(c, t, M, L, now, pulse) { // the friend who made the song, at the decks (unless they're up on stage playing it)
+  if (!L.dj) return;
+  const by = M.song.def.by, D = L.dj, s = M.vert ? 1.5 : 1.6, playing = M.sides.some((x) => x.who === by);
+  if (!playing) drawHero(c, by, D.x + 6 * s, D.y - 4 - Math.abs(Math.sin(((now / M.song.beat) % 1) * Math.PI)) * 4, { pose: by === 'kensey' ? 'play' : 'hack', scale: s, face: -1, t });
+  // the decks, in front of them
+  rrect(c, D.x - 62 * s, D.y - 34 * s, 124 * s, 34 * s, 9); blob(c, '#2b2150', 2.5);
+  c.fillStyle = hexA(M.song.def.col, 0.7 + 0.3 * pulse); c.fillRect(D.x - 56 * s, D.y - 26 * s, 112 * s, 4 * s);
+  for (const dx of [-32, 32]) {
+    ell(c, D.x + dx * s, D.y - 35 * s, 22 * s, 6 * s); blob(c, '#14102a', 2);
+    c.save(); c.translate(D.x + dx * s, D.y - 35 * s); c.scale(1, 0.27); c.rotate((now + 9) * 3.5);
+    c.fillStyle = M.song.def.col; c.beginPath(); c.arc(0, 0, 7 * s, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(0, -1.5, 18 * s, 3);
+    c.restore();
+  }
+  c.font = `${Math.round(11 * s)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff';
+  c.fillText(playing ? 'BEAT CREW' : `DJ ${HEROES[by].name.toUpperCase()}`, D.x, D.y - 8 * s, 110 * s);
+}
+
+/* ---------- the highway: lanes, beat lines, targets and arrows ---------- */
+function bxHighway(c, t, M, Sd, P, now, sp, pulse) {
+  const x0 = P.x0, w = 4 * P.lw, bot = P.ty + P.lw * 0.75, any = Sd.anyT > 0;
+  c.save();
+  rrect(c, x0 - 6, P.top - 20, w + 12, bot - P.top + 20, 16); c.fillStyle = 'rgba(8, 6, 24, 0.62)'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = Sd.focusT > 0 ? '#ff4d6d' : Sd.encoreT > 0 ? BX_LANE_COL[Math.floor(t * 8) % 4] : any ? '#ffd23d' : hexA(M.song.def.col, 0.7); c.stroke();
+  rrect(c, x0 - 6, P.top - 20, w + 12, bot - P.top + 20, 16); c.clip();
+  for (let l = 0; l < 4; l++) { // lane lights when you press
+    const f = Math.max(Sd.flash[l] / 0.14, Sd.down[l] ? 0.6 : 0);
+    if (f > 0) { const g = c.createLinearGradient(0, P.ty, 0, P.ty - 260); g.addColorStop(0, hexA(BX_LANE_COL[l], 0.38 * f)); g.addColorStop(1, hexA(BX_LANE_COL[l], 0)); c.fillStyle = g; c.fillRect(x0 + l * P.lw, P.ty - 260, P.lw, 260 + P.lw); }
+    if (l) { c.fillStyle = 'rgba(255, 255, 255, 0.07)'; c.fillRect(x0 + l * P.lw - 1, P.top - 20, 2, bot - P.top + 20); }
+  }
+  if (M.started) { // a line across on every beat, so you can see the rhythm coming
+    const b0 = Math.floor(now / M.song.beat) - 1, b1 = Math.ceil((now + M.fall * 1.1) / M.song.beat);
+    for (let b = b0; b <= b1; b++) {
+      const y = P.ty - (b * M.song.beat - now) * P.speed;
+      if (y < P.top - 20 || y > bot) continue;
+      c.fillStyle = b % 4 === 0 ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.08)'; c.fillRect(x0, y - (b % 4 === 0 ? 1.5 : 1), w, b % 4 === 0 ? 3 : 2);
+    }
+  }
+  if (Sd.focusT > 0) { c.fillStyle = 'rgba(255, 77, 109, 0.5)'; for (let i = 0; i < 7; i++) { const yy = ((t * 900 + i * 97) % (bot - P.top)) + P.top; c.fillRect(x0 + ((i * 53) % w), yy, 2, 40); } } // Ninja Focus: speed lines
+  c.restore();
+  // the targets: they pulse on every beat (so you can see the beat as well as hear it)
+  const bp = M.started ? pulse : 0;
+  if (bp > 0.04) { c.fillStyle = `rgba(255, 255, 255, ${0.3 * bp})`; c.fillRect(x0, P.ty - 2.5, w, 5); }
+  for (let l = 0; l < 4; l++) {
+    const f = Math.max(Sd.flash[l] / 0.14, Sd.down[l] ? 0.7 : 0), x = bxLaneX(P, l);
+    if (f > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = hexA(BX_LANE_COL[l], 0.45 * f); c.beginPath(); c.arc(x, P.ty, P.r * 1.45, 0, 7); c.fill(); c.restore(); }
+    if (bp > 0.04) { c.strokeStyle = hexA(BX_LANE_COL[l], 0.6 * bp); c.lineWidth = 3; c.beginPath(); c.arc(x, P.ty, P.r * (1.18 + 0.25 * (1 - bp)), 0, 7); c.stroke(); }
+    bxSpr(c, sp.target[l], x, P.ty, P.r, (1 - 0.1 * f) * (1 + 0.08 * bp));
+  }
+  if (Sd.shield > 0) { // Jaxxs's Ice Shield: a frosty bar over the targets, one snowflake for each miss it will save
+    c.save(); c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 6); rrect(c, x0 - 4, P.ty - P.r * 1.4, w + 8, P.r * 2.8, 14); c.fillStyle = 'rgba(160, 225, 255, 0.25)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#bfefff'; c.stroke(); c.restore();
+    for (let i = 0; i < Sd.shield; i++) { c.save(); c.translate(x0 + w - 14 - i * 22, P.ty - P.r * 1.4 - 12); drawIceBit(c, { kind: 'flake', r: 8, col: '#dff7ff', rot: t }); c.restore(); }
+  }
+  // the arrows (the furthest away first)
+  if (!M.started) return;
+  const far = now + M.fall * 1.05, list = Sd.notes;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const n = list[i];
+    if (n.t > far) continue;
+    if (n.t + n.len < now - 0.5) break;
+    bxNote(c, M, Sd, P, n, now, sp, any, pulse);
+  }
+}
+function bxNote(c, M, Sd, P, n, now, sp, any, pulse) {
+  const x = bxLaneX(P, n.lane), yOf = (tt) => P.ty - (tt - now) * P.speed, col = BX_LANE_COL[n.lane];
+  let y = yOf(n.t);
+  if (n.bonus) { // a bonus frog from Ben's Frog Rain
+    if (n.j) return;
+    drawFrog(c, x, y + P.r * 0.6, P.lw / 52, { face: 1, air: Math.sin(now * 12) > 0 ? 0.6 : 0 }); return;
+  }
+  if (n.j && n.j !== 'miss' && !n.holding && !(n.len && n.held === 'drop')) return; // hit: gone (the effects show it)
+  const missed = n.j === 'miss' || n.held === 'drop';
+  if (n.holding) y = P.ty; // being held: stays on the target while the tail runs down into it
+  if (n.len > 0) {
+    const yEnd = yOf(n.t + n.len), tw = P.lw * 0.3, top = Math.min(yEnd, y);
+    if (y - yEnd > 1) {
+      rrect(c, x - tw / 2, top, tw, Math.max(0, y - top), tw / 2);
+      c.fillStyle = missed ? 'rgba(125, 122, 153, 0.55)' : n.holding ? hexA(col, 0.95) : hexA(col, 0.7); c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      if (n.holding) { c.fillStyle = 'rgba(255, 255, 255, 0.5)'; c.fillRect(x - tw * 0.18, top + 4, tw * 0.36, Math.max(0, y - top - 8)); }
+    }
+  }
+  if (missed) { if (now - n.t < 0.45) { c.save(); c.globalAlpha = clamp(1 - (now - n.t) / 0.45, 0, 1); bxSpr(c, sp.grey[n.lane], x, y, P.r); c.restore(); } return; }
+  bxSpr(c, any ? sp.gold[n.lane] : n.holding ? sp.ice[n.lane] : sp.arrow[n.lane], x, y, P.r, n.holding ? 1.06 + 0.04 * Math.sin(now * 30) : 1 + 0.05 * (pulse || 0)); // (the arrows bounce on the beat too)
+  if (Sd.tripleN > 0 && !n.j) { // Ollie's Super Kick: these ones score triple
+    const ahead = Sd.notes.filter((q) => !q.j && !q.bonus && q.t <= n.t).length;
+    if (ahead <= Sd.tripleN) { c.font = `${Math.round(P.r * 0.6)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = INK; c.strokeText('x3', x + P.r * 0.9, y - P.r * 0.6); c.fillStyle = '#ffd23d'; c.fillText('x3', x + P.r * 0.9, y - P.r * 0.6); }
+  }
+}
+
+/* ---------- the heroes ---------- */
+function bxHero(c, t, M, Sd, P, now, pulse) {
+  const st = BX_STYLE[Sd.who] || BX_STYLE.naseer, beatK = M.started ? Math.abs(Math.sin(((now / M.song.beat) % 1) * Math.PI)) : Math.abs(Math.sin(t * 3));
+  let pose = 'idle', y = P.hy - beatK * 5 * (0.5 + Sd.hype), aim = null, squash = 1 - 0.04 * pulse, hop = 0;
+  const won = M.over && M.result && (M.result.show ? M.result.winner === Sd.i : (M.result.sides[0].stars > 0));
+  if (Sd.poseT > 0) pose = st.pose === 'charge' ? 'dash' : st.pose;
+  else if (Sd.oopsT > 0) pose = 'flail';
+  else if (Sd.powT > 0) { pose = 'jump'; hop = Math.sin(clamp((1.6 - Sd.powT) / 0.5, 0, 1) * Math.PI) * 26; } // a jump for their power
+  else if (M.over && M.finT > 0.3) { if (won) { pose = 'jump'; hop = Math.abs(Math.sin(t * 6)) * 18; } } // ...and jumping for joy at the end
+  else if (Sd.who === 'kensey') pose = 'play';
+  else if (Sd.who === 'spencer') pose = M.started ? 'hack' : 'idle';
+  let sk = Sd.streakT > 0 ? 1 - Sd.streakT / BX_STREAK_T : -1; // (a streak special: each hero's own moves)
+  if (sk >= 0 && !(Sd.poseT > 0.1)) {
+    switch (Sd.who) {
+      case 'frankie': { const hh = bxLeap(M, 'frankie'); pose = sk < 0.3 ? 'jump' : sk < 0.5 ? 'pound' : 'punch'; hop = sk < 0.38 ? Math.sin((sk / 0.38) * Math.PI / 2) * hh : sk < 0.45 ? hh * (1 - (sk - 0.38) / 0.07) : 0; break; } // up... and SMASH
+      case 'ryan': if (sk > 0.1 && sk < 0.75) { pose = 'mark'; hop = Math.sin(((sk - 0.1) / 0.65) * Math.PI) * bxLeap(M, 'ryan'); } break; // a huge speccy
+      case 'ollie': if (sk < 0.14) pose = 'kick'; break;
+      case 'ben': if (sk < 0.3) pose = 'punch'; break;
+      case 'jaxxs': if (sk < 0.16) { pose = 'punch'; aim = 2.0; } break;
+      case 'spencer': pose = 'hack'; break;
+      case 'yohan': if (sk < 0.45) pose = 'point'; break;
+      case 'james': pose = 'jump'; hop = Math.abs(Math.sin(t * 7)) * 20; break;
+      case 'kensey': pose = 'play'; hop = Math.abs(Math.sin(t * 9)) * 10; break;
+      case 'naseer': if (sk < 0.66) pose = 'dash'; break;
+    }
+  }
+  if (M.drop && M.drop.side === Sd.i && M.drop.hold > 0) { pose = 'idle'; aim = 1.9; hop = 0; } // holding the mic out... and then letting go
+  y -= hop * P.hs * 0.5;
+  const o = { pose, scale: P.hs, face: sk >= 0 && sk < 0.6 && Sd.who === 'ollie' ? bxAway(P) : P.face, t, phase: t * 12, squash, aim, drone: st.drone && Sd.autoN <= 0 && !(sk >= 0), blaster: st.blaster && (Sd.poseT > 0 || Sd.frogT > 0 || (sk >= 0 && sk < 0.3)), launcher: st.launcher && (Sd.poseT > 0 || Sd.shield > 0 || (sk >= 0 && sk < 0.2)), flash: Sd.poseT > 0.15 || (sk >= 0 && sk < 0.12) };
+  c.save(); c.fillStyle = 'rgba(0, 0, 0, 0.35)'; c.beginPath(); c.ellipse(P.hx, P.hy, 26 * P.hs, 6 * P.hs, 0, 0, 7); c.fill(); c.restore();
+  if (Sd.focusT > 0 || Sd.speccyT > 0 || Sd.encoreT > 0 || Sd.anyT > 0 || Sd.frogT > 0 || Sd.streakT > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(P.hx, P.hy - 40 * P.hs, 4, P.hx, P.hy - 40 * P.hs, 70 * P.hs); g.addColorStop(0, hexA(HEROES[Sd.who].color || '#ffd23d', 0.5)); g.addColorStop(1, hexA(HEROES[Sd.who].color || '#ffd23d', 0)); c.fillStyle = g; c.fillRect(P.hx - 80 * P.hs, P.hy - 120 * P.hs, 160 * P.hs, 130 * P.hs); c.restore(); }
+  drawHero(c, Sd.who, P.hx, y, o);
+  if (Sd.who === 'naseer' && !(sk >= 0 && sk < 0.66)) { // Zippy, his ninja kiwi, at his side (and flashing over to slice the arrows. In a streak special, he's off doing his own thing)
+    const zx = P.hx + P.face * 44 * P.hs * 0.62, zy = P.hy;
+    drawKiwi(c, zx, zy, P.face, t, Sd.poseT > 0 ? 'slash' : 'ready', P.hs * 0.62, 0, t * 10, 'ninja', Sd.poseT > 0 ? 1 - Sd.poseT / 0.22 : -1);
+  }
+  if (Sd.who === 'yohan' && (Sd.poseT > 0 || Sd.anyT > 0)) { // a sum in glowing chalk above him
+    c.save(); c.font = `${Math.round(13 * P.hs)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#1d3a5c'; c.shadowColor = '#7fd8ff'; c.shadowBlur = 10;
+    const txt = Sd.anyT > 0 ? 'x = any!' : BX_SUMS[(Sd.counts.perfect + Sd.counts.great + Sd.counts.good) % BX_SUMS.length];
+    c.strokeText(txt, P.hx + P.face * 10 * P.hs, P.hy - 92 * P.hs); c.fillStyle = '#fff'; c.fillText(txt, P.hx + P.face * 10 * P.hs, P.hy - 92 * P.hs); c.restore();
+  }
+  if (Sd.who === 'spencer' && Sd.autoN > 0) { // Drone Attack: the drone flies over the highway, zapping
+    const n = Sd.notes.find((q) => !q.j && !q.bonus), lane = n ? n.lane : 1.5, x = P.x0 + (lane + 0.5) * P.lw, dy = P.ty - P.lw * 1.6 + Math.sin(t * 7) * 6;
+    Sd.droneX = Sd.droneX == null ? x : lerp(Sd.droneX, x, 0.25);
+    bxDrone(c, Sd.droneX, dy, P.lw / 40, t);
+  } else Sd.droneX = null;
+  // the power meter
+  bxMeter(c, t, M, Sd, P);
+}
+const BX_SUMS = ['2 + 2 = 4', '3 x 3 = 9', 'pi = 3.14', 'x² + y²', '7 x 8 = 56', '1 + 1 = 2', '10 ÷ 2 = 5', 'a² + b² = c²'];
+function bxDrone(c, x, y, s, t) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  rrect(c, -14, -6, 28, 12, 6); blob(c, '#c9cde6', 2.2);
+  c.fillStyle = (t * 2) % 1 > 0.5 ? '#ff4d4d' : '#3dff8a'; c.beginPath(); c.arc(0, 0, 3, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(29, 27, 58, 0.7)'; c.lineWidth = 3; const sp = Math.sin(t * 60) * 10;
+  c.beginPath(); c.moveTo(-18 - sp, -11); c.lineTo(-18 + sp, -11); c.moveTo(18 - sp, -11); c.lineTo(18 + sp, -11); c.stroke();
+  limb(c, [-12, -5, -18, -11], 2, '#8a8fb0'); limb(c, [12, -5, 18, -11], 2, '#8a8fb0');
+  c.restore();
+}
+function bxMeter(c, t, M, Sd, P) {
+  const m = P.meter, on = bxPowerOn(Sd), full = Sd.power >= 1 && !on, st = BX_STYLE[Sd.who] || BX_STYLE.naseer;
+  const left = on ? bxPowerLeft(Sd) : Sd.power, col = full ? (Math.sin(t * 10) > 0 ? '#ffd23d' : '#fff') : on ? '#ff7ad9' : '#39d0ff';
+  c.save();
+  rrect(c, m.x - 3, m.y - 3, m.w + 6, m.h + 6, 8); c.fillStyle = 'rgba(8, 6, 24, 0.7)'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = full ? '#ffd23d' : INK; c.stroke();
+  if (m.flat) { const w = m.w * clamp(left, 0, 1); if (w > 0) { rrect(c, m.x, m.y, w, m.h, 5); c.fillStyle = col; c.fill(); } }
+  else { const h = m.h * clamp(left, 0, 1); if (h > 0) { rrect(c, m.x, m.y + m.h - h, m.w, h, 5); c.fillStyle = col; c.fill(); } }
+  const label = full ? (Sd.cpu ? 'POWER!' : bxPowerKey(M, Sd)) : on ? st.power.toUpperCase() : 'POWER';
+  c.font = `${m.flat ? 14 : 13}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = INK;
+  const lx = m.x + m.w / 2 + (m.lab || 0), ly = m.flat ? m.y + m.h + 14 : m.y - 14, mw = m.flat ? m.w : 96; // (under a flat meter, over an upright one)
+  if (full) { const k = 1 + 0.08 * Math.sin(t * 10); c.translate(lx, ly); c.scale(k, k); c.translate(-lx, -ly); }
+  c.strokeText(label, lx, ly, mw); c.fillStyle = full ? '#ffd23d' : on ? '#ff9ae4' : '#fff'; c.fillText(label, lx, ly, mw);
+  c.restore();
+}
+function bxPowerLeft(S) { // how much of a power is left (for the meter, while it's on)
+  if (S.focusT > 0) return S.focusT / 8; if (S.autoN > 0) return S.autoN / 12; if (S.shield > 0) return S.shield / 3; if (S.tripleN > 0) return S.tripleN / 8;
+  if (S.frogT > 0) return S.frogT / 10; if (S.speccyT > 0) return S.speccyT / 8; if (S.encoreT > 0) return S.encoreT / 10; if (S.anyT > 0) return S.anyT / 10; return 0;
+}
+function bxPowerKey(M, S) { // what to press for your power, on this device
+  if (touchControlsOn()) return 'TAP POWER!';
+  if (STATE.pad && Input.pad[S.pl]) return `${padNames().charge}!`;
+  const two = M.sides.length > 1 && M.sides.every((s) => !s.cpu);
+  return two ? (S.pl ? 'ENTER!' : 'Q!') : 'SPACE!';
+}
+
+/* ---------- hits: every friend's own effects ---------- */
+function bxDrawFx(c, t, M, Sd, P, sp) {
+  for (const f of Sd.fx) {
+    const k = 1 - f.life / f.max, a = clamp(f.life / f.max, 0, 1), x = P.x0 + (f.lane + 0.5) * P.lw, y = P.ty, dir = f.lane < 2 ? -1 : 1;
+    if (!f.started) { f.started = true; bxSpawn(M, Sd, P, f, x, y, dir); }
+    c.save(); c.globalAlpha = a;
+    switch (f.kind) {
+      case 'slash': { // sliced in two
+        for (const s of [-1, 1]) {
+          c.save(); c.translate(x + s * k * 34, y + s * k * 16 + k * k * 30); c.rotate(s * k * 1.2);
+          c.beginPath(); c.rect(-P.r * 1.4, s < 0 ? -P.r * 1.4 : 0, P.r * 2.8, P.r * 1.4); c.clip(); bxSpr(c, sp.arrow[f.lane], 0, 0, P.r); c.restore();
+        }
+        drawSlash(c, { x, y, life: f.life, max: f.max, r: P.r * 1.05, dir });
+        break;
+      }
+      case 'smash': { // a big POW
+        c.save(); c.translate(x, y); c.scale(0.6 + k * 0.8, 0.6 + k * 0.8); c.rotate(f.seed); starPath(c, 0, 0, P.r * 1.1, P.r * 0.55); blob(c, '#ffd23d', 2.5); c.restore();
+        if (k < 0.5) { c.font = `${Math.round(P.r * 0.55)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ff4d6d'; c.fillText('POW', x, y); }
+        break;
+      }
+      case 'zap': { // a lightning bolt down onto the arrow
+        const top = Sd.droneX != null ? P.ty - P.lw * 1.6 : y - 140, x0 = Sd.droneX != null ? Sd.droneX : x;
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        for (const [w, col] of [[10, 'rgba(57, 208, 255, 0.45)'], [4, '#bff4ff'], [1.6, '#fff']]) {
+          c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, top);
+          for (let i = 1; i < 6; i++) c.lineTo(lerp(x0, x, i / 6) + (((f.seed * 13 + i * 7) % 10) - 5) * 2.2, lerp(top, y, i / 6));
+          c.lineTo(x, y); c.stroke();
+        }
+        break;
+      }
+      case 'ice': { // frozen solid... then shattered
+        if (k < 0.35) bxSpr(c, sp.ice[f.lane], x, y, P.r, 1 + k * 0.4);
+        break;
+      }
+      case 'charge': { // James charges straight through
+        c.fillStyle = '#ffffff';
+        for (let i = 0; i < 4; i++) c.fillRect(x - P.r * 1.6 + k * P.r * 2.4, y - P.r * 0.6 + i * P.r * 0.4, P.r * (1.4 - k), 3);
+        c.save(); c.translate(x, y); c.rotate(k * 2); starPath(c, 0, 0, P.r * (0.5 + k * 0.6), P.r * 0.25); blob(c, '#7ff3a0', 2); c.restore();
+        break;
+      }
+      case 'kick': drawThrowable(c, 'soccer', x + dir * k * 120, y - k * 300 + k * k * 140, k * 14, P.lw / 44, 1); break; // Ollie boots it away
+      case 'frog': drawFrog(c, x + dir * k * 70, y - Math.sin(k * Math.PI) * 90, P.lw / 48, { face: dir, air: k < 0.85 ? 1 : 0 }); break; // a frog, hopping off
+      case 'mark': drawFootyBall(c, x + dir * k * 50, y - k * 260 + k * k * 60, k * 10, P.lw / 30); break; // the footy goes up for a speccy
+      case 'note': break; // (Kensey's notes are particles: see bxSpawn)
+      case 'cheese': { // a chunk of cheese squashes it
+        const drop = clamp(k / 0.3, 0, 1), sq = k > 0.3 ? Math.max(0, 1 - (k - 0.3) * 5) : 0;
+        c.save(); c.translate(x, y + P.r * 0.6 - (1 - drop) * 120); c.scale(1 + sq * 0.15, 1 - sq * 0.2); drawCheeseWedge(c, P.lw * 0.75, P.lw * 0.5); c.restore();
+        break;
+      }
+      case 'held': c.strokeStyle = BX_LANE_COL[f.lane]; c.lineWidth = 5; c.beginPath(); c.arc(x, y, P.r * (1 + k * 1.4), 0, 7); c.stroke(); break;
+      case 'frogbonus': drawFrog(c, x + dir * k * 60, y - Math.sin(k * Math.PI) * 100, P.lw / 44, { face: dir, air: 1 }); break;
+      case 'shield': c.strokeStyle = '#bfefff'; c.lineWidth = 6; c.beginPath(); c.arc(x, y, P.r * (1.1 + k), 0, 7); c.stroke(); break;
+      case 'goal': c.font = `${Math.round(P.r * 0.75)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = INK; c.strokeText('x3!', x, y - P.r - k * 50); c.fillStyle = '#ffd23d'; c.fillText('x3!', x, y - P.r - k * 50); break;
+      case 'power': { // a burst right across the highway
+        c.save(); c.globalCompositeOperation = 'lighter'; const R = P.lw * (1 + k * 3), g = c.createRadialGradient(P.cx, P.ty, 2, P.cx, P.ty, R);
+        g.addColorStop(0, 'rgba(255, 240, 160, 0.8)'); g.addColorStop(1, 'rgba(255, 120, 200, 0)'); c.fillStyle = g; c.fillRect(P.cx - R, P.ty - R, R * 2, R * 2); c.restore();
+        break;
+      }
+    }
+    c.restore();
+  }
+}
+function bxSpawn(M, Sd, P, f, x, y, dir) { // the bits that fly about (once, when the hit happens)
+  if (!G || !G.parts) return;
+  const few = Sd.cpu ? 0.6 : 1, col = BX_LANE_COL[f.lane] || '#fff';
+  switch (f.kind) {
+    case 'smash': for (let i = 0; i < 6 * few; i++) G.parts.push({ kind: 'chunk', x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-320, 320), vy: rand(-420, -120), g: 1400, life: rand(0.4, 0.7), max: 0.7, r: rand(5, 9), col, rot: rand(0, 6) }); G.shake = Math.max(G.shake, 0.08); break;
+    case 'ice': for (let i = 0; i < 7 * few; i++) G.parts.push({ kind: i % 3 ? 'shard' : 'flake', x, y, vx: rand(-260, 260), vy: rand(-380, -80), g: 1200, life: rand(0.4, 0.7), max: 0.7, r: rand(4, 8), col: '#dff7ff', rot: rand(0, 6) }); break;
+    case 'zap': sparks(x, y, Math.round(5 * few), '#bff4ff'); break;
+    case 'note': for (let i = 0; i < 3 * few; i++) G.parts.push({ kind: 'notefx', look: (f.seed * 10 + i) % 4 | 0, x: x + rand(-10, 10), y: y - 6, vx: rand(-60, 60), vy: rand(-220, -110), life: 0.8, max: 0.8, col: i ? pick(NOTE_COLS) : col }); break;
+    case 'cheese': G.parts.push({ kind: 'notefx', look: 2, x, y, vx: 0, vy: 0, life: 0.01, max: 0.01, col }); puff(x, y + P.r * 0.4, Math.round(4 * few), '#ffe58a', 160); break;
+    case 'charge': puff(x, y, Math.round(4 * few), '#ffffff', 220); break;
+    case 'kick': case 'mark': case 'frog': puff(x, y, Math.round(3 * few), col, 140); break;
+    case 'slash': sparks(x, y, Math.round(3 * few), '#ffffff'); break;
+    case 'held': sparks(x, y, Math.round(6 * few), col); break;
+    case 'frogbonus': floatText(x, y - P.r * 1.6, '+500', '#7cff4a', true); break;
+    case 'shield': for (let i = 0; i < 6; i++) G.parts.push({ kind: 'flake', x, y, vx: rand(-200, 200), vy: rand(-260, -60), g: 500, life: 0.7, max: 0.7, r: 6, col: '#dff7ff', rot: rand(0, 6) }); break;
+    case 'power': confetti(P.cx, P.ty - 60, Sd.cpu ? 14 : 30); break;
+  }
+}
+function bxJudge(c, t, M, Sd, P) { // PERFECT! GREAT! and the combo
+  const x = P.cx, y = P.jy, two = M.sides.length > 1, sz = two ? 0.8 : 1;
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  if (Sd.jT > 0) {
+    const k = 1 - Sd.jT / 0.5, s = (k < 0.15 ? lerp(0.6, 1.15, k / 0.15) : k < 0.3 ? lerp(1.15, 1, (k - 0.15) / 0.15) : 1) * sz;
+    c.save(); c.translate(x, y - k * 10); c.scale(s, s); c.globalAlpha = clamp(Sd.jT / 0.15, 0, 1);
+    c.font = `${Math.round(P.lw * 0.34 + 10)}px "Lilita One", sans-serif`; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(Sd.jTxt, 0, 0, 4 * P.lw); c.fillStyle = Sd.jCol; c.fillText(Sd.jTxt, 0, 0, 4 * P.lw);
+    c.restore();
+  }
+  if (Sd.combo >= 5) {
+    const m = bxMult(Sd), cy = y + P.lw * 0.5;
+    c.globalAlpha = 0.9; c.font = `${Math.round((P.lw * 0.27 + 7) * sz)}px "Lilita One", sans-serif`; c.lineWidth = 5; c.strokeStyle = INK;
+    const txt = `${Sd.combo} COMBO`, tw = c.measureText(txt).width; c.strokeText(txt, x, cy); c.fillStyle = '#fff'; c.fillText(txt, x, cy);
+    if (m > 1) { c.font = `${Math.round((P.lw * 0.25 + 7) * sz)}px "Lilita One", sans-serif`; const mx = x + tw / 2 + 6 + c.measureText('x' + m).width / 2; c.strokeText('x' + m, mx, cy); c.fillStyle = m >= 8 ? '#ff7ad9' : '#ffd23d'; c.fillText('x' + m, mx, cy); }
+    c.globalAlpha = 1;
+  }
+  if (Sd.streakT > 0) { // a streak: the special's name, and the bonus
+    const k = 1 - Sd.streakT / BX_STREAK_T, s = (k < 0.1 ? lerp(0.4, 1.15, k / 0.1) : k < 0.18 ? lerp(1.15, 1, (k - 0.1) / 0.08) : 1) * sz, yy = P.jy - P.lw * (Sd.powT > 0 ? 1.6 : 0.95);
+    c.save(); c.translate(x, yy); c.scale(s, s); c.globalAlpha = clamp(1 - (k - 0.5) / 0.15, 0, 1);
+    const nm = (BX_STREAK[Sd.who] || { name: 'STREAK!' }).name + '!';
+    c.font = `${Math.round(P.lw * 0.4 + 10)}px "Lilita One", sans-serif`; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText(nm, 0, 0, 4.6 * P.lw);
+    const g = c.createLinearGradient(-2 * P.lw, 0, 2 * P.lw, 0); BX_LANE_COL.forEach((cl, i) => g.addColorStop(i / 3, cl)); c.fillStyle = g; c.fillText(nm, 0, 0, 4.6 * P.lw);
+    c.font = `${Math.round(P.lw * 0.26 + 8)}px "Lilita One", sans-serif`; c.lineWidth = 5; c.strokeText(`+${Sd.streakB}`, 0, P.lw * 0.42); c.fillStyle = '#ffd23d'; c.fillText(`+${Sd.streakB}`, 0, P.lw * 0.42);
+    c.restore();
+  }
+  if (Sd.powT > 0) { // the power's name, big
+    const k = 1 - Sd.powT / 1.6, s = (k < 0.12 ? lerp(0.4, 1.2, k / 0.12) : 1) * sz;
+    c.save(); c.translate(x, P.jy - P.lw * 0.9); c.scale(s, s); c.globalAlpha = clamp(Sd.powT / 0.3, 0, 1);
+    c.font = `${Math.round(P.lw * 0.5 + 12)}px "Lilita One", sans-serif`; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText(Sd.powName, 0, 0, 4.4 * P.lw); c.fillStyle = '#ff7ad9'; c.fillText(Sd.powName, 0, 0, 4.4 * P.lw);
+    c.restore();
+  }
+  c.restore();
+}
+function bxCounts(c, t, M, now) { // the count-in before the song (and after a pause), in time with the clicks
+  if (!M.started) return;
+  const beat = M.song.beat;
+  let txt = null, k = 0;
+  if (now < 0) { const n = Math.ceil(-now / beat); k = 1 - ((-now / beat) % 1); txt = n > 4 ? 'GET READY!' : n === 4 ? 'READY?' : String(n); }
+  else if (M.resumeAt != null) { if (now >= M.resumeAt) M.resumeAt = null; else { const n = Math.ceil((M.resumeAt - now) / beat); k = 1 - (((M.resumeAt - now) / beat) % 1); txt = n > 3 ? 'BACK IN...' : String(n); } }
+  if (!txt) return;
+  const L = bxLay(M), y = L.sides[0].jy - 40, s = txt.length > 2 ? 1 : 1 + (1 - k) * 0.4;
+  c.save(); c.translate(M.w / 2, y); c.scale(s, s); c.globalAlpha = txt.length > 2 ? 1 : clamp(k * 3, 0, 1);
+  c.font = `${txt.length > 2 ? 40 : 84}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = INK;
+  c.strokeText(txt, 0, 0, M.w - 40); c.fillStyle = txt.length > 2 ? '#fff' : '#ffd23d'; c.fillText(txt, 0, 0, M.w - 40);
+  c.restore();
+}
+function drawMic(c, x, y, rot, s) { // a microphone (for dropping)
+  c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
+  c.beginPath(); c.moveTo(-4, 6); c.lineTo(4, 6); c.lineTo(2.5, 30); c.lineTo(-2.5, 30); c.closePath(); blob(c, '#2a2b40', 2); // the handle
+  rrect(c, -5, 5, 10, 5, 2); blob(c, '#ff3d8b', 1.6);
+  c.beginPath(); c.arc(0, 0, 8, 0, 7); blob(c, '#c9cde6', 2.2); // the grille
+  c.save(); c.beginPath(); c.arc(0, 0, 7, 0, 7); c.clip(); c.strokeStyle = 'rgba(29, 27, 58, 0.45)'; c.lineWidth = 1;
+  for (let i = -8; i <= 8; i += 3) { c.beginPath(); c.moveTo(i, -8); c.lineTo(i + 8, 8); c.moveTo(i, 8); c.lineTo(i + 8, -8); c.stroke(); }
+  c.restore(); c.restore();
+}
+function bxMicDrop(c, M) {
+  const D = M.drop;
+  drawMic(c, D.x, D.y, D.rot, D.s);
+  if (D.landed && D.t - D.landT < 0.5) { const k = (D.t - D.landT) / 0.5; c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#ffd23d'; c.lineWidth = 4; c.beginPath(); c.ellipse(D.x, D.floor + 4, 20 + k * 60, 5 + k * 12, 0, 0, 7); c.stroke(); c.restore(); }
+}
+
+/* ---------- the bar along the top ---------- */
+function bxHud(c, t, M) {
+  const B = miniHudBoxes(c), two = M.sides.length > 1, S0 = M.sides[0], S1 = M.sides[1];
+  const side = (Sd, box, right) => {
+    miniBox(c, box.x, B.top, box.w, B.h);
+    const fs = Math.min(40, B.h - 10), fx = right ? box.x + box.w - 8 - fs : box.x + 8;
+    c.save(); c.beginPath(); c.arc(fx + fs / 2, B.top + B.h / 2, fs / 2, 0, 7); c.clip(); c.drawImage(portraitFor(Sd.who), fx, B.top + B.h / 2 - fs / 2, fs, fs); c.restore();
+    c.beginPath(); c.arc(fx + fs / 2, B.top + B.h / 2, fs / 2, 0, 7); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    const tx = right ? fx - 8 : fx + fs + 8, room = box.w - fs - 24;
+    miniLabel(c, Math.round(Sd.score).toLocaleString(), tx, B.top + 24, 21, INK, right ? 'right' : 'left', room);
+    const who = Sd.cpu ? `${HEROES[Sd.who].name} (CPU)` : bxTwo(M) ? `Player ${Sd.pl + 1}` : HEROES[Sd.who].name;
+    c.font = '700 12px Fredoka, sans-serif'; c.textAlign = right ? 'right' : 'left'; c.fillStyle = '#6b6890'; c.fillText(`${who}${bxMult(Sd) > 1 ? `  x${bxMult(Sd)}` : ''}`, tx, B.top + 41, room);
+  };
+  side(S0, B.L, false);
+  // the middle: the song, and how far through it you are
+  miniBox(c, B.M.x, B.top, B.M.w, B.h);
+  const S = M.song, p = M.started ? clamp(M.pos / S.len, 0, 1) : 0, bx = B.M.x + 12, bw = B.M.w - 24;
+  miniLabel(c, S.def.name, B.M.x + B.M.w / 2, B.top + 20, 16, INK, 'center', B.M.w - 16);
+  rrect(c, bx, B.top + 30, bw, 10, 5); c.fillStyle = '#e4e0f4'; c.fill();
+  if (p > 0) { rrect(c, bx, B.top + 30, Math.max(10, bw * p), 10, 5); c.fillStyle = S.def.col; c.fill(); }
+  rrect(c, bx, B.top + 30, bw, 10, 5); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+  if (two) { // who's ahead
+    const tot = Math.max(1, S0.score + S1.score), k = M.started ? S0.score / tot : 0.5, mx = bx + bw * clamp(k, 0.05, 0.95);
+    c.beginPath(); c.arc(mx, B.top + 35, 7, 0, 7); blob(c, S0.score >= S1.score ? '#3d6bff' : '#ff8a1f', 2);
+  }
+  if (two) side(S1, B.R, true);
+  else { // just you: your best for this song, and the crowd
+    miniBox(c, B.R.x, B.top, B.R.w, B.R.h || B.h);
+    const best = (SAVE.beats || {})[`${S.id}:${M.level}`];
+    miniLabel(c, best ? `BEST ${best.score.toLocaleString()}` : 'NEW SONG!', B.R.x + B.R.w / 2, B.top + 20, 15, INK, 'center', B.R.w - 14);
+    const hx = B.R.x + 34, hw = B.R.w - 46;
+    for (let i = 0; i < 3; i++) { // three little heads: the crowd
+      const bob = M.started && S0.hype > 0.6 ? Math.abs(Math.sin(t * 9 + i)) * 2 : 0;
+      c.beginPath(); c.arc(B.R.x + 12 + i * 7, B.top + 33 - bob, 3.6, 0, 7); c.fillStyle = ['#6a4cff', '#ff3d8b', '#22c993'][i]; c.fill();
+      c.fillRect(B.R.x + 8.5 + i * 7, B.top + 37 - bob, 7, 5);
+    }
+    rrect(c, hx, B.top + 30, hw, 10, 5); c.fillStyle = '#e4e0f4'; c.fill();
+    rrect(c, hx, B.top + 30, Math.max(8, hw * S0.hype), 10, 5); c.fillStyle = S0.hype > 0.7 ? '#3ddc6b' : S0.hype > 0.35 ? '#ffd23d' : '#ff6150'; c.fill();
+    rrect(c, hx, B.top + 30, hw, 10, 5); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+  }
+}
+function bxRivalArt(c, x, S, t, M) { // the title card, playing on your own: the song's record, spinning
+  const col = M && M.song ? M.song.def.col : '#ff3d8b';
+  c.fillStyle = '#1a1238'; c.fillRect(x - S / 2, -S / 2, S, S);
+  c.save(); c.translate(x, 0); c.rotate(t * 2);
+  c.beginPath(); c.arc(0, 0, S * 0.42, 0, 7); c.fillStyle = '#0d0b1c'; c.fill();
+  c.strokeStyle = 'rgba(255, 255, 255, 0.12)'; c.lineWidth = 1.5; for (let r = 0.2; r < 0.42; r += 0.05) { c.beginPath(); c.arc(0, 0, S * r, 0, 7); c.stroke(); }
+  c.beginPath(); c.arc(0, 0, S * 0.16, 0, 7); c.fillStyle = col; c.fill();
+  c.beginPath(); c.arc(0, 0, S * 0.025, 0, 7); c.fillStyle = '#0d0b1c'; c.fill();
+  c.fillStyle = 'rgba(255, 255, 255, 0.35)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, S * 0.4, -0.5, -0.2); c.closePath(); c.fill();
+  c.restore();
+  if (M && M.song) { // whose song it is
+    const fx = x + S * 0.22, fy = S * 0.22, fr = S * 0.14;
+    c.save(); c.beginPath(); c.arc(fx, fy, fr, 0, 7); c.clip(); c.drawImage(portraitFor(M.song.def.by), fx - fr, fy - fr, fr * 2, fr * 2); c.restore();
+    c.beginPath(); c.arc(fx, fy, fr, 0, 7); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
+  }
+}
+
+/* ---------- touch buttons: tap anywhere in a lane's column (the arrows at the bottom light up) ---------- */
+function bxCtlLayout(W, H, two) { // the size of the arrow buttons, and how high they come up the screen
+  const port = H > W * 1.05, s = Math.round(port ? clamp(Math.min((two ? W / 8 : W / 4) - 12, H * 0.08), 36, 72) : clamp(H * 0.12, 40, 64));
+  return { s, top: H - SAFE.bottom - 10 - s, port };
+}
+const BX_ARROW_SVG = (l) => `<svg viewBox="0 0 24 24"><path d="M2.5 9.2h9.3V4.2L21.5 12l-9.7 7.8v-5H2.5z" fill="#fff" stroke="#1d1b3a" stroke-width="2.2" stroke-linejoin="round" transform="rotate(${[180, 90, -90, 0][l]} 12 12)"/></svg>`;
+function bxControlsHtml(W, H, two) {
+  const C = bxCtlLayout(W, H, two), M = G && G.mini, top0 = SAFE.top + 8 + MINI_HUD_H + 8;
+  if (!M || !M.sides) return '';
+  const port = C.port && M.vert; // (an upright window can still be too short for the upright game: then the game, and its buttons, go sideways)
+  const Ly = miniLayout(), L = bxLay(M), sx = (x) => Ly.ox + x * Ly.s, sy = (y) => Ly.oy + y * Ly.s, px = (v) => Math.round(v) + 'px';
+  const zone = (pl, l, x, y, w, h, inner) => `<div class="tb lane ${two ? 'p' + (pl + 1) : ''}" data-b="${pl}:l${l}" style="left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)}">${inner || ''}</div>`;
+  const icon = (l, x, y, s) => `<i style="left:${px(x)};top:${px(y)};width:${px(s)};height:${px(s)};background:${BX_LANE_COL[l]}">${BX_ARROW_SVG(l)}</i>`;
+  let html = '';
+  for (const S of M.sides) {
+    if (S.cpu) continue;
+    const P = L.sides[S.i], st = BX_STYLE[S.who] || BX_STYLE.naseer, ps = Math.round(clamp(C.s * 0.95, 52, 72));
+    if (port) { // upright: tap the arrows' own column, or the button underneath it (the stage in between is for your power)
+      const X = [0, 1, 2, 3].map((l) => sx(bxLaneX(P, l))), mid = two ? (sx(L.sides[0].x0 + 4 * L.sides[0].lw) + sx(L.sides[1].x0)) / 2 : 0;
+      const lo = two && S.i ? mid : 0, hi = two && !S.i ? mid : W, yc = Math.max(top0 + 40, sy(P.ty + P.r * 1.7)), s = Math.min(C.s, Math.round(P.lw * Ly.s - 6));
+      for (let l = 0; l < 4; l++) {
+        const x0 = l ? (X[l - 1] + X[l]) / 2 : lo, x1 = l < 3 ? (X[l] + X[l + 1]) / 2 : hi;
+        html += zone(S.pl, l, x0, top0, x1 - x0, yc - top0) + zone(S.pl, l, x0, C.top - 10, x1 - x0, H - C.top + 10, icon(l, X[l] - x0 - s / 2, 10 + C.s - s, s));
+      }
+      html += `<div class="tb duelsup bxpow ${two ? 'p' + (S.pl + 1) : ''}" data-b="${S.pl}:pow" style="left:${px(clamp(sx(P.pow.x) - ps / 2, 4, W - ps - 4))};top:${px(clamp(sy(P.pow.y) - ps / 2, yc + 4, C.top - ps - 14))};width:${ps}px;height:${ps}px"><span class="big">POWER<small>${st.power}</small></span></div>`;
+    } else { // on its side: a quarter of your half of the screen for each arrow, buttons along the bottom, power up in your top corner
+      const g0 = two && S.i ? W / 2 : 0, sw = (two ? W / 2 : W) / 4;
+      for (let l = 0; l < 4; l++) html += zone(S.pl, l, g0 + l * sw, top0, sw, H - top0, icon(l, sw / 2 - C.s / 2, C.top - top0, C.s));
+      const x = two && !S.i ? SAFE.left + 10 : W - SAFE.right - ps - 12;
+      html += `<div class="tb duelsup bxpow ${two ? 'p' + (S.pl + 1) : ''}" data-b="${S.pl}:pow" style="left:${px(x)};top:${px(top0 + 6)};width:${ps}px;height:${ps}px"><span class="big">POWER<small>${st.power}</small></span></div>`;
+    }
+  }
+  return html;
+}
+function bxHudDom() { // the power buttons fill up as your meter does
+  const M = G.mini;
+  document.querySelectorAll('.tb.bxpow').forEach((el) => {
+    const S = M.sides.find((s) => s.pl === +el.dataset.b.split(':')[0] && !s.cpu); if (!S) return;
+    const on = bxPowerOn(S), v = Math.round((on ? bxPowerLeft(S) : S.power) * 100), key = v + (on ? 'on' : '');
+    if (el.dataset.v === key) return; el.dataset.v = key;
+    el.style.setProperty('--chg', v + '%'); el.classList.toggle('ready', S.power >= 1 && !on); el.classList.toggle('using', on);
+  });
+}
+
+/* ---------- the Arcade's picture for it ---------- */
+function bxThumb(c) {
+  const g = c.createLinearGradient(0, -75, 0, 75); g.addColorStop(0, '#1a0f3d'); g.addColorStop(1, '#4a1d6e'); c.fillStyle = g; c.fillRect(-120, -75, 240, 150);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [x, col] of [[-80, '#ff3d8b'], [10, '#2fb6ff'], [90, '#c86bff']]) { const gl = c.createLinearGradient(x, -75, x, 75); gl.addColorStop(0, hexA(col, 0.4)); gl.addColorStop(1, hexA(col, 0)); c.fillStyle = gl; c.beginPath(); c.moveTo(x - 5, -75); c.lineTo(x + 5, -75); c.lineTo(x + 40, 75); c.lineTo(x - 40, 75); c.closePath(); c.fill(); }
+  c.restore();
+  rrect(c, -14, -72, 128, 120, 10); c.fillStyle = 'rgba(8, 6, 24, 0.6)'; c.fill();
+  for (let l = 0; l < 4; l++) { c.save(); c.translate(2 + l * 30, 30); bxTargetArt(c, 12, l, BX_LANE_COL[l]); c.restore(); }
+  for (const [l, y] of [[0, -48], [2, -22], [3, 4], [1, -60]]) { c.save(); c.translate(2 + l * 30, y); bxArrowArt(c, 12, l, BX_LANE_COL[l]); c.restore(); }
+  drawHero(c, 'kensey', -64, 66, { pose: 'play', scale: 0.95, face: 1, t: 0.4 });
+  drawMic(c, -96, 30, 0.6, 1.1);
+  c.fillStyle = '#ffd23d'; c.save(); c.translate(-30, -40); notePath(c, 1, 1.2); c.restore();
+  c.fillStyle = '#39d0ff'; c.save(); c.translate(-76, -52); notePath(c, 0, 1); c.restore();
+}
+
+/* ---------- the Arcade: picking a song (and a computer friend to battle), and how it went ---------- */
+const BXUI = { msg: '' };
+const bxOffText = () => { const ms = SAVE.beatsOffset || 0; return `${ms > 0 ? '+' : ''}${ms} ms`; };
+function bxSetup(two) {
+  const box = $('arcBeats'), ok = (id) => BX_SONGS.some((s) => s.id === id);
+  if (!ok(ARC.song)) ARC.song = ok(SAVE.beatsLast) ? SAVE.beatsLast : BX_SONGS[0].id;
+  const vs = !two && !!ARC.vs, h0 = ARC.hero[0];
+  if (vs) { // the computer's friend: who made the song, unless that's you
+    if (!HEROES[ARC.rival] || ARC.rival === h0) { const by = bxSongDef(ARC.song).by; ARC.rival = by !== h0 ? by : HERO_IDS.find((h) => h !== h0); }
+    $('arcSides').insertAdjacentHTML('beforeend', `<div class="pongrow"><span class="pwho cpu" title="The computer">CPU</span><div class="pk cpu on">
+      <button class="pka bxr" data-d="-1" aria-label="The computer: previous friend"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20 Z" fill="#1d1b3a"/></svg></button>
+      <button class="pkh"><canvas width="96" height="96" data-face="${ARC.rival}"></canvas><b>${HEROES[ARC.rival].name}</b></button>
+      <button class="pka bxr" data-d="1" aria-label="The computer: next friend"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20 Z" fill="#1d1b3a"/></svg></button></div></div>`);
+    $('arcSides').querySelectorAll('.pk.cpu canvas[data-face]').forEach((cv) => cv.getContext('2d').drawImage(portraitFor(cv.dataset.face), 0, 0, 96, 96));
+    $('arcSides').querySelectorAll('.pka.bxr').forEach((b) => (b.onclick = () => {
+      const n = HERO_IDS.length; let k = (HERO_IDS.indexOf(ARC.rival) + +b.dataset.d + n) % n;
+      if (HERO_IDS[k] === h0) k = (k + +b.dataset.d + n) % n;
+      ARC.rival = HERO_IDS[k]; SND.sfx('help'); buildArcade();
+      if (STATE.pad) focusPad($('arcSides').querySelector(`.pka.bxr[data-d="${b.dataset.d}"]`));
+    }));
+  }
+  const line = (id, who) => { const st = BX_STYLE[id]; return `<p class="bxstyle">${who}<b>${HEROES[id].name}:</b> ${st.how} <b>Power: ${st.power}</b>, ${st.pdesc}.</p>`; };
+  const lvl = ARC.diff, best = (id) => (SAVE.beats || {})[`${id}:${lvl}`];
+  box.innerHTML = (two ? line(h0, '<span class="pwho p1">P1</span> ') + line(ARC.hero[1], '<span class="pwho p2">P2</span> ') : line(h0, '')) +
+    (two ? '' : `<div class="bxrow"><b>Showdown?</b><div class="seg" id="bxVs"><button data-v="0" class="${vs ? '' : 'on'}">Just me</button><button data-v="1" class="${vs ? 'on' : ''}">Vs the computer</button></div></div>`) +
+    `<h3 class="bxh">Pick a song <small>(tap one to hear it)</small></h3><div class="bxsongs">${BX_SONGS.map((s) => {
+      const b = best(s.id);
+      return `<button class="bxsong${s.id === ARC.song ? ' on' : ''}" data-song="${s.id}" style="--sc:${s.col}"><canvas width="72" height="72" data-face="${s.by}"></canvas>` +
+        `<span><b>${s.name}</b><small>${HEROES[s.by].name}'s song · ${s.bpm} BPM <span class="lv" title="How busy it is">${'●'.repeat(s.level)}${'○'.repeat(5 - s.level)}</span></small>` +
+        `<i>${b ? `<span class="st">${'★'.repeat(b.stars)}${'☆'.repeat(3 - b.stars)}</span> ${b.score.toLocaleString()}` : 'Not played yet'}</i></span><em>${BXP.id === s.id ? '■' : '▶'}</em></button>`;
+    }).join('')}</div>` +
+    `<div class="bxrow bxtime"><b>Timing</b><button class="pka" id="bxOffDn" aria-label="Arrows earlier">−</button><span id="bxOff">${bxOffText()}</span><button class="pka" id="bxOffUp" aria-label="Arrows later">+</button>${SAVE.beatsOffset ? '<button class="btn alt small" id="bxOff0">Reset</button>' : ''}<button class="btn alt small" id="bxCal">Check timing</button></div>` +
+    `<p class="arcnote" id="bxCalMsg">${BXUI.msg || 'If the arrows and the music don\'t line up (with wireless headphones, say), tap Check timing.'}</p>`;
+  BXUI.msg = '';
+  box.querySelectorAll('canvas[data-face]').forEach((cv) => cv.getContext('2d').drawImage(portraitFor(cv.dataset.face), 0, 0, 72, 72));
+  const vsSeg = $('bxVs');
+  if (vsSeg) vsSeg.querySelectorAll('button').forEach((b) => (b.onclick = () => { ARC.vs = b.dataset.v === '1'; SND.sfx('help'); buildArcade(); if (STATE.pad) focusPad($('bxVs').querySelector(`[data-v="${b.dataset.v}"]`)); }));
+  box.querySelectorAll('.bxsong').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.song;
+    if (BXP.id === id) { bxPreviewStop(); return; } // (tap it again to stop)
+    ARC.song = id; box.querySelectorAll('.bxsong').forEach((x) => x.classList.toggle('on', x === b));
+    if (!bxPreview(id)) SND.sfx('help');
+    bxPreviewDone();
+  }));
+  const nudge = (d) => { const was = SAVE.beatsOffset || 0; SAVE.beatsOffset = clamp(was + d, -150, 450); writeSave(); SND.sfx('help'); if (!was !== !SAVE.beatsOffset) buildArcade(); else $('bxOff').textContent = bxOffText(); }; // (the Reset button comes and goes)
+  $('bxOffDn').onclick = () => nudge(-10); $('bxOffUp').onclick = () => nudge(10);
+  if ($('bxOff0')) $('bxOff0').onclick = () => { SAVE.beatsOffset = 0; writeSave(); SND.sfx('help'); buildArcade(); };
+  $('bxCal').onclick = () => {
+    if (BXCAL.on) return;
+    const b = $('bxCal');
+    b.textContent = 'TAP!'; b.classList.add('bxtap');
+    $('bxCalMsg').textContent = 'Listen for the 12 clicks, and tap TAP! (or press Space) right on every one.';
+    b.onpointerdown = (e) => { e.preventDefault(); bxCalTap(e.timeStamp); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); };
+    b.onclick = (e) => { if (e.detail === 0) bxCalTap(); }; // (a controller or a key presses it too)
+    bxCalStart((r) => { BXUI.msg = r.err || `Done! The timing is now ${bxOffText()}. ${r.ms > 60 ? 'Your speakers (or headphones) are a little slow, so the arrows will wait for them.' : 'Nice and quick.'}`; if (STATE.screen === 'arcade') buildArcade(); });
+  };
+}
+function bxPreviewDone() { // the ▶ on each song shows if it's playing
+  document.querySelectorAll('.bxsong').forEach((x) => { const em = x.querySelector('em'); if (em) em.textContent = BXP.id === x.dataset.song ? '■' : '▶'; x.classList.toggle('playing', BXP.id === x.dataset.song); });
+}
+function bxEndView(R) { // the end of a song: who won, the stars and how many were hit
+  const sides = R.sides || [], S = bxSongDef(R.song), show = R.show, two = R.two, me = sides[0] || {};
+  const name = (r) => (r.cpu ? `${HEROES[r.who].name} (CPU)` : two ? `Player ${r.pl + 1}` : 'You');
+  let title, line;
+  if (show) {
+    title = R.winner < 0 ? 'It\'s a draw!' : two ? `Player ${sides[R.winner].pl + 1} wins!` : R.winner === 0 ? 'You win the showdown!' : `${HEROES[sides[1].who].name} wins!`;
+    line = `${S.name} on ${BX_DIFF[R.level].name}. ${sides.map((r) => `${name(r)}: ${r.score.toLocaleString()}`).join(', ')}.`;
+    if (!two && R.winner === 1) line += ' Have another go!';
+  } else {
+    title = me.stars >= 3 ? 'Mic drop!' : me.stars === 2 ? 'Great show!' : me.stars ? 'Song complete!' : 'Keep practising!';
+    line = `${S.name} on ${BX_DIFF[R.level].name}: ${me.score.toLocaleString()} points. ${me.newBest && me.best ? 'A new best!' : me.best ? `Your best is ${me.best.toLocaleString()}.` : ''}${me.full ? ' Full combo, you didn\'t miss a single arrow!' : ''}`;
+  }
+  if (R.timing) line += ` Your taps were about ${Math.abs(R.timing.late)} ms ${R.timing.late > 0 ? 'late' : 'early'}. If the music sounds ${R.timing.late > 0 ? 'behind' : 'ahead of'} the arrows (with wireless headphones, say), tap Check timing on the song screen.`;
+  $('arcEndTitle').textContent = title; $('arcEndTitle').classList.toggle('lost', show ? !two && R.winner === 1 : !me.stars);
+  $('arcEndLine').textContent = line.trim();
+  $('arcSub').textContent = `${S.name} · ${BX_DIFF[R.level].name}${two ? ' · 2 players' : show ? ' · Showdown' : ''}`;
+  const rows = [['Stars', (r) => `<span class="st">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span>`], ['Score', (r) => r.score.toLocaleString()], ['Accuracy', (r) => `${r.acc}%`],
+    ['Perfect', (r) => r.counts.perfect], ['Great', (r) => r.counts.great], ['Good', (r) => r.counts.good + (r.counts.saved ? ` <small>(+${r.counts.saved} saved)</small>` : '')], ['Missed', (r) => r.counts.miss], ['Best combo', (r) => r.maxCombo]];
+  const head = `<tr><th></th>${sides.map((r) => `<th><canvas width="64" height="64" data-face="${r.who}"></canvas><span>${name(r)}</span></th>`).join('')}</tr>`;
+  const el = $('arcStats');
+  el.innerHTML = `<table class="bxres">${head}${rows.map(([lab, f]) => `<tr><td>${lab}</td>${sides.map((r, i) => `<td class="${show && R.winner === i && lab === 'Score' ? 'win' : ''}">${f(r)}</td>`).join('')}</tr>`).join('')}</table>`;
+  el.querySelectorAll('canvas[data-face]').forEach((cv) => cv.getContext('2d').drawImage(portraitFor(cv.dataset.face), 0, 0, 64, 64));
+  el.hidden = false;
+}
+
+/* ---------- the dance floor: the rest of the crew dance along the bottom, right on the beat ---------- */
+function bxDanceFloor(c, t, M, Ly, L, now, ph, pulse) {
+  const D = L.dance, x0 = Ly.vx0, x1 = Ly.vx1, y0 = D.y0, y1 = Math.max(Ly.vy1, M.h), bp = M.started ? now / M.song.beat : t * 1.6, b = Math.floor(bp);
+  // the floor: tiles that light up in turn, a new pattern on every beat
+  c.fillStyle = '#120a28'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  const tw = 60, rows = Math.max(1, Math.round((M.h - y0) / 36)), th = (M.h - y0) / rows;
+  for (let r = 0; r < rows + 1; r++) for (let i = Math.floor(x0 / tw) - 1; i * tw < x1; i++) {
+    const lit = (((i + r * 2 + b) % 3) + 3) % 3 === 0;
+    c.fillStyle = lit ? hexA(BX_LANE_COL[(((i + r) % 4) + 4) % 4], 0.38 + 0.4 * pulse) : 'rgba(255, 255, 255, 0.07)';
+    c.fillRect(i * tw + 2, y0 + r * th + 2, tw - 4, th - 4);
+  }
+  const eg = c.createLinearGradient(0, y0, 0, y0 + 14); eg.addColorStop(0, hexA(M.song.def.col, 0.9)); eg.addColorStop(1, hexA(M.song.def.col, 0));
+  c.fillStyle = eg; c.fillRect(x0, y0, x1 - x0, 14); c.fillStyle = '#fff'; c.fillRect(x0, y0, x1 - x0, 2); // (its front edge)
+  // the crew
+  const ids = L.crew, xs = bxDanceSpots(M, Ly, L, ids.length), hype = Math.max(...M.sides.map((s) => s.hype));
+  const cheer = (M.cheerT || 0) > 0 || M.sides.some((s) => s.powT > 0.8) || (M.over && M.finT > 0.4 && M.result && M.result.won);
+  const order = ids.map((id, i) => i).sort((a, c2) => (a % 2) - (c2 % 2) || 0).reverse(); // (the back row first)
+  for (const i of order) {
+    const back = D.rows > 1 && i % 2 === 1;
+    bxCrewDance(c, ids[i], xs[i], D.feet - (back ? 24 : 0), bp, D.sc * (back ? 0.86 : 1), hype, cheer, t);
+  }
+}
+function bxDanceSpots(M, Ly, L, n) { // where each dancer stands: spread out (and, on a touch screen on its side, in between the arrow buttons)
+  const lo = Math.max(Ly.vx0, -300) + 34, hi = Math.min(Ly.vx1, M.w + 300) - 34;
+  let free = [[lo, hi]];
+  if (touchControlsOn() && !M.vert) {
+    const two = twoPlayers(), C = bxCtlLayout(VIEW.W, VIEW.H, two), W = VIEW.W, half = (C.s / 2 + 14) / Ly.s;
+    for (const g of two ? [0, 1] : [0]) {
+      const g0 = two && g ? W / 2 : 0, sw = (two ? W / 2 : W) / 4;
+      for (let l = 0; l < 4; l++) {
+        const cx = (g0 + (l + 0.5) * sw - Ly.ox) / Ly.s;
+        free = [].concat(...free.map(([a, z]) => (cx + half <= a || cx - half >= z ? [[a, z]] : [[a, cx - half], [cx + half, z]].filter(([p, q]) => q - p > 4))));
+      }
+    }
+  }
+  const total = free.reduce((sum, [a, z]) => sum + (z - a), 0), step = total / Math.max(1, n), xs = [];
+  let acc = step / 2;
+  for (const [a, z] of free) { while (acc <= z - a + 1e-6 && xs.length < n) { xs.push(a + acc); acc += step; } acc -= z - a; }
+  while (xs.length < n) xs.push((lo + hi) / 2);
+  return xs;
+}
+function bxCrewDance(c, id, x, y, bp, sc, hype, cheer, t) { // each friend's own dance, in time: lowest right on the beat, up in between
+  const b = Math.floor(bp), f = bp - b, up = Math.sin(f * Math.PI), calm = hype < 0.3 && !cheer;
+  const o = { t, pose: 'idle', face: 1, scale: sc, phase: 0 };
+  let dx = 0, dy = -up * (calm ? 2 : hype > 0.7 ? 9 : 6), rot = 0, prop = null;
+  if (cheer) { o.pose = 'jump'; dy = -up * 22; o.face = b % 2 ? 1 : -1; }
+  else if (calm) { o.face = b % 4 < 2 ? 1 : -1; } // (when the song's going badly, they just sway, waiting for you to get it going)
+  else switch (id) {
+    case 'naseer': o.pose = 'run'; o.phase = bp * Math.PI * 2; o.face = Math.floor(bp / 2) % 2 ? -1 : 1; break; // the shuffle
+    case 'frankie': o.pose = b % 2 ? 'punch' : 'jump'; o.face = Math.floor(bp / 4) % 2 ? -1 : 1; break; // flexing
+    case 'spencer': o.pose = 'hack'; o.drone = true; rot = b % 2 ? 0.12 : -0.12; dy = b % 2 ? -3 : 0; break; // the robot: a snap on every beat
+    case 'jaxxs': o.pose = 'run'; o.phase = bp * Math.PI * 2; dx = Math.sin(bp * Math.PI / 4) * 20; o.face = Math.cos(bp * Math.PI / 4) > 0 ? -1 : 1; break; // the moonwalk
+    case 'james': o.pose = 'jump'; if (b % 4 === 3) { rot = f * Math.PI * 2; dy = -up * 40; } break; // a backflip every bar
+    case 'ollie': o.pose = b % 2 ? 'kick' : 'idle'; prop = 'ball'; break; // keepy-uppies
+    case 'ben': o.pose = b % 2 ? 'punch' : 'jump'; dy = -8 - up * 8; o.face = Math.floor(bp / 2) % 2 ? 1 : -1; prop = 'magic'; break; // floating, casting sparkles
+    case 'ryan': if (b % 4 === 3) { o.pose = 'mark'; dy = -up * 34; } else { o.pose = b % 4 === 0 ? 'kick' : 'idle'; o.noBall = true; prop = 'footy'; } break; // kicks the footy up, then takes a speccy
+    case 'kensey': o.pose = 'play'; rot = Math.sin(bp * Math.PI) * 0.06; prop = 'notes'; break; // a keytar solo
+    case 'yohan': o.pose = b % 2 ? 'jump' : 'point'; o.face = Math.floor(bp / 2) % 2 ? -1 : 1; prop = 'sums'; break; // the disco point
+  }
+  c.save(); c.translate(x + dx * sc, y + dy * sc);
+  if (rot) { c.translate(0, -34 * sc); c.rotate(rot); c.translate(0, 34 * sc); }
+  drawHero(c, id, 0, 0, o);
+  c.restore();
+  if (prop === 'ball') { const by = y - (34 + Math.abs(Math.sin(bp * Math.PI)) * 40) * sc; c.save(); c.translate(x + 14 * sc, by); c.rotate(bp * 4); c.beginPath(); c.arc(0, 0, 8 * sc, 0, 7); blob(c, '#fff', 2); c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 3 * sc, 0, 7); c.fill(); c.restore(); }
+  if (prop === 'footy') { const u = ((b % 4) + f) / 3; drawFootyBall(c, x + (16 + u * 4) * sc, y - (30 + Math.sin(u * Math.PI) * 90) * sc, bp * 6, sc * 0.9); }
+  if (prop === 'notes') for (let k = 0; k < 2; k++) { const u = (bp * 0.5 + k / 2) % 1; c.save(); c.globalAlpha = 1 - u; c.translate(x + (14 + Math.sin(u * 9 + k) * 8) * sc, y - (34 + u * 50) * sc); c.fillStyle = NOTE_COLS[k]; notePath(c, k, 0.6 * sc); c.restore(); }
+  if (prop === 'magic') for (let k = 0; k < 3; k++) { const a = bp * 1.5 + k * 2.1; c.save(); c.translate(x + Math.cos(a) * 26 * sc, y + (dy - 40 + Math.sin(a) * 12) * sc); c.rotate(bp * 3); starPath(c, 0, 0, 4.5 * sc, 2 * sc); c.fillStyle = ['#ffe066', '#c9a6ff', '#9fe8ff'][k]; c.fill(); c.restore(); }
+  if (prop === 'sums') { const u = (bp * 0.25) % 1; c.save(); c.globalAlpha = 1 - u; c.font = `${Math.round(14 * sc)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = INK; const txt = ['π', '2+2', 'x²'][Math.floor(bp / 4) % 3]; c.strokeText(txt, x, y - (78 + u * 30) * sc); c.fillStyle = '#fff'; c.fillText(txt, x, y - (78 + u * 30) * sc); c.restore(); }
+}
+
+/* ---------- streak specials: every 25 in a row, each hero's own big moment ---------- */
+function bxStreakFx(c, t, M, Sd, P, L, Ly, now) {
+  if (!(Sd.streakT > 0)) return;
+  const k = 1 - Sd.streakT / BX_STREAK_T, s = P.hs / 2.05, hx = P.hx, hy = P.hy, fx = P.face, fade = k > 0.85 ? (1 - k) / 0.15 : 1;
+  const away = bxAway(P); // (the side of the hero away from their own arrows, so a special never hides them)
+  c.save();
+  switch (Sd.who) {
+    case 'naseer': { // Zippy vanishes in a puff of smoke, slashes across every lane, then takes a bow
+      const zx0 = hx + fx * 28 * s, zy0 = hy;
+      if (k < 0.2) { const a = 1 - k / 0.2; c.globalAlpha = a; for (let i = 0; i < 7; i++) { const ang = i * 0.9; c.beginPath(); c.arc(zx0 + Math.cos(ang) * (8 + k * 120) * s, zy0 - 16 * s + Math.sin(ang) * (5 + k * 50) * s, (12 + k * 60) * s, 0, 7); c.fillStyle = i % 2 ? '#8a87a8' : '#bdbad3'; c.fill(); } c.globalAlpha = 1; }
+      const ks = [0.14, 0.27, 0.4, 0.53];
+      ks.forEach((k0, i) => { if (k >= k0 && k < k0 + 0.18) drawSlash(c, { x: bxLaneX(P, i), y: P.ty, life: 0.18 - (k - k0), max: 0.18, r: P.r * 1.45, dir: 1 }); });
+      if (k >= 0.14 && k < 0.66) {
+        const u = (k - 0.14) / 0.13, i = Math.min(3, Math.floor(u)), sw = Math.min(1, u - i), zx = bxLaneX(P, i), zy = P.ty + P.r * 1.1;
+        if (i > 0 && sw < 0.35) drawNinjaZip(c, { x: bxLaneX(P, i - 1), y: zy, x2: zx, y2: zy, life: 0.35 - sw, max: 0.35 });
+        drawKiwi(c, zx, zy, 1, t, 'slash', 0.62 * P.hs, 0, t * 10, 'ninja', sw);
+      } else if (k >= 0.66) drawKiwi(c, zx0, zy0, fx, t, 'bow', 0.62 * P.hs, 0, t * 10, 'ninja', clamp((k - 0.66) / 0.3, 0, 1));
+      break;
+    }
+    case 'james': { // his Kiwi races right across the stage, pecking as it goes
+      const u = clamp((k - 0.05) / 0.85, 0, 1), kx = lerp(Ly.vx0 - 60, Ly.vx1 + 60, u), ky = L.floor;
+      c.fillStyle = 'rgba(255, 255, 255, 0.7)'; for (let i = 0; i < 3; i++) c.fillRect(kx - (40 + i * 22) * s, ky - (34 - i * 9) * s, -(30 + (i % 2) * 18) * s, 4 * s);
+      drawKiwi(c, kx, ky, 1, t, [0.3, 0.5, 0.7].some((x) => Math.abs(u - x) < 0.04) ? 'peck' : 'walk', 0.75 * P.hs, Math.abs(Math.sin(t * 28)) * 3, t * 30, null, 0);
+      break;
+    }
+    case 'frankie': { // up... and SMASH: shockwaves across the stage
+      if (k >= 0.45) {
+        const u = (k - 0.45) / 0.55;
+        for (const d of [0, 0.15, 0.3]) { const v = u - d; if (v <= 0) continue; c.globalAlpha = (1 - v) * fade; c.strokeStyle = d ? '#ffd23d' : '#fff'; c.lineWidth = 8 * (1 - v) + 2; c.beginPath(); c.ellipse(hx, hy, v * 420 * s, v * 70 * s, 0, 0, 7); c.stroke(); }
+        c.globalAlpha = fade;
+        if (u < 0.5) { c.save(); c.translate(hx, hy - 40 * s); c.scale(1 + u, 1 + u); starPath(c, 0, 0, 46 * s, 22 * s); blob(c, '#ffd23d', 3); c.font = `${Math.round(18 * s)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ff4d6d'; c.fillText('SMASH!', 0, 1); c.restore(); }
+      }
+      break;
+    }
+    case 'spencer': { // a drone show: loops over the stage, lasers sweeping the crowd (and fireworks: see bxStreakBeats)
+      const dx = hx + Math.sin(k * Math.PI * 2) * 150 * s, dy = hy - 180 * s - Math.sin(k * Math.PI * 4) * 30 * s;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) { const tx = lerp(Ly.vx0, Ly.vx1, (Math.sin(t * 2 + i * 2.1) + 1) / 2); c.globalAlpha = 0.55 * fade; c.strokeStyle = BX_LANE_COL[i + 1]; c.lineWidth = 4; c.beginPath(); c.moveTo(dx, dy + 6 * s); c.lineTo(tx, L.dance.feet); c.stroke(); }
+      c.restore();
+      bxDrone(c, dx, dy, 1.4 * s, t);
+      break;
+    }
+    case 'jaxxs': { // an ice bomb, high over the stage... BOOM, it snows
+      const bx2 = hx + away * 70 * s, by2 = hy - 250 * s;
+      if (k < 0.4) { const u = k / 0.4; drawJaxBomb(c, { x: lerp(hx + fx * 24 * s, bx2, u), y: lerp(hy - 60 * s, by2, u) - Math.sin(u * Math.PI) * 60 * s, spin: t * 9 }, t); }
+      else { const u = (k - 0.4) / 0.6; c.globalAlpha = Math.max(0, 0.4 - u) * 0.9; c.fillStyle = '#dff7ff'; c.beginPath(); c.arc(bx2, by2, (20 + u * 220) * s, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = `rgba(160, 225, 255, ${0.12 * (1 - u)})`; c.fillRect(Ly.vx0, Ly.vy0, Ly.vx1 - Ly.vx0, Ly.vy1 - Ly.vy0); }
+      break;
+    }
+    case 'ollie': { // a golden goal: the ball curls into a net at the side of the stage
+      const gx = hx + away * 150 * s, gy = L.floor, gw = 100 * s, gh = 74 * s, fx2 = away;
+      c.globalAlpha = Math.min(1, k * 6) * fade;
+      c.strokeStyle = 'rgba(255, 255, 255, 0.55)'; c.lineWidth = 1.5;
+      const bulge = k > 0.55 ? Math.sin(Math.min(1, (k - 0.55) / 0.15) * Math.PI) * 14 * s : 0;
+      for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(gx - gw / 2 + (i * gw) / 6, gy - gh); c.quadraticCurveTo(gx - gw / 2 + (i * gw) / 6 + fx2 * bulge, gy - gh / 2, gx - gw / 2 + (i * gw) / 6, gy); c.stroke(); }
+      for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(gx - gw / 2, gy - (i * gh) / 4); c.lineTo(gx + gw / 2, gy - (i * gh) / 4); c.stroke(); }
+      c.lineWidth = 6; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(gx - gw / 2, gy); c.lineTo(gx - gw / 2, gy - gh); c.lineTo(gx + gw / 2, gy - gh); c.lineTo(gx + gw / 2, gy); c.stroke();
+      const u = clamp((k - 0.08) / 0.47, 0, 1), bx = lerp(hx + fx2 * 16 * s, gx, u), by = lerp(hy - 12 * s, gy - gh * 0.55, u) - Math.sin(u * Math.PI) * 100 * s;
+      drawThrowable(c, 'soccer', bx, by, t * 14, 1.4 * s, fx2);
+      if (k > 0.55) { c.font = `${Math.round(30 * s)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText('GOAL!', gx, gy - gh - 18 * s); c.fillStyle = '#ffd23d'; c.fillText('GOAL!', gx, gy - gh - 18 * s); }
+      break;
+    }
+    case 'ben': { // a frog choir: five frogs hop out, sing on the beat, then hop off
+      const spots = [1.3, 2.3, 3.3, -1.3, -2.2], beatUp = Math.abs(Math.sin(((now / M.song.beat) % 1) * Math.PI));
+      spots.forEach((o3, i) => {
+        const o2 = o3 * away, tx = hx + o2 * 36 * s, u = clamp(k / 0.3, 0, 1), out = clamp((k - 0.85) / 0.15, 0, 1);
+        let x = lerp(hx, tx, u), y = hy - Math.sin(u * Math.PI) * 70 * s - (u >= 1 ? beatUp * 10 * s : 0);
+        if (out > 0) { x += out * 160 * s * (o2 < 0 ? -1 : 1); y -= Math.sin(out * Math.PI) * 60 * s; }
+        drawFrog(c, x, y, 0.95 * s, { face: o2 < 0 ? -1 : 1, air: u < 1 || out > 0 ? 1 : 0 });
+        if (u >= 1 && out === 0) { c.fillStyle = NOTE_COLS[i % NOTE_COLS.length]; c.save(); c.translate(x + 6 * s, y - (40 + beatUp * 10) * s); notePath(c, i % 3, 0.8 * s); c.restore(); }
+      });
+      break;
+    }
+    case 'ryan': { // a huge speccy: the footy comes down from the sky and he leaps to mark it
+      const top2 = hy - bxLeap(M, 'ryan') * P.hs * 0.5 - 70 * s;
+      if (k > 0.08 && k < 0.42) { const u = (k - 0.08) / 0.34; drawFootyBall(c, hx + 8 * s * fx, lerp(Math.max(P.top + 20, top2 - 200), top2, u), t * 8, 1.6 * s); }
+      if (k > 0.4 && k < 0.7) for (let i = 0; i < 5; i++) { const a = t * 3 + i * 1.256; c.save(); c.translate(hx + Math.cos(a) * 50 * s, top2 + 30 * s + Math.sin(a) * 26 * s); starPath(c, 0, 0, 8 * s, 3.5 * s); c.fillStyle = '#ffd23d'; c.fill(); c.restore(); }
+      break;
+    }
+    case 'kensey': { // a keytar solo: every spotlight on him (and notes everywhere: see bxStreakBeats)
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 * fade;
+      for (const sx of [Ly.vx0 + 60, (Ly.vx0 + Ly.vx1) / 2, Ly.vx1 - 60]) { const g = c.createLinearGradient(sx, Ly.vy0, hx, hy); g.addColorStop(0, 'rgba(255, 240, 200, 0.5)'); g.addColorStop(1, 'rgba(255, 120, 200, 0.05)'); c.fillStyle = g; c.beginPath(); c.moveTo(sx - 10, Ly.vy0); c.lineTo(sx + 10, Ly.vy0); c.lineTo(hx + 60 * s, hy); c.lineTo(hx - 60 * s, hy); c.closePath(); c.fill(); }
+      c.restore();
+      break;
+    }
+    case 'yohan': { // the answer: a giant chunk of cheese, straight out of the sky
+      const cx = hx + away * 85 * s, w = 110 * s, h = 74 * s;
+      if (k < 0.36) { const u = k / 0.36; c.save(); c.translate(cx, lerp(Ly.vy0 - h, hy, u * u)); c.rotate((1 - u) * 0.5); drawCheeseWedge(c, w, h); c.restore(); }
+      else { const sq = Math.max(0, 1 - (k - 0.36) * 6); c.globalAlpha = fade; c.save(); c.translate(cx, hy); c.scale(1 + sq * 0.15, 1 - sq * 0.2); drawCheeseWedge(c, w, h); c.restore();
+        c.font = `${Math.round(22 * s)}px "Lilita One", sans-serif`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#1d3a5c'; c.shadowColor = '#7fd8ff'; c.shadowBlur = 12; c.strokeText('x² + y² = CHEESE', cx, hy - h - 26 * s); c.fillStyle = '#fff'; c.fillText('x² + y² = CHEESE', cx, hy - h - 26 * s); }
+      break;
+    }
+  }
+  c.restore();
+}
+
+function bxAway(P) { return P.hx < P.cx ? -1 : 1; } // (the hero's side away from their own arrows)
+function bxLeap(M, who) { return who === 'ryan' ? (M.vert ? 110 : 230) : M.vert ? 90 : 150; } // (how high Ryan and Frankie jump in their specials: lower on a phone held upright, where the arrows are just above)
+
 /* ===================== Online play: two devices, one game ===================== */
 // The host's device runs the game. The friend's device (the guest) sends its buttons to the host and draws
 // what the host sends back, about 20 times a second. The devices find each other with a 4-letter code
 // through PeerJS's free matchmaking service, then talk directly over WebRTC.
-const NET_BUILD = 'dfdd01a63626'; // the build puts a fingerprint of the game here: both devices must run the same version
+const NET_BUILD = 'b25aeb52f1da'; // the build puts a fingerprint of the game here: both devices must run the same version
 const NET_PREFIX = 'naseer-crew-v1-';
 const NET_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code can't spell a word
 const NET_LIB = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
@@ -16286,7 +17910,7 @@ const JOY_R = 62, JOY_DEAD = 16;
 Input.joyDir = [0, 0];
 Input.tapped = new Set(); // quick taps still count for one frame
 Input.pad = [{ left: false, right: false, jump: false, action: false, throw: false }, { left: false, right: false, jump: false, action: false, throw: false }];
-const padClear = (P) => { P.left = P.right = P.jump = P.action = P.throw = P.annoy = P.sup = P.du = P.dd = P.dl = P.dr = P.ba = P.bb = P.bx = P.by = P.rt = false; P.ax = P.ay = 0; };
+const padClear = (P) => { P.left = P.right = P.jump = P.action = P.throw = P.annoy = P.sup = P.du = P.dd = P.dl = P.dr = P.ba = P.bb = P.bx = P.by = P.rt = P.lb = false; P.ax = P.ay = 0; };
 
 function joyZone(i) {
   const W = VIEW.W, H = VIEW.H, top = VIEW.portrait ? VIEW.ctlTop - 12 : SAFE.top + 100;
@@ -16386,7 +18010,7 @@ function pollPads() {
     P.jump = b(0) || b(12); P.action = b(2); P.throw = b(1);
     P.ax = ax; P.ay = ay; P.du = b(12); P.dd = b(13); P.dl = b(14); P.dr = b(15); // the Annoy-Off moves in every direction
     P.annoy = b(0) || b(1); P.sup = b(2) || b(3) || b(6) || b(7);
-    P.ba = b(0); P.bb = b(1); P.bx = b(2); P.by = b(3); P.rt = b(6) || b(7); // the boss games' three buttons
+    P.ba = b(0); P.bb = b(1); P.bx = b(2); P.by = b(3); P.rt = b(6) || b(7); P.lb = b(4) || b(5); // the boss games' three buttons (and Beat Crew's four, plus a power button)
     const now = { a: b(0), b: b(1), y: b(3), lb: b(4), rb: b(5), lt: b(6), rt: b(7), start: b(9), select: b(8), kiwi: b(13) || b(10) || b(11),
       up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: P.left, right: P.right };
     const was = PAD.prev[i]; PAD.prev[i] = now;
@@ -16395,10 +18019,11 @@ function pollPads() {
     else if (STATE.screen === 'play' && G) {
       if (!G.duel && !G.mini && pressed('lb')) padSelect(-1);
       if (!G.duel && !G.mini && pressed('rb')) padSelect(1);
-      if (pressed('y')) callHelp(HERO_IDS[PAD.sel]);
+      const beats = G.mini && G.mini.kind === 'beats'; // (Beat Crew uses all the buttons for its arrows)
+      if (pressed('y') && !beats) callHelp(HERO_IDS[PAD.sel]);
       if (pressed('kiwi') && !G.duel && !G.mini) kiwiButton(i); // down on the D-pad (or a stick click): James's or Naseer's kiwi move
       const sup = !G.duel && !G.mini && superFor((G.players[NET.on ? NET.me : i] || {}).id); // Spencer and Naseer: LT is their second move
-      if (pressed('lt') && sup) superButton(i); else if (pressed('lt') || pressed('rt')) crewCharge();
+      if (beats) { /* the arrows and the power are read in zt_beats.js */ } else if (pressed('lt') && sup) superButton(i); else if (pressed('lt') || pressed('rt')) crewCharge();
       if (pressed('start') || pressed('select')) showScreen('pause');
     } else if (i === 0 || STATE.screen !== 'play') menuNav(pressed);
   }
@@ -16480,7 +18105,9 @@ function showScreen(name) {
   if (name === 'net' && STATE.screen !== 'net') NET.back = STATE.screen;
   SCREENS.forEach((s) => { $('s-' + s).hidden = s !== name; });
   if (name !== STATE.screen && $('s-' + name)) $('s-' + name).scrollTop = 0;
+  const from = STATE.screen;
   STATE.screen = name;
+  bxScreen(from, name); // (Beat Crew: the song stops and starts with the game)
   SND.setTrack(['story', 'play', 'pause', 'bully', 'snack'].includes(name) && G ? levelTrack() : 'menu');
   $('hud').hidden = !(name === 'play' || name === 'pause' || name === 'bully' || name === 'snack');
   $('controls').hidden = !(name === 'play' && STATE.touch && !STATE.pad);
@@ -16720,6 +18347,7 @@ function updateHUD() {
   if (hudCache.meter !== m) { hudCache.meter = m; $('meter').firstElementChild.style.width = m + '%'; $('chargeBtn').hidden = m < 100; }
   const A = G.L.arena, B = G.boss, C = G.L.chase;
   if (G.duel) { const sb = document.querySelector('.tb.duelsup'), sp = Math.round(G.duel.me.sup); if (sb && hudCache.sup !== sp) { hudCache.sup = sp; sb.style.setProperty('--chg', sp + '%'); sb.classList.toggle('ready', sp >= 100); } }
+  if (G.mini && G.mini.kind === 'beats' && G.mini.sides) bxHudDom(); // Beat Crew: the power buttons fill up
   const Bt = G.battle, Bu = G.bully, showHack = !G.duel && !G.mini && !G.evil && (bullyActive() || !!(Bt && !Bt.end) || !!(C && !C.got) || !!(A && ((A.type !== 'boss' && A.started && !A.done) || (B && B.state !== 'ko'))));
   if (hudCache.hack !== showHack) { hudCache.hack = showHack; $('hackbar').hidden = !showHack; $('hud').classList.toggle('hacking', showHack); $('hackbar').classList.toggle('boss', !!B); placeOverlays(); }
   if (showHack && bullyActive()) {
@@ -16860,6 +18488,8 @@ function ctlButtons(W, H, two, as) { // as: lay out a boss game ('maze'...) or t
   const m = 14, r = SAFE.right + m, b = SAFE.bottom + m;
   const btns = [], add = (pl, k, x, y, s) => btns.push({ pl, k, x, y, s });
   let joyX;  // the first player's joystick area ends at joyX[0], the second player's starts at joyX[1]
+  const lanesOn = as ? !!(MINI_GAMES[as] && MINI_GAMES[as].lanes) : !!(G && G.mini && MINI_GAMES[G.mini.kind].lanes);
+  if (lanesOn) { const L = bxCtlLayout(W, H, two); return { btns: [], joyX: [0, W], top: L.top, lanes: L }; } // Beat Crew: a column of the screen for each arrow
   const miniKeys = as ? (MINI_GAMES[as] ? MINI_GAMES[as].buttons.map((q) => q.k) : null) : G && G.mini ? MINI_GAMES[G.mini.kind].buttons.map((q) => q.k) : null;
   const duelOn = as ? as === 'duel' : !!(G && G.duel);
   if (miniKeys && !two) { // a boss game for one player: the main button bottom right, the others beside and above it
@@ -16908,6 +18538,7 @@ function layoutControls() {
   const box = $('controls'); if (!box) return;
   if (G && G.evil) { box.innerHTML = ''; VIEW.joyX = [VIEW.W * 0.5, VIEW.W]; VIEW.ctlSide = 0; VIEW.toastTop = false; return; } // the hackers' battle has its own buttons
   const W = VIEW.W, H = VIEW.H, two = twoPlayers();
+  if (G && G.mini && MINI_GAMES[G.mini.kind].lanes) { box.innerHTML = bxControlsHtml(W, H, two); VIEW.joyX = [0, W]; VIEW.ctlSide = 0; VIEW.toastTop = false; buildPowerBar(); return; } // Beat Crew
   const { btns, joyX } = ctlButtons(W, H, two);
   const duel = G && G.duel, mini = G && G.mini, mb = (q) => MINI_GAMES[mini.kind].buttons.find((x) => x.k === q.k) || { label: '' };
   const gp = (q) => G.players[NET.on ? NET.me : q.pl] || G.players[0]; // online, this device's hero
@@ -16968,6 +18599,7 @@ window.addEventListener('pointerdown', (e) => {
   if (b && b.endsWith(':help')) { e.preventDefault(); jamesButton(+b.split(':')[0]); return; } // James's Help button
   if (b && b.endsWith(':kiwi')) { e.preventDefault(); kiwiButton(+b.split(':')[0]); return; } // the Kiwi button
   if (b && b.endsWith(':super')) { e.preventDefault(); superButton(+b.split(':')[0]); return; } // Spencer's or Naseer's second move
+  if (b && bxActive() && /:(l[0-3]|pow)$/.test(b)) { e.preventDefault(); pointers.set(e.pointerId, b); refreshHeld(); bxTouch(b, e.timeStamp); return; } // Beat Crew: an arrow column (or the power button)
   if (b) { pointers.set(e.pointerId, b); Input.tapped.add(b); refreshHeld(); e.preventDefault(); }
   else if (joyStart(e)) e.preventDefault();
 }, { passive: false });
@@ -16981,6 +18613,8 @@ const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'];
 window.addEventListener('keydown', (e) => {
   firstGesture();
   if (STATE.screen === 'play' && G && G.evil) { evilKey(e); return; } // picking moves in the hackers' battle
+  if (bxActive()) { bxKeydown(e); return; } // Beat Crew: the keys hit the arrows
+  if (STATE.screen === 'arcade' && BXCAL.on && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); bxCalTap(e.timeStamp); return; } // checking the timing
   if (STATE.screen === 'play') {
     if (GAME_KEYS.includes(e.code)) e.preventDefault();
     if (!e.repeat) {
@@ -17052,7 +18686,7 @@ function wireButtons() {
   $('pongMenu').onclick = () => leavePong();
   $('arcBtn').onclick = () => { firstGesture(); SND.sfx('help'); openArcade(); };
   $('arcBack').onclick = () => { if (ARC.view === 'setup') { ARC.view = 'list'; buildArcade(); } else showScreen('title'); };
-  $('arcOther').onclick = () => { ARC.view = 'list'; buildArcade(); };
+  $('arcOther').onclick = () => { ARC.view = ARC.game === 'beats' ? 'setup' : 'list'; buildArcade(); };
   $('arcGo').onclick = () => arcadeStart();
   $('arcAgain').onclick = () => arcadeStart();
   $('arc1').onclick = () => { ARC.two = false; SND.sfx('help'); buildArcade(); };
